@@ -55,6 +55,9 @@ Nothing here is qualified. Five CLI rows in the register are `implemented`; ever
 - Plain `rbench init PATH` works: Redis configs, Redis in the Procfile and the six-hourly backup job
   in the crontab were identical to stock Bench's in a side-by-side run. See
   [evidence/pair-b-init-default](evidence/pair-b-init-default/README.md).
+- ERPNext, CRM and HRMS at their pinned versions installed together on a bench built and run only
+  with `rbench`; each app's pages load and each saved a record. Not compared with stock Bench. See
+  [evidence/four-apps](evidence/four-apps/README.md).
 - `--help` for every `rbench` command, and `tools/install` to put `rbench` in `~/.local/bin` the way
   `pip` does for `bench`.
 - `rbench self doctor` and tab completion exist; they have no counterpart in Bench.

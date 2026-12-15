@@ -377,7 +377,8 @@ Everything else in the bench is the same as stock Bench writes it.
   site databases. `--restart-systemd` only prints the command.
 - **No production setup.** nginx, supervisor and systemd configuration (`setup ...`) are not implemented.
 - **Some init options are refused:** `--ignore-exist`, `--apps_path`, `--clone-from`, `--install-app`, `--dev`.
-- **Only Frappe and ERPNext were used.** CRM and HRMS have not been fetched or run.
+- **CRM and HRMS were only smoke-checked.** They install, load and save a record on an rbench bench
+  ([evidence](../evidence/four-apps/README.md)); no business flow or app test suite was run.
 - **Failure paths are untested.** Network loss, a failed install and an interrupted clone were not tried.
 
 ## Where to read more
