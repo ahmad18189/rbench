@@ -118,9 +118,9 @@ below are single runs, mostly on Linux arm64 in Docker, with no outside review.
 
 | Area | Result so far |
 | --- | --- |
-| Bench's own commands | 35 of 39 run; `install`, `renew-lets-encrypt`, `download-translations` and `src` are refused with a reason. `setup` has 11 of 24 subcommands (those that need root are refused) |
-| Framework and app commands | handed to Frappe unchanged; help matched stock Bench for all 99, and 38 cases run on an ERPNext site matched |
-| `init` and `get-app` | every Bench option; same bench on disk as stock Bench in the compared cases |
+| Bench's own commands | 35 of 39 run; `install`, `renew-lets-encrypt`, `download-translations` and `src` are refused with a reason. `setup` has 11 of 24 subcommands; the other 13 are refused: 10 need root, and `env`, `socketio` and `manager` are not built yet |
+| Framework and app commands | handed to Frappe unchanged; help matched stock Bench for all 99. Of 38 cases run on an ERPNext site, 32 were identical, 2 differed only in a memory address, and 4 were compared on exit status alone |
+| `init` and `get-app` | every Bench option is accepted. The bench matched stock Bench on what was compared (layout, five generated files, git state, Python packages), not on every file. Of 46 steps run with the eleven extra options, 31 were the same and 15 differ on purpose, where stock Bench prompts or breaks |
 | `start`, `restart` | an ERPNext site ran and answered the same probes as under `bench start` |
 | `update` | journal, resume and rollback: 29 of 29 checks on two sites; 21 of 21 on a site with ERPNext, CRM and HRMS, including restore after a failed migration |
 | ERPNext, CRM and HRMS together | installed and started with `rbench` only; one record saved per app. No business flows tested |
