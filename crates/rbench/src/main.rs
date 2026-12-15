@@ -5,6 +5,7 @@
 //! `python -m frappe.utils.bench_helper frappe <argv>` exactly as given.
 
 mod admin;
+mod brand;
 mod dispatch;
 mod help;
 mod ops;
@@ -48,6 +49,13 @@ fn run(raw: &[OsString], args: &[String]) -> Result<ExitCode, String> {
     match args.first().map(String::as_str) {
         None | Some("--help") => return help(),
         Some("--version") => {
+            print!(
+                "{}",
+                brand::Theme::for_stdout().banner(
+                    env!("CARGO_PKG_VERSION"),
+                    &baseline_version("bench").unwrap_or_else(|| "unknown".to_owned())
+                )
+            );
             println!("rbench {}", env!("CARGO_PKG_VERSION"));
             println!(
                 "compatibility target: bench {}",
@@ -56,7 +64,10 @@ fn run(raw: &[OsString], args: &[String]) -> Result<ExitCode, String> {
             return Ok(ExitCode::SUCCESS);
         }
         Some("self") if args[1..].iter().any(|arg| arg == "--help") || args.len() == 1 => {
-            println!("{}", help::for_command("self").unwrap_or_default());
+            println!(
+                "{}",
+                brand::Theme::for_stdout().help(help::for_command("self").unwrap_or_default())
+            );
             return Ok(ExitCode::SUCCESS);
         }
         Some("self") => return self_command(&args[1..]),
@@ -78,7 +89,7 @@ fn run(raw: &[OsString], args: &[String]) -> Result<ExitCode, String> {
                 .position(|arg| arg == command)
                 .map_or(args.len(), |i| i + 1);
             if args[after..].iter().any(|arg| arg == "--help") {
-                println!("{text}");
+                println!("{}", brand::Theme::for_stdout().help(text));
                 return Ok(ExitCode::SUCCESS);
             }
         }
@@ -315,7 +326,15 @@ fn help() -> Result<ExitCode, String> {
         .copied()
         .filter(|name| !owned.contains(name))
         .collect();
-    print!("{}", help::overview(&pending));
+    let theme = brand::Theme::for_stdout();
+    print!(
+        "{}{}",
+        theme.banner(
+            env!("CARGO_PKG_VERSION"),
+            &baseline_version("bench").unwrap_or_else(|| "unknown".to_owned())
+        ),
+        theme.help(&help::overview(&pending))
+    );
     if let Ok(workspace) = current_workspace() {
         let output = Command::new(workspace.python())
             .arg("-m")
@@ -380,6 +399,10 @@ fn self_command(args: &[String]) -> Result<ExitCode, String> {
             for candidate in admin::complete(index, words, &sites, &apps, &framework) {
                 println!("{candidate}");
             }
+            Ok(ExitCode::SUCCESS)
+        }
+        Some("theme") => {
+            print!("{}", brand::Theme::for_stdout().describe());
             Ok(ExitCode::SUCCESS)
         }
         Some("refresh-commands") => {

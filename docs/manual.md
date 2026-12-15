@@ -20,11 +20,12 @@ This manual covers what works today. It is an early build: read [Limits](#limits
 10. [Check the bench's health](#check-the-benchs-health)
 11. [Inspect what rbench resolved](#inspect-what-rbench-resolved)
 12. [Tab completion](#tab-completion)
-13. [Hints and errors](#hints-and-errors)
-14. [Command reference](#command-reference)
-15. [Files rbench writes](#files-rbench-writes)
-16. [Limits](#limits)
-17. [Where to read more](#where-to-read-more)
+13. [Change how it looks](#change-how-it-looks)
+14. [Hints and errors](#hints-and-errors)
+15. [Command reference](#command-reference)
+16. [Files rbench writes](#files-rbench-writes)
+17. [Limits](#limits)
+18. [Where to read more](#where-to-read-more)
 
 All pictures are real output, captured in the project's dev container on a bench with Frappe 16.66.0
 and ERPNext 16.63.0. [How the pictures are made](#how-the-pictures-are-made) is at the end.
@@ -354,6 +355,32 @@ by itself when the list of apps changes; `rbench self refresh-commands` forces i
 
 Completion was tried in bash. The zsh script has only been checked for syntax.
 
+## Change how it looks
+
+On a terminal `rbench` shows a banner at the top of `--help` and `--version` and colours headings
+in Rust orange. Output that goes to a file or another program is always plain.
+
+![rbench self theme](images/theme.svg)
+
+Settings live in `~/.config/rbench/config.toml` (or the file named by `RBENCH_CONFIG`):
+
+```toml
+[ui]
+color = "auto"
+banner = true
+accent = "#CE422B"
+tagline = "Rust Bench for Frappe"
+```
+
+| Setting | Values | Environment override |
+| --- | --- | --- |
+| `color` | `auto` (terminal only), `always`, `never` | `RBENCH_COLOR`, `NO_COLOR=1` |
+| `banner` | `true`, `false` | `RBENCH_BANNER=1` or `0` |
+| `accent` | a colour as `#RRGGBB` | |
+| `tagline` | any text, shown under the name | |
+
+A mistake in the file is reported and the defaults are used.
+
 ## Hints and errors
 
 When you are at a terminal, `rbench` adds a `hint:` line for common mistakes. The original error
@@ -391,6 +418,7 @@ Commands that are not implemented are refused before anything is changed:
 | `rbench self doctor` | Health check | Implemented |
 | `rbench self inspect` | Show the resolved bench and site | Implemented |
 | `rbench self completion bash\|zsh` | Print a completion script | bash tried, zsh syntax-checked |
+| `rbench self theme` | Show colour and banner settings | Implemented |
 | `rbench self refresh-commands` | Rebuild the completion command list | Implemented |
 | any framework or app command | Passed to Frappe unchanged | Compared with stock Bench |
 | `new-app`, `remove-app`, `switch-to-branch` and 31 more Bench commands | | Refused, not implemented |

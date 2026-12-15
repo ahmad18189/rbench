@@ -1,0 +1,26 @@
+$ rbench --help
+
+  ▄▄▄▄▄▄▄▄▄   rbench 0.1.0
+  ▀█▀▀▀▀▀█▀   Rust Bench for Frappe
+   █     █    works like bench 5.31.1
+
+Usage: rbench [OPTIONS] COMMAND [ARGS]...
+
+  Rust replacement for the Bench CLI. Framework and app commands are passed
+  to the bench's frappe helper unchanged.
+
+Options:
+  --site TEXT  Site to act on (or 'all'); also FRAPPE_SITE or default_site
+  --verbose
+  --profile
+  --force
+  --version    Show the rbench version and the Bench version it targets.
+  --help       Show this message and exit.
+
+Commands:
+  get-app    Clone an app into this bench and install its packages
+  init       Initialize a new bench in the given path
+  restart    Restart running processes or supervisor groups
+  self       rbench's own tools: doctor, inspect, completion
+  setup      Write supervisor and nginx configs for production
+⋮

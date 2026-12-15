@@ -164,6 +164,8 @@ Commands:
                          disk space and permissions. Exit status 1 if a check
                          failed.
   completion bash|zsh    Print a tab-completion script.
+  theme                  Show the colour and banner settings and how to change
+                         them.
   refresh-commands       Rebuild the command list used by completion."
         }
         _ => return None,

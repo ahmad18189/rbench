@@ -1,0 +1,19 @@
+$ rbench self theme
+Settings file: /home/frappe/.config/rbench/config.toml (not there; defaults in use)
+
+  color    off
+  banner   off
+  accent   #CE422B
+  tagline  Rust Bench for Frappe
+
+To change them, put this in the settings file:
+
+  [ui]
+  color = "auto"        # auto, always or never
+  banner = true
+  accent = "#CE422B"    # any colour as #RRGGBB
+  tagline = "Rust Bench for Frappe"
+
+The environment wins over the file: NO_COLOR=1, RBENCH_COLOR=auto|always|never,
+RBENCH_BANNER=0|1. Colour and banner only ever appear on a terminal, never in
+piped output.

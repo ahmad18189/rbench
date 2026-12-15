@@ -1,41 +1,148 @@
-# Rust replacement for Bench and Frappe
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-dark.svg">
+    <img src="docs/images/header-light.svg" alt="rbench: the Bench CLI for Frappe, rebuilt in Rust" width="720">
+  </picture>
+</p>
 
-Implementation workspace for [docs/SRS.pdf](docs/SRS.pdf) (review draft 1.0, 15 December 2026).
+`rbench` is a Rust replacement for the [Bench](https://github.com/frappe/bench) command line that
+manages [Frappe](https://github.com/frappe/frappe) sites. You type the commands you already know
+(`init`, `get-app`, `new-site`, `start`, `update`, `migrate`) and they do the same things to the same
+bench, with unmodified ERPNext, CRM and HRMS. What it adds is on the operations side: an update that
+can be resumed or undone, a health check, tab completion, and no `sudo`.
 
-The goal is a Rust Bench CLI plus a Rust framework core that install and run the unmodified
-ERPNext, Frappe CRM and HRMS v16 trees on one site. CPython stays for the applications,
-JavaScript for the clients, MariaDB for the database.
+It is an early, unqualified build. Read [Status](#status) before trusting it with real data.
 
-## What it looks like
+![rbench --help](docs/images/banner.svg)
 
-Real output from the dev container, on a bench with Frappe 16.66.0 and ERPNext 16.63.0. The
-[manual](docs/manual.md) walks through every command.
+## Contents
 
-Creating a bench:
+- [Install](#install)
+- [Five-minute start](#five-minute-start)
+- [Everyday commands](#everyday-commands)
+- [What is different from Bench](#what-is-different-from-bench)
+- [Make it yours](#make-it-yours)
+- [Status](#status)
+- [For developers](#for-developers)
 
-![rbench init](docs/images/init.svg)
+The full walkthrough, with a picture for every step, is the [manual](docs/manual.md).
 
-Running it, restarting the web process from another terminal, and stopping it:
+## Install
+
+You need Rust, Python 3.14, Node 24 with Yarn, git, Redis, and a MariaDB server, the same things
+Bench needs. Then, from this folder:
+
+```bash
+tools/install
+```
+
+That builds `rbench` and puts it in `~/.local/bin`, where `pip` puts `bench`. It needs no root
+access and writes nothing else. The command is called `rbench` on purpose so it can sit next to
+`bench`; do not rename it to `bench` on a real server.
+
+## Five-minute start
+
+Create a bench in your home folder and go into it:
+
+```bash
+rbench init ~/frappe-bench --frappe-branch version-16
+```
+
+```bash
+cd ~/frappe-bench
+```
+
+Add ERPNext, create a site with it, and run:
+
+```bash
+rbench get-app --branch version-16 https://github.com/frappe/erpnext
+```
+
+```bash
+rbench new-site mysite.localhost --install-app erpnext
+```
+
+```bash
+rbench start
+```
+
+Open `http://mysite.localhost:8000`. Press Ctrl-C in that terminal to stop.
 
 ![rbench start](docs/images/start.svg)
 
-Checking its health:
+## Everyday commands
+
+Run these from inside the bench folder. `rbench COMMAND --help` shows the options of any of them.
+
+| You want to | Command |
+| --- | --- |
+| Create a bench | `rbench init PATH` |
+| Add an app to the bench | `rbench get-app URL` |
+| Create a site | `rbench new-site NAME` |
+| Install an app on a site | `rbench --site NAME install-app APP` |
+| Run everything | `rbench start` |
+| Restart after a change | `rbench restart` (or `--web` for the web process only) |
+| See what an update would do | `rbench update --dry-run` |
+| Update | `rbench update` |
+| Continue or undo a failed update | `rbench update --resume`, `rbench update --rollback` |
+| Migrate, back up, open a console | `rbench --site NAME migrate`, `backup`, `console` |
+| Check the bench's health | `rbench self doctor` |
+| Prepare production | `rbench setup production USER` |
+| Turn on tab completion | `eval "$(rbench self completion bash)"` (or `zsh`) |
+
+Any command that belongs to Frappe or to an app (`migrate`, `backup`, `console`, `execute` and about
+a hundred more) is handed to Frappe exactly as Bench hands it over, so it behaves the same.
 
 ![rbench self doctor](docs/images/doctor.svg)
 
-Tab completion:
+## What is different from Bench
 
-![rbench tab completion](docs/images/completion.svg)
+| | Bench | rbench |
+| --- | --- | --- |
+| A failed update | stops where it is, site left in maintenance mode | undoes itself, or keeps a journal so you can `--resume` or `--rollback` |
+| Problems that block an update | found after the backup has started | found before anything is changed |
+| `sudo` | called by `restart`, `update` and `setup production` | never called; the commands that need root are printed for you |
+| A command that is not implemented | | refused with a clear message, never passed on silently |
+| Mistyped site name or option | Python error | a "did you mean" hint |
+| Health check, tab completion | | `rbench self doctor`, `rbench self completion` |
 
-The manual also shows what failures look like: a health check with Redis stopped, hints for typing
-mistakes, and commands that are refused.
+The complete list, with the reason for each difference, is in
+[docs/cli-differences.md](docs/cli-differences.md). Not everything Bench does is built yet: 34 of
+its commands (for example `new-app`, `remove-app`, `switch-to-branch`) are refused for now, and
+`rbench --help` lists them.
+
+## Make it yours
+
+On a terminal, `rbench` shows a small banner and uses Rust orange for headings. Piped output is
+always plain text, so scripts are not affected. To change the look, create
+`~/.config/rbench/config.toml`:
+
+```toml
+[ui]
+color = "auto"          # auto, always or never
+banner = true           # the mark at the top of --help and --version
+accent = "#CE422B"      # any colour as #RRGGBB, for example your company's
+tagline = "Rust Bench for Frappe"   # the line under the name, for example "Acme ERP servers"
+```
+
+The environment wins over the file: `NO_COLOR=1`, `RBENCH_COLOR=auto|always|never`,
+`RBENCH_BANNER=0|1`, and `RBENCH_HINTS=0|1` for the "did you mean" hints. To see what is in effect:
+
+```bash
+rbench self theme
+```
+
+![rbench self theme](docs/images/theme.svg)
+
+The logo is [docs/images/logo.svg](docs/images/logo.svg): a bench on a Rust-orange square. It is an
+original mark for this project and is not the Frappe logo.
 
 ## Status
 
-Nothing here is qualified. Five CLI rows in the register are `implemented`; every other row is
-`unverified`, and none is `passed`.
+Nothing here is qualified under the specification. Eleven rows in the register are `implemented`
+(CLI and UPD); every other row is `unverified`, and none is `passed`.
 
-- Rust: 32 unit and integration tests pass on macOS arm64 and in the Linux arm64 container.
+- Rust: 74 unit and integration tests pass on macOS arm64.
 - Pair B (Rust CLI on stock Frappe 16.66.0): 16 of 16 commands gave byte-identical stdout, stderr
   and exit status to stock Bench 5.31.1 on a real site. See [evidence/pair-b](evidence/pair-b/README.md).
 - Native `rbench init` and `rbench get-app`: the bench they build (Frappe plus ERPNext) is identical
@@ -81,11 +188,18 @@ inside a minimal `frappe` Python package. It proves a re-entrant controller save
 transaction and 12 related probes against a real MariaDB. It is not a usable framework: it knows
 one document operation (insert) and has no metadata, permissions, hooks registry or HTTP layer.
 
-Not started: every Bench operation (`init`, `get-app`, `update`, `start`, ...), which `rbench`
+Not started: 34 Bench commands (`new-app`, `remove-app`, `switch-to-branch`, ...), which `rbench`
 refuses with exit status 2 instead of passing on, and everything in the framework beyond the
 prototype above.
 
-## Layout
+## For developers
+
+The rest of this page is for people working on `rbench` itself. The project implements
+[docs/SRS.pdf](docs/SRS.pdf) (review draft 1.0, 15 December 2026): a Rust Bench CLI plus a Rust
+framework core that install and run the unmodified ERPNext, Frappe CRM and HRMS v16 trees on one
+site. CPython stays for the applications, JavaScript for the clients, MariaDB for the database.
+
+### Layout
 
 | Path | Purpose |
 | --- | --- |
@@ -97,17 +211,18 @@ prototype above.
 | `crates/frappe-core` | Rust framework core; so far the transaction state machine |
 | `crates/frappe-py` | PyO3 extension module `frappe._core` (prototype) |
 | `python/` | Prototype `frappe` package and the G1 probe tests |
-| `tools/pair-b-compare`, `tools/pair-b-interrupt`, `tools/pair-b-ops`, `tools/pair-b-all`, `tools/pair-b-start` | Run stock Bench and `rbench` side by side on one bench |
+| `tools/pair-b-*`, `tools/update-trial` | Run stock Bench and `rbench` side by side on one bench |
 | `evidence/` | Transcripts and manifests of comparison runs |
 | `tools/upstream` | Prints a file from a pinned upstream repository at its baseline commit |
 | `.claude/` | Personas (`frappe-expert`, `rust-developer`, `compat-qa`) and skills (`debate`, `requirement`, `upstream-ref`) |
+| `tools/install` | Builds `rbench` and puts it in `~/.local/bin` |
 | `docs/manual.md`, `docs/images/` | User manual and the terminal pictures it uses (`tools/capture-shots`, `tools/render-shots`) |
 | `docs/decisions/` | Recorded outcomes of persona debates on the Python/Rust boundary |
 
 The binary is named `rbench` on purpose. Do not install it as `bench` on a host; alias it only
 inside an isolated test environment (SRS p.6).
 
-## Build and test
+### Build and test
 
 ```bash
 cargo test --workspace
@@ -123,7 +238,7 @@ cargo run -p rbench -- self inspect
 Run that inside an existing bench to see the resolved workspace, apps, sites and selected site.
 It writes nothing.
 
-## Docker
+### Docker
 
 The development stack is a Linux image with CPython 3.14, Node 24, Yarn and Rust, next to
 MariaDB 11.8 and two Redis instances (cache and queue). Source is mounted at `/workspace`;
@@ -155,7 +270,7 @@ On Apple Silicon the image is arm64. Qualification runs need the SRS's x86-64 pr
 `DOCKER_DEFAULT_PLATFORM=linux/amd64` (slow under emulation) or on an x86-64 host. Docker is also
 not yet a supported deployment manager in the SRS (p.7 names Procfile and systemd only).
 
-## Gates
+### Gates
 
 | Gate | Families due |
 | --- | --- |
@@ -165,7 +280,7 @@ not yet a supported deployment manager in the SRS (p.7 names Procfile and system
 | G3 Business use | TXN, SEC, API, WEB, JOB, AUX, ERP, CRM, HRM |
 | G4 Release | UPD, INT, OPS, NFR, QA |
 
-## Open decisions from the SRS (p.32)
+### Open decisions from the SRS (p.32)
 
 - Approve the MariaDB 11.8 and Linux x86-64 profile and pin patch versions and image digests
   (Rust is pinned to 1.100.1; the Docker tags are release lines only).

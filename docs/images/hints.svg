@@ -1,19 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="838" height="294" viewBox="0 0 838 294" role="img" aria-label="Hints">
-<rect width="838" height="294" rx="9" fill="#141a24"/>
-<rect width="838" height="34" rx="9" fill="#222b3a"/><rect y="25" width="838" height="9" fill="#222b3a"/>
+<rect width="838" height="294" rx="9" fill="#1B1512"/>
+<rect width="838" height="34" rx="9" fill="#2C221D"/><rect y="25" width="838" height="9" fill="#2C221D"/>
+<rect x="810" y="8" width="18" height="18" rx="4.5" fill="#CE422B"/><rect x="813.5" y="12.5" width="11" height="2" rx="1" fill="#FFF7F2"/><rect x="812.5" y="16" width="13" height="3" rx="1" fill="#FFF7F2"/><rect x="814.5" y="19" width="2" height="4" fill="#FFF7F2"/><rect x="821.5" y="19" width="2" height="4" fill="#FFF7F2"/>
 <circle cx="20" cy="17" r="6" fill="#ff5f57"/><circle cx="40" cy="17" r="6" fill="#febc2e"/><circle cx="60" cy="17" r="6" fill="#28c840"/>
-<text x="419.0" y="22" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#9aa7ba">Hints</text>
+<text x="419.0" y="22" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#C9B6AB">Hints</text>
 <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="13">
-<text x="16" y="63" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="336.0" lengthAdjust="spacingAndGlyphs">$ rbench --site demo.localhots list-apps</text>
+<text x="16" y="63" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="336.0" lengthAdjust="spacingAndGlyphs">$ rbench --site demo.localhots list-apps</text>
 <text x="16" y="82" fill="#f1d67a" xml:space="preserve" style="white-space:pre" textLength="646.8" lengthAdjust="spacingAndGlyphs">rbench: hint: no site named demo.localhots here. Did you mean demo.localhost?</text>
-<text x="16" y="101" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="277.2" lengthAdjust="spacingAndGlyphs">Usage: bench  list-apps [OPTIONS]</text>
-<text x="16" y="120" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="327.6" lengthAdjust="spacingAndGlyphs">Try 'bench  list-apps --help' for help.</text>
-<text x="16" y="139" fill="#d7dde8" xml:space="preserve" style="white-space:pre"></text>
+<text x="16" y="101" fill="#E6DCD5" xml:space="preserve" style="white-space:pre" textLength="277.2" lengthAdjust="spacingAndGlyphs">Usage: bench  list-apps [OPTIONS]</text>
+<text x="16" y="120" fill="#E6DCD5" xml:space="preserve" style="white-space:pre" textLength="327.6" lengthAdjust="spacingAndGlyphs">Try 'bench  list-apps --help' for help.</text>
+<text x="16" y="139" fill="#E6DCD5" xml:space="preserve" style="white-space:pre"></text>
 <text x="16" y="158" fill="#ff8f8f" xml:space="preserve" style="white-space:pre" textLength="436.8" lengthAdjust="spacingAndGlyphs">Error: 404 Not Found: demo.localhots does not exist.</text>
-<text x="16" y="177" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="369.6" lengthAdjust="spacingAndGlyphs">$ rbench init demo2 --frapp-path /srv/frappe</text>
+<text x="16" y="177" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="369.6" lengthAdjust="spacingAndGlyphs">$ rbench init demo2 --frapp-path /srv/frappe</text>
 <text x="16" y="196" fill="#ff8f8f" xml:space="preserve" style="white-space:pre" textLength="764.4" lengthAdjust="spacingAndGlyphs">rbench: no such option for init: --frapp-path. Did you mean --frappe-path? Nothing was run.</text>
-<text x="16" y="215" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="226.8" lengthAdjust="spacingAndGlyphs">$ cd /tmp &amp;&amp; rbench migrate</text>
+<text x="16" y="215" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="226.8" lengthAdjust="spacingAndGlyphs">$ cd /tmp &amp;&amp; rbench migrate</text>
 <text x="16" y="234" fill="#ff8f8f" xml:space="preserve" style="white-space:pre" textLength="806.4" lengthAdjust="spacingAndGlyphs">rbench: /tmp is not inside a bench workspace (need apps, sites, config, logs, config/pids in it </text>
-<text x="16" y="253" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="184.8" lengthAdjust="spacingAndGlyphs">or a parent directory)</text>
+<text x="16" y="253" fill="#E6DCD5" xml:space="preserve" style="white-space:pre" textLength="184.8" lengthAdjust="spacingAndGlyphs">or a parent directory)</text>
 <text x="16" y="272" fill="#f1d67a" xml:space="preserve" style="white-space:pre" textLength="655.2" lengthAdjust="spacingAndGlyphs">rbench: hint: cd into a bench folder, or create one with: rbench init &lt;folder&gt;</text>
 </g></svg>
