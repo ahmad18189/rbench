@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""G0: which parts of `frappe` do ERPNext, HRMS and CRM use from Python?
+
+Usage: tools/symbol-inventory <bench> <out.csv>
+
+A static scan of every .py file of the three apps at the commits checked out in <bench>:
+`import frappe.x`, `from frappe.x import y`, and attribute chains that start at the name
+`frappe` (frappe.db.get_value, frappe.utils.nowdate). It counts uses per app. It does not see
+names reached through getattr, strings (hooks, `frappe.get_attr("a.b")`, whitelisted method
+paths), Jinja templates or JavaScript, so it is a lower bound, not the whole surface.
+"""
+import ast, csv, os, subprocess, sys
+from collections import Counter, defaultdict
+
+bench, out = sys.argv[1], sys.argv[2]
+APPS = ["erpnext", "hrms", "crm"]
+uses = defaultdict(Counter)   # symbol -> app -> count
+files = Counter(); failed = Counter()
+
+def chain(node):
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr); node = node.value
+    if isinstance(node, ast.Name) and node.id == "frappe":
+        return "frappe." + ".".join(reversed(parts))
+
+class Scan(ast.NodeVisitor):
+    def __init__(self, app): self.app = app
+    def visit_Import(self, node):
+        for a in node.names:
+            if a.name == "frappe" or a.name.startswith("frappe."):
+                uses[("import", a.name)][self.app] += 1
+    def visit_ImportFrom(self, node):
+        if node.level == 0 and node.module and (node.module == "frappe" or node.module.startswith("frappe.")):
+            for a in node.names:
+                uses[("import", f"{node.module}.{a.name}")][self.app] += 1
+    def visit_Attribute(self, node):
+        name = chain(node)
+        if name:
+            uses[("attribute", name)][self.app] += 1
+        else:
+            self.generic_visit(node)   # only the longest chain is counted
+
+for app in APPS:
+    root = os.path.join(bench, "apps", app)
+    for base, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in ("node_modules", ".git")]
+        for name in names:
+            if not name.endswith(".py"): continue
+            files[app] += 1
+            try:
+                Scan(app).visit(ast.parse(open(os.path.join(base, name), encoding="utf-8").read()))
+            except (SyntaxError, UnicodeDecodeError):
+                failed[app] += 1
+
+with open(out, "w", newline="") as f:
+    w = csv.writer(f, lineterminator="\n")
+    w.writerow(["kind", "symbol", *APPS, "total"])
+    for (kind, sym), per in sorted(uses.items(), key=lambda kv: (kv[0][0], -sum(kv[1].values()), kv[0][1])):
+        w.writerow([kind, sym, *(per[a] for a in APPS), sum(per.values())])
+
+for app in APPS:
+    commit = subprocess.run(["git", "-C", os.path.join(bench, "apps", app), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    print(f"{app} {commit[:12]}: {files[app]} files, {failed[app]} not parsed")
+imports = [k for k in uses if k[0] == "import"]; attrs = [k for k in uses if k[0] == "attribute"]
+print(f"{len(imports)} distinct imports, {len(attrs)} distinct attribute chains")
+tops = Counter()
+for (kind, sym), per in uses.items():
+    if kind == "attribute": tops[".".join(sym.split(".")[:2])] += sum(per.values())
+print("most used:", ", ".join(f"{s} ({n})" for s, n in tops.most_common(12)))

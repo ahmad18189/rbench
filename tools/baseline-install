@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# G0, pair A: one stock reference install, and a manifest of what it produced.
+#
+# Usage (dev container): tools/baseline-install <label> <work dir> <out dir>
+#        tools/baseline-install --compare <out dir of run 1> <out dir of run 2>
+#
+# Installs stock Bench 5.31.1's way, with no rbench involved: bench init (Frappe), get-app
+# ERPNext, HRMS and CRM from the local mirrors at the commits in baseline.json, one site with
+# all four apps, assets built. Then writes the manifest: commits, Python distributions and
+# wheel tags, JS lock files, built assets, database schema, patches run, row counts.
+# assets-files.txt (raw names and digests) is kept but not compared: see the note at its step.
+# Run it twice with different labels and compare: what differs between two runs of the same
+# inputs is not a property of the software and must not be compared later (comparison rules).
+set -u
+if [ "${1:-}" = --compare ]; then
+	a=$2 b=$3 fail=0
+	for part in commits.txt python-lock.txt wheel-tags.txt js-lock.json js-tree-changes.txt assets-normalized.txt schema.txt schema-digest.txt patches.txt row-counts.txt installed-apps.txt versions.txt; do
+		if diff -q "$a/$part" "$b/$part" > /dev/null 2>&1; then echo "same  $part"; else echo "DIFF  $part ($(diff "$a/$part" "$b/$part" | grep -c '^[<>]') lines)"; fail=1; fi
+	done
+	exit $fail
+fi
+label=$1 work=$2 out=$3
+root=$(cd "$(dirname "$0")/.." && pwd)
+export PATH=/benches/.bench-cli/bin:$PATH
+mkdir -p "$out"; out=$(cd "$out" && pwd)
+site=baseline-$label.localhost db=baseline_$label
+mirror() { echo "file:///benches/mirrors/$1"; }
+pin() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["repositories"][sys.argv[2]]["commit"])' "$root/baseline.json" "$1"; }
+step() { echo "== $* ($(date -u +%H:%M:%S))"; }
+run() { # run <log name> <command...>: stop the whole install on the first failure
+	local name=$1; shift
+	if ! "$@" > "$out/log-$name.txt" 2>&1 < /dev/null; then echo "FAILED at $name; see $out/log-$name.txt"; tail -5 "$out/log-$name.txt"; exit 1; fi
+}
+start=$(date +%s)
+bench --version > "$out/bench-version.txt" 2>&1
+[ "$(cat "$out/bench-version.txt")" = 5.31.1 ] || { echo "stock Bench is not 5.31.1: $(cat "$out/bench-version.txt")"; exit 2; }
+for app in frappe erpnext hrms crm; do
+	[ "$(git -C "/benches/mirrors/$app" rev-parse version-16)" = "$(pin $app)" ] || { echo "mirror of $app is not at the pinned commit"; exit 2; }
+done
+
+step "bench init"
+rm -rf "$work"; mkdir -p "$(dirname "$work")"
+mariadb -h "$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" -e "drop database if exists $db; drop user if exists '$db'@'%'; drop user if exists '$db'@'localhost'" 2> /dev/null
+run init bench init "$work" --frappe-path "$(mirror frappe)" --frappe-branch version-16 --python python3 --skip-redis-config-generation --no-backups
+cd "$work" || exit 1
+for key in db_host:$DB_HOST redis_cache:$REDIS_CACHE redis_queue:$REDIS_QUEUE redis_socketio:$REDIS_CACHE; do
+	bench set-config -g "${key%%:*}" "${key#*:}" >> "$out/log-config.txt" 2>&1
+done
+for app in erpnext hrms crm; do
+	step "get-app $app"
+	run "get-app-$app" bench get-app --branch version-16 "$(mirror $app)"
+done
+step "new-site with erpnext"
+run new-site bench new-site "$site" --db-name "$db" --db-root-username root --db-root-password "$DB_ROOT_PASSWORD" \
+	--admin-password "$(cat /benches/.admin-pw)" --mariadb-user-host-login-scope=% --install-app erpnext
+for app in hrms crm; do
+	step "install-app $app"
+	run "install-app-$app" bench --site "$site" install-app "$app"
+done
+step "build"
+run build bench build
+step "migrate (must be a no-op on a fresh install)"
+run migrate bench --site "$site" migrate
+echo "install took $(( $(date +%s) - start )) s" | tee "$out/timing.txt"
+
+step "manifest"
+for app in $(cat sites/apps.txt); do echo "$app $(git -C "apps/$app" rev-parse HEAD) $(git -C "apps/$app" symbolic-ref -q --short HEAD)"; done > "$out/commits.txt"
+# Python: every distribution and version; the apps themselves are editable installs.
+uv pip freeze --python env/bin/python 2> /dev/null | sed "s#file://$work#file://<BENCH>#" | sort -f > "$out/python-lock.txt"
+for wheel in env/lib/python*/site-packages/*.dist-info/WHEEL; do
+	echo "$(basename "$(dirname "$wheel")" .dist-info) $(grep '^Tag: ' "$wheel" | sed 's/^Tag: //' | sort | paste -sd, -)"
+done | sort -f > "$out/wheel-tags.txt"
+# JavaScript: the lock files as the repositories carry them, and what an install did to them.
+python3 -I - "$work" > "$out/js-lock.json" <<'PY'
+import hashlib, json, os, sys
+root = sys.argv[1]; found = {}
+for base, dirs, files in os.walk(os.path.join(root, "apps")):
+    dirs[:] = [d for d in dirs if d not in ("node_modules", ".git")]
+    for name in files:
+        if name in ("yarn.lock", "package-lock.json", "pnpm-lock.yaml", "package.json"):
+            path = os.path.join(base, name)
+            found[os.path.relpath(path, root)] = hashlib.sha256(open(path, "rb").read()).hexdigest()
+json.dump(found, sys.stdout, indent=1, sort_keys=True)
+PY
+for app in $(cat sites/apps.txt); do git -C "apps/$app" status --porcelain --untracked-files=no | sed "s#^#$app: #"; done > "$out/js-tree-changes.txt"
+# Built assets: every file under sites/assets that a build produced, with its digest.
+( cd sites/assets && find -L . -type f \( -path '*/dist/*' -o -name 'assets.json' -o -name 'assets-rtl.json' -o -path './*/frontend/*' -o -path './*/roster/*' \) ! -path '*/node_modules/*' -print0 2> /dev/null | sort -z | xargs -0 sha256sum ) > "$out/assets-files.txt" 2> /dev/null
+echo "$(wc -l < "$out/assets-files.txt") files $(sha256sum < "$out/assets-files.txt" | cut -d' ' -f1)" > "$out/assets-digest.txt"
+# The same list with what depends on the bench's own path taken out: source maps hold absolute
+# paths, and the bundler's file-name hash covers the map, so names and the sourceMappingURL
+# line change with the folder the bench is in. This is the list to compare between benches.
+python3 -I - "$work/sites/assets" > "$out/assets-normalized.txt" <<'PY'
+import hashlib, os, re, sys
+root = sys.argv[1]; rows = []
+HASH = re.compile(r"[.-][A-Za-z0-9_-]{8}(?=\.(?:js|css|mjs)$)")
+for base, dirs, files in os.walk(root, followlinks=True):
+    dirs[:] = [d for d in dirs if d != "node_modules"]
+    rel = os.path.relpath(base, root)
+    if not ("/dist" in "/" + rel or "/frontend" in "/" + rel or "/roster" in "/" + rel): continue
+    for name in files:
+        if name.endswith(".map"): continue
+        data = open(os.path.join(base, name), "rb").read()
+        if name.endswith((".js", ".css", ".mjs")):
+            data = re.sub(rb"sourceMappingURL=[^\s*]+", b"sourceMappingURL=<map>", data)
+            data = re.sub(rb"(?<=[.-])[A-Za-z0-9_-]{8}(?=\.(?:js|css|mjs)\b)", b"<hash>", data)
+        rows.append((os.path.join(rel, HASH.sub(".<hash>", name)), hashlib.sha256(data).hexdigest()))
+for name, digest in sorted(rows): print(digest, name)
+PY
+# Database: schema, patches and row counts.
+sql() { mariadb -h "$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" -N -B "$db" -e "$1" 2> /dev/null; }
+sql "select table_name, column_name, column_type, is_nullable, ifnull(column_default,'<null>'), column_key from information_schema.columns where table_schema='$db' order by table_name, ordinal_position" > "$out/schema.txt"
+sql "select table_name, index_name, group_concat(column_name order by seq_in_index), non_unique from information_schema.statistics where table_schema='$db' group by table_name, index_name order by table_name, index_name" >> "$out/schema.txt"
+echo "$(sql "select count(*) from information_schema.tables where table_schema='$db'") tables $(sha256sum < "$out/schema.txt" | cut -d' ' -f1)" > "$out/schema-digest.txt"
+sql "select patch from \`tabPatch Log\` order by patch" > "$out/patches.txt"
+for table in $(sql "select table_name from information_schema.tables where table_schema='$db' order by table_name" | tr ' ' '\037'); do
+	table=$(echo "$table" | tr '\037' ' '); echo "$table $(sql "select count(*) from \`$table\`")"
+done > "$out/row-counts.txt"
+bench --site "$site" list-apps > "$out/installed-apps.txt" 2>&1
+bench version > "$out/versions.txt" 2>&1
+echo "manifest written to $out"
+wc -l "$out"/python-lock.txt "$out"/wheel-tags.txt "$out"/patches.txt "$out"/row-counts.txt | head -4
+cat "$out/assets-digest.txt" "$out/schema-digest.txt"

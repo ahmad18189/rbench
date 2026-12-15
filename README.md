@@ -126,9 +126,8 @@ a recorded failure of stock Bench. The complete list, with the reason for each d
 Bench 5.31.1 registers 39 top-level commands under 42 names (`get`, and `rm` and `remove`, are
 second names for `get-app` and `remove-app`). `rbench` runs 35 of the 39 itself (38 of the 42
 names) and refuses the other 4 (`install`, `renew-lets-encrypt`, `download-translations`, `src`)
-with the reason. Running a command is not the same as covering all of it: `init` and `get-app`
-refuse eleven of Bench's options, `setup` has 11 of Bench's 24 subcommands, and some commands were
-tried on a single case (see [Status](#status)). `rbench --help` lists them all.
+with the reason. Running a command is not the same as covering all of it: `setup` has 11 of
+Bench's 24 subcommands, and some commands were tried on a single case (see [Status](#status)). `rbench --help` lists them all.
 
 ## Make it yours
 
@@ -159,8 +158,9 @@ original mark for this project and is not the Frappe logo.
 ## Status
 
 Nothing here is qualified under the specification. Sixteen rows in the register are `implemented`
-(CLI, UPD and four of ENV); every other row is `unverified`, and none is `passed`: the baseline the
-specification asks for first (G0) is not frozen.
+(CLI, UPD and four of ENV); every other row is `unverified`, and none is `passed`. The baseline the
+specification asks for first (G0) is frozen for Linux arm64 only: pins, locks and two matching stock
+installs are in [baseline](baseline/README.md), with what is still open for x86-64.
 
 - Rust: 101 unit and integration tests pass on Linux arm64 (`cargo test --workspace`, Rust
   1.100.1). The 89 that existed before the `init` and `get-app` options were added also passed on
