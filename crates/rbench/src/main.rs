@@ -8,6 +8,7 @@ mod admin;
 mod dispatch;
 mod help;
 mod ops;
+mod setup;
 mod supervise;
 mod update;
 
@@ -101,6 +102,19 @@ fn run(raw: &[OsString], args: &[String]) -> Result<ExitCode, String> {
                 }
             });
         }
+        if command == "setup" {
+            let rest = args
+                .iter()
+                .position(|arg| arg == command)
+                .map_or(&[][..], |index| &args[index + 1..]);
+            return Ok(match workspace {
+                Ok(workspace) => native_setup(&workspace, rest),
+                Err(err) => {
+                    eprintln!("rbench: {err}");
+                    ExitCode::from(1)
+                }
+            });
+        }
         if matches!(command, "init" | "get-app") {
             let rest = args
                 .iter()
@@ -118,6 +132,16 @@ fn run(raw: &[OsString], args: &[String]) -> Result<ExitCode, String> {
     }
 
     forward_to_framework(&workspace?, raw, args, scan.site.as_deref())
+}
+
+fn native_setup(workspace: &Workspace, rest: &[String]) -> ExitCode {
+    match setup::setup(workspace, rest) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("rbench: {err}");
+            ExitCode::from(err.exit_code())
+        }
+    }
 }
 
 /// Run an operation rbench implements itself and record how it ended.

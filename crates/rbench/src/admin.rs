@@ -372,8 +372,8 @@ pub fn doctor_text(workspace: &Workspace, checks: &[Check]) -> String {
 
 // ----------------------------------------------------------------- completion
 
-const OWNED_COMMANDS: [&str; 7] = [
-    "init", "get-app", "start", "restart", "socketio", "update", "self",
+const OWNED_COMMANDS: [&str; 8] = [
+    "init", "get-app", "start", "restart", "socketio", "update", "setup", "self",
 ];
 const SELF_COMMANDS: [&str; 4] = ["inspect", "doctor", "completion", "refresh-commands"];
 const CONTEXT_OPTIONS: [&str; 6] = [
@@ -447,6 +447,12 @@ pub fn complete(
                 all.sort();
                 all.dedup();
                 all
+            }
+            Some("setup") if before.last().map(String::as_str) == Some("setup") => {
+                crate::setup::SETUP_COMMANDS
+                    .iter()
+                    .map(|s| s.to_string())
+                    .collect()
             }
             Some("self") => match before.last().map(String::as_str) {
                 Some("self") => SELF_COMMANDS.iter().map(|s| s.to_string()).collect(),

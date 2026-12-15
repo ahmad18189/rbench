@@ -124,6 +124,33 @@ Journal:
 If an update fails before any site is migrated it is undone automatically.
 After that the bench stays in maintenance mode until you resume or roll back."
         }
+        "setup" => {
+            "\
+Usage: rbench setup COMMAND [OPTIONS]
+
+  Generate the configuration a production bench needs. The files are written
+  into the bench's config folder. rbench never calls sudo: `production` prints
+  the commands that need root.
+
+Commands:
+  supervisor [--user USER] [--yes] [--skip-redis]
+                      Write config/supervisor.conf
+  nginx [--logging none|site|combined] [--log_format NAME] [--yes]
+                      Write config/nginx.conf
+  production USER [--yes]
+                      Write both files for USER and print the root commands
+                      that link them into supervisor and nginx
+  redis               Write the Redis config files
+  backups             Add the six-hourly backup job to your crontab
+
+Options:
+  --yes   Replace an existing file. Without it an existing file is kept.
+  --help  Show this message and exit.
+
+Not implemented yet (refused): sudoers, fonts, firewall, ssh-port, fail2ban,
+lets-encrypt, wildcard-ssl, systemd, role, env, requirements, procfile,
+socketio, manager, add-domain, remove-domain, sync-domains, reload-nginx"
+        }
         "self" => {
             "\
 Usage: rbench self COMMAND
@@ -144,7 +171,7 @@ Commands:
 }
 
 /// Commands rbench runs itself, with the one-line summary shown in `--help`.
-pub const OWNED: [(&str, &str); 7] = [
+pub const OWNED: [(&str, &str); 8] = [
     (
         "get-app",
         "Clone an app into this bench and install its packages",
@@ -152,6 +179,7 @@ pub const OWNED: [(&str, &str); 7] = [
     ("init", "Initialize a new bench in the given path"),
     ("restart", "Restart running processes or supervisor groups"),
     ("self", "rbench's own tools: doctor, inspect, completion"),
+    ("setup", "Write supervisor and nginx configs for production"),
     ("socketio", "Run the realtime (socketio) server"),
     ("start", "Run the bench's Procfile processes"),
     (

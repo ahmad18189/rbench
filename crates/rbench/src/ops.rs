@@ -44,7 +44,7 @@ impl fmt::Display for OpError {
     }
 }
 
-fn failed(context: impl fmt::Display, err: impl fmt::Display) -> OpError {
+pub(crate) fn failed(context: impl fmt::Display, err: impl fmt::Display) -> OpError {
     OpError::Failed(format!("{context}: {err}"))
 }
 
@@ -64,14 +64,14 @@ pub const GET_APP_OPTIONS: [&str; 2] = ["--branch", "--skip-assets"];
 
 // ---------------------------------------------------------------- arguments
 
-struct Parsed {
-    flags: Vec<String>,
-    values: BTreeMap<String, String>,
-    positional: Vec<String>,
+pub(crate) struct Parsed {
+    pub(crate) flags: Vec<String>,
+    pub(crate) values: BTreeMap<String, String>,
+    pub(crate) positional: Vec<String>,
 }
 
 impl Parsed {
-    fn flag(&self, name: &str) -> bool {
+    pub(crate) fn flag(&self, name: &str) -> bool {
         self.flags.iter().any(|flag| flag == name)
     }
 }
@@ -79,7 +79,7 @@ impl Parsed {
 /// Split arguments into known flags, known valued options and positionals.
 /// An option outside both lists is a usage error, so unimplemented reference
 /// options are refused instead of ignored.
-fn parse(
+pub(crate) fn parse(
     command: &str,
     args: &[String],
     flags: &[&str],
@@ -188,7 +188,7 @@ pub(crate) fn use_uv() -> bool {
 // ------------------------------------------------------------ generated files
 
 /// `getpass.getuser()`: the login-name variables first, then the account database.
-fn current_user() -> String {
+pub(crate) fn current_user() -> String {
     ["LOGNAME", "USER", "LNAME", "USERNAME"]
         .iter()
         .find_map(|name| std::env::var(name).ok().filter(|value| !value.is_empty()))
@@ -197,7 +197,7 @@ fn current_user() -> String {
 }
 
 /// `multiprocessing.cpu_count()`: CPUs online on the machine, ignoring cgroup limits.
-fn cpu_count() -> u64 {
+pub(crate) fn cpu_count() -> u64 {
     let online = fs::read_to_string("/sys/devices/system/cpu/online")
         .ok()
         .and_then(|text| parse_cpu_list(text.trim()));
@@ -276,7 +276,7 @@ fn make_ports(bench: &Path) -> BTreeMap<&'static str, u64> {
     ports
 }
 
-fn default_common_config(bench: &Path) -> BTreeMap<String, Value> {
+pub(crate) fn default_common_config(bench: &Path) -> BTreeMap<String, Value> {
     let ports = make_ports(bench);
     let mut config: BTreeMap<String, Value> = BTreeMap::new();
     let mut set = |key: &str, value: Value| {
@@ -839,7 +839,7 @@ fn build_bench(
 
 /// `major.minor` of the installed redis-server, as the reference reads it
 /// (`bench/config/redis.py` get_redis_version): the first `N.N` in the output.
-fn redis_version() -> Option<f64> {
+pub(crate) fn redis_version() -> Option<f64> {
     let output = Command::new("redis-server")
         .arg("--version")
         .output()
@@ -923,7 +923,7 @@ fn redis_config_texts(
 
 /// Write `config/redis_cache.conf`, `config/redis_queue.conf` and, for Redis 6
 /// and later, the two ACL files (`bench/config/redis.py` generate_config).
-fn write_redis_configs(
+pub(crate) fn write_redis_configs(
     bench: &Path,
     config: &BTreeMap<String, Value>,
     version: f64,
@@ -999,7 +999,7 @@ fn crontab_with_backup(current: &str, bench: &str, program: &str) -> Option<(Str
 
 /// Add a backup of every site, every six hours, to the user's crontab. This
 /// is the one thing `init` changes outside the bench folder, so it is shown.
-fn schedule_backups(bench: &Path) -> Result<(), OpError> {
+pub(crate) fn schedule_backups(bench: &Path) -> Result<(), OpError> {
     use std::io::Write;
     let program = std::env::current_exe().map_err(|e| failed("rbench executable", e))?;
     let current = read_crontab().map_err(OpError::Failed)?;

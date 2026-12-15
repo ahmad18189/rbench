@@ -1,0 +1,24 @@
+$ rbench setup production frappe
+with conflicting sites: exit=1 supervisor.conf written: no config changed: no
+Setting Up supervisor...
+Setting Up NGINX...
+Port configuration list:
+
+Site hr.example.com assigned port: 8081
+
+Site erp.example.com assigned port: 80
+
+Wrote config/supervisor.conf and config/nginx.conf.
+rbench does not call sudo. To finish, run these as root:
+
+  rm /etc/nginx/sites-enabled/default
+  ln -sfn /home/frappe/frappe-bench/config/supervisor.conf /etc/supervisor/conf.d/frappe-bench.conf
+  ln -sfn /home/frappe/frappe-bench/config/nginx.conf /etc/nginx/conf.d/frappe-bench.conf
+  supervisorctl reread
+  supervisorctl update
+  nginx -t
+  systemctl reload nginx
+
+supervisord must let frappe control it: in its [unix_http_server] section set
+  chmod=0760
+  chown=frappe:frappe

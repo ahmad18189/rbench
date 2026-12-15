@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# `setup supervisor` and `setup nginx`: stock Bench and rbench on the same bench, compared.
+#
+# Usage: tools/pair-b-setup <stock bench exe> <rbench exe> <bench dir> <out dir>
+# The bench needs apps/frappe; its sites folder is replaced by made-up sites for each case
+# (only site_config.json is read by these commands), so use a throwaway bench.
+#
+# Normalised before comparing, and nothing else: the executable (`which bench` for stock,
+# rbench's own path for rbench) becomes <EXE>; the folder of the 502 page (inside the bench
+# package for stock, the bench's config folder for rbench) becomes <ERRORS>; the random
+# suffix of the nginx map variable becomes <RANDOM>.
+set -u
+stock=$1 rbench=$2 bench=$3 out=$(realpath -m "$4")
+mkdir -p "$out"; cd "$bench" || exit 2
+errors=$(dirname "$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import bench, os; print(os.path.join(os.path.dirname(bench.__file__), "config", "templates", "502.html"))' "$(dirname "$(dirname "$(readlink -f "$stock")")")/lib/$(ls "$(dirname "$(dirname "$(readlink -f "$stock")")")/lib")/site-packages" 2> /dev/null)" 2> /dev/null)
+base_config=$(cat sites/common_site_config.json)
+fail=0
+
+sites() { # sites <name>=<site_config json> ...
+	find sites -mindepth 1 -maxdepth 1 -type d ! -name assets -exec rm -rf {} +
+	for spec in "$@"; do mkdir -p "sites/${spec%%=*}"; echo "${spec#*=}" > "sites/${spec%%=*}/site_config.json"; done
+}
+normalise() { sed -e "s#$(readlink -f "$stock")#<EXE>#g; s#$stock#<EXE>#g; s#$rbench#<EXE>#g" -e "s#${errors:-/nonexistent}#<ERRORS>#g; s#$bench/config;#<ERRORS>;#g" -e 's#\$site_name_[a-z]\{7\}#$site_name_<RANDOM>#g'; }
+case_() { # case_ <name> <file written> <common config json> <args...>
+	local name=$1 file=$2 config=$3; shift 3
+	for label in stock rbench; do
+		echo "$config" > sites/common_site_config.json
+		rm -f config/supervisor.conf config/nginx.conf config/502.html
+		local exe=$stock; [ $label = rbench ] && exe=$rbench
+		PATH="$(dirname "$stock"):$PATH" "$exe" setup "$@" > "$out/$name.$label.stdout" 2> "$out/$name.$label.stderr" < /dev/null
+		echo $? > "$out/$name.$label.exit"
+		if [ -f "config/$file" ]; then normalise < "config/$file" > "$out/$name.$label.$file"; else echo "<not written>" > "$out/$name.$label.$file"; fi
+		cp sites/common_site_config.json "$out/$name.$label.common_site_config.json"
+	done
+	local result=same parts="exit stdout stderr $file common_site_config.json"
+	if [ "$name" = "${name%-refused}" ]; then :; else
+		# A refusal: stock prints a Python traceback, rbench one message. Compared: the exit
+		# status, that neither wrote the file, and that both name the same conflict.
+		parts="exit $file common_site_config.json"
+		for label in stock rbench; do grep -h "shared among sites" "$out/$name.$label.stdout" "$out/$name.$label.stderr" | sort -u > "$out/$name.$label.conflict"; done
+		parts="$parts conflict"
+	fi
+	for part in $parts; do
+		diff -q "$out/$name.stock.$part" "$out/$name.rbench.$part" > /dev/null || result="$result DIFF:$part"
+	done
+	[ "$result" = same ] || { result=${result#same }; fail=1; }
+	printf '%-28s exit %s/%s  %s\n' "$name" "$(cat "$out/$name.stock.exit")" "$(cat "$out/$name.rbench.exit")" "$result"
+}
+with() { python3 -I -c 'import json,sys; c=json.loads(sys.argv[1]); c.update(json.loads(sys.argv[2])); print(json.dumps(c))' "$base_config" "$1"; }
+
+sites 'one.localhost={}' 'two.localhost={}' 'three.localhost={"nginx_port": 8001}'
+case_ supervisor-default supervisor.conf "$base_config" supervisor --yes --skip-supervisord
+case_ supervisor-skip-redis supervisor.conf "$base_config" supervisor --yes --skip-supervisord --skip-redis --user deploy
+case_ supervisor-custom supervisor.conf "$(with '{"gunicorn_workers": 1, "background_workers": 3, "http_timeout": 300, "workers": {"mail": {"timeout": 90}, "reports": {"timeout": 5000, "background_workers": 2}}}')" supervisor --yes --skip-supervisord
+case_ nginx-ports nginx.conf "$base_config" nginx --yes
+case_ nginx-logging-site nginx.conf "$base_config" nginx --yes --logging site
+case_ nginx-logging-none nginx.conf "$base_config" nginx --yes --logging none
+case_ nginx-log-format nginx.conf "$(with '{"http_timeout": 300, "socketio_port": 9001}')" nginx --yes --logging combined --log_format upstream
+sites 'plain.example.com={}' 'shop.example.com={"domains": ["www.shop.example.com", {"domain": "pay.example.com", "ssl_certificate": "/etc/ssl/pay.pem", "ssl_certificate_key": "/etc/ssl/pay.key"}]}' 'secure.example.org={"ssl_certificate": "/etc/ssl/s.pem", "ssl_certificate_key": "/etc/ssl/s.key"}'
+case_ nginx-dns nginx.conf "$(with '{"dns_multitenant": 1}')" nginx --yes
+case_ nginx-dns-wildcard nginx.conf "$(with '{"dns_multitenant": 1, "wildcard": {"domain": "*.example.com", "ssl_certificate": "/etc/ssl/w.pem", "ssl_certificate_key": "/etc/ssl/w.key"}}')" nginx --yes
+sites 'a.localhost={"nginx_port": 8080}' 'b.localhost={"nginx_port": 8080}'
+case_ nginx-port-conflict-refused nginx.conf "$base_config" nginx --yes
+
+echo "$base_config" > sites/common_site_config.json
+exit $fail
