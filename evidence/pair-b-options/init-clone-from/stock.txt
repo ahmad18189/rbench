@@ -1,0 +1,1288 @@
+## init-here: exit=0 cwd=b argv=["init", ".", "--ignore-exist", "--frappe-path", "/benches/mirrors/frappe", "--frappe-branch", "version-16", "--python", "python3", "--skip-redis-config-generation", "--no-backups", "--clone-from", "/benches/opts/clone-source-frappe/b"]
+### stdout
+Setting Up Environment
+$ uv venv env --seed --python python3
+Copying apps from /benches/opts/clone-source-frappe/b...
+Cleaning up frappe
+Installing frappe
+$ uv pip install --quiet -e <ROOT>/b/apps/frappe  --python <ROOT>/b/env/bin/python
+$ yarn install --check-files
+yarn install v1.22.22
+[1/5] Validating package.json...
+[2/5] Resolving packages...
+success Already up-to-date.
+Done in <T>s.
+Found existing apps updating states...
+$ bench build --app frappe
+Linking <ROOT>/b/apps/frappe/frappe/public to ./assets/frappe                                                                                
+Linking <ROOT>/b/apps/frappe/node_modules to ./assets/frappe/node_modules                                                                                
+✔ Application Assets Linked                                            
+
+
+yarn run v1.22.22
+$ node esbuild --production --apps frappe --run-build-command
+File                                                        Size
+
+frappe/dist/js/
+├─ arrangement_editor.bundle.FYCWAYYE.js                    26.70 Kb
+├─ attachment_queue_review.bundle.4P3SLUZ6.js               4.37 Kb
+├─ billing.bundle.36I6UHPJ.js                               3.21 Kb
+├─ bootstrap-4-web.bundle.OGQ7JEDG.js                       1.72 Kb
+├─ bottom_sheet.bundle.BKM37GSY.js                          20.23 Kb
+├─ calendar.bundle.HNYG75SI.js                              300.29 Kb
+├─ controls.bundle.S54KLMEK.js                              950.63 Kb
+├─ data_import_tools.bundle.XNGPTDFG.js                     160.32 Kb
+├─ data_import_wizard.bundle.SSMDVHOA.js                    27.79 Kb
+├─ desk.bundle.WDFH24TZ.js                                  1442.57 Kb
+├─ desk_charts.bundle.K5COHR5S.js                           2.18 Kb
+├─ desktop_icons.bundle.DVNYWSO3.js                         19.31 Kb
+├─ dialog.bundle.UAPB5VUQ.js                                66.14 Kb
+├─ doctype_settings.bundle.RILSPV66.js                      40.19 Kb
+├─ embedded_list.bundle.SOCCJL2S.js                         8.96 Kb
+├─ flow_launcher.bundle.4OJYS4AM.js                         13.34 Kb
+├─ form.bundle.A4P3GIXX.js                                  206.28 Kb
+├─ frappe-web.bundle.Z4QAYSAD.js                            686.99 Kb
+├─ grid_import.bundle.322R3KXX.js                           30.20 Kb
+├─ leaflet.bundle.XQBWTHH6.js                               215.87 Kb
+├─ libs.bundle.2C7YIMWO.js                                  343.34 Kb
+├─ list.bundle.DM4WBEQZ.js                                  291.04 Kb
+├─ list_filter.bundle.VJJN2OGF.js                           30.51 Kb
+├─ list_view_virtualization.bundle.ECGBJ52Y.js              7.65 Kb
+├─ logtypes.bundle.WKQH7KBM.js                              0.72 Kb
+├─ mobile_nav.bundle.7C3XYX6Q.js                            81.57 Kb
+├─ onboarding_tours.bundle.3QPQU5AO.js                      7.63 Kb
+├─ optional_sections.bundle.UHXLAZ7G.js                     2.82 Kb
+├─ photoswipe.bundle.YSXZQA64.js                            60.50 Kb
+├─ print.bundle.27VKHZQE.js                                 62.76 Kb
+├─ report.bundle.PMMPOZCM.js                                227.16 Kb
+├─ sentry.bundle.AX44GVWW.js                                74.42 Kb
+├─ side_panel.bundle.H26ZJOYV.js                            15.02 Kb
+├─ syntax_highlighting.bundle.YHGNRCUE.js                   38.95 Kb
+├─ talk_to_us.bundle.XBZ4HP3P.js                            3.12 Kb
+├─ telemetry.bundle.RXBBNH3H.js                             1.74 Kb
+├─ upload_first.bundle.BLTUXO2I.js                          0.86 Kb
+├─ upload_first_review.bundle.YTC4TMTV.js                   3.07 Kb
+├─ user_settings_dialog.bundle.AJJLFVND.js                  17.57 Kb
+├─ video_player.bundle.DUYYLSFO.js                          120.67 Kb
+├─ web_form.bundle.NVS5AKM5.js                              1173.31 Kb
+├─ web_form_request.bundle.QJLMLRH3.js                      2.92 Kb
+├─ kanban_board.bundle.NJNE4PIB.js                          80.25 Kb
+├─ kanban.bundle.ZT2M4MAK.js                                115.82 Kb
+├─ kanban_settings.bundle.YZ73VSMZ.js                       7.62 Kb
+├─ form_builder.bundle.5V4QNNQL.js                          938.23 Kb
+├─ print_format_builder.bundle.6Z7QT4Y7.js                  1093.54 Kb
+├─ workflow_builder.bundle.GKTYM6ZI.js                      313.68 Kb
+├─ build_events.bundle.CKSLE666.js                          68.30 Kb
+└─ file_uploader.bundle.4XELJUE5.js                         166.20 Kb
+
+frappe/dist/css/
+├─ bottom_sheet.bundle.ZBOKGCYS.css                         8.82 Kb
+├─ desk.bundle.3VSJD2KX.css                                 864.19 Kb
+├─ desk_charts.bundle.IMSPG7UI.css                          1.90 Kb
+├─ email.bundle.ZXRTDZOQ.css                                16.59 Kb
+├─ leaflet.bundle.BCF6QCEB.css                              16.37 Kb
+├─ login.bundle.7T235I4M.css                                76.50 Kb
+├─ optional_sections.bundle.PF7SZEVW.css                    1.08 Kb
+├─ print.bundle.BSNA2GU6.css                                277.65 Kb
+├─ print_format.bundle.M3MAHS4U.css                         261.75 Kb
+├─ report.bundle.277CEQX4.css                               5.92 Kb
+├─ web_form.bundle.SW3XHUJZ.css                             7.07 Kb
+└─ website.bundle.ULGUTZN3.css                              594.95 Kb
+
+frappe/dist/css-rtl/
+├─ bottom_sheet.bundle.QPEJXTRG.css                         8.82 Kb
+├─ desk.bundle.O2ZMZ7EB.css                                 864.56 Kb
+├─ desk_charts.bundle.JMEOSTPA.css                          1.90 Kb
+├─ email.bundle.WD5WJ4UV.css                                16.53 Kb
+├─ leaflet.bundle.27GBMIEX.css                              16.58 Kb
+├─ login.bundle.2HP22SD7.css                                76.50 Kb
+├─ optional_sections.bundle.NTO6T4XG.css                    1.08 Kb
+├─ print.bundle.TRDMU25W.css                                277.80 Kb
+├─ print_format.bundle.IHFB6NXU.css                         261.80 Kb
+├─ report.bundle.5JV3DI7M.css                               5.92 Kb
+├─ web_form.bundle.D6ETVQGW.css                             7.07 Kb
+└─ website.bundle.IGLILO64.css                              595.14 Kb
+
+ DONE  Total Build Time: 22.109s
+
+
+Installing dependencies for studio
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+
+Running build command for studio
+$ node scripts/unlink-frappe-ui.mjs && vite build
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 3940 modules transformed.
+rendering chunks...
+../../frappe/public/studio/index.html                                      1.41 kB
+../../frappe/public/studio/renderer.html                                   2.37 kB
+../../frappe/public/studio/assets/spritesheet-DpIxuf5L.svg                 5.55 kB
+../../frappe/public/studio/.vite/manifest.json                            38.48 kB
+../../frappe/public/studio/assets/Inter.var-C9xDBOS3.woff2               264.23 kB
+../../frappe/public/studio/assets/Inter-Italic.var-BGHziHgI.woff2        297.26 kB
+../../frappe/public/studio/assets/EmailItem-lBVaA2-f.css                   0.30 kB
+../../frappe/public/studio/assets/Phone-D0Lh4xZy.css                       0.31 kB
+../../frappe/public/studio/assets/ActivityTimeline-Ds9dNiMN.css            0.59 kB
+../../frappe/public/studio/assets/BottomSheet--KrmgM1S.css                 0.77 kB
+../../frappe/public/studio/assets/EmailComposer-COXZb8N2.css               1.96 kB
+../../frappe/public/studio/assets/charts-D78VSDGL.css                      2.09 kB
+../../frappe/public/studio/assets/highlighter-Bc7uB0it.css                 2.41 kB
+../../frappe/public/studio/assets/L.Control.Locate-C-imx2w4.css            3.22 kB
+../../frappe/public/studio/assets/TextEditorInput-AZ1R4uZV.css             3.29 kB
+../../frappe/public/studio/assets/StudioPage-DDv8dEjg.css                  3.36 kB
+../../frappe/public/studio/assets/Grid-BOpf-Pwt.css                        3.90 kB
+../../frappe/public/studio/assets/CodeEditorField-2U23JnD3.css             4.21 kB
+../../frappe/public/studio/assets/studio-DHDl4vIx.css                      4.39 kB
+../../frappe/public/studio/assets/leaflet-D4O7X_oS.css                     5.00 kB
+../../frappe/public/studio/assets/FormLayout-c8ixYIww.css                  5.68 kB
+../../frappe/public/studio/assets/TextEditor-liXzCLXK.css                 11.22 kB
+../../frappe/public/studio/assets/editor-C0l9iqxI.css                     12.84 kB
+../../frappe/public/studio/assets/leaflet-_3MkWABH.css                    15.18 kB
+../../frappe/public/studio/assets/globals-5ebIYzgw.css                 4,512.63 kB
+../../frappe/public/studio/assets/highlighter-B4TP1VXg.js                  0.07 kB
+../../frappe/public/studio/assets/importableModuleNames-3Y7pEe8W.js        0.09 kB
+../../frappe/public/studio/assets/sanitize-aJGEklzh.js                     0.10 kB
+../../frappe/public/studio/assets/usePhone-CwuX6gA5.js                     0.10 kB
+../../frappe/public/studio/assets/lang-sql_frappe-ui-CykBChuD.js           0.12 kB
+../../frappe/public/studio/assets/lang-xml_frappe-ui-BL1e8mw1.js           0.12 kB
+../../frappe/public/studio/assets/ui-C0AeSvig.js                           0.12 kB
+../../frappe/public/studio/assets/lang-sass_frappe-ui-DdDdutE7.js          0.12 kB
+../../frappe/public/studio/assets/lang-yaml_frappe-ui-DNCh-L9E.js          0.12 kB
+../../frappe/public/studio/assets/lang-python_frappe-ui-Ca9yg3jU.js        0.13 kB
+../../frappe/public/studio/assets/lang-markdown_frappe-ui-3mlIWJQL.js      0.13 kB
+../../frappe/public/studio/assets/ui-D0zPaIcM.js                           0.13 kB
+../../frappe/public/studio/assets/translate-Cm3PpUe_.js                    0.15 kB
+../../frappe/public/studio/assets/x-D1aXbQEG.js                            0.40 kB
+../../frappe/public/studio/assets/useDragReorder-CdprHuiO.js               0.42 kB
+../../frappe/public/studio/assets/StudioApp-D5SB928c.js                    0.45 kB
+../../frappe/public/studio/assets/ellipsis-DaorFGPS.js                     0.45 kB
+../../frappe/public/studio/assets/paperclip-_CMUopIq.js                    0.49 kB
+../../frappe/public/studio/assets/InsertLink-BRfMfEgx.js                   0.50 kB
+../../frappe/public/studio/assets/InsertVideo-BpiLyrRb.js                  0.53 kB
+../../frappe/public/studio/assets/uploadTray-DCvWvxTY.js                   0.57 kB
+../../frappe/public/studio/assets/pageMeta-Byqi2Unw.js                     0.65 kB
+../../frappe/public/studio/assets/NotPermitted-B-VDkUlL.js                 0.68 kB
+../../frappe/public/studio/assets/InputLabel-BcVoiKh7.js                   0.71 kB
+../../frappe/public/studio/assets/menuOptions-ByQUZ1zn.js                  0.74 kB
+../../frappe/public/studio/assets/mail-C-HMqqSi.js                         0.77 kB
+../../frappe/public/studio/assets/variantsEditor-BYFwPFDc.js               0.89 kB
+../../frappe/public/studio/assets/NotFound-DNd2BYkv.js                     0.89 kB
+../../frappe/public/studio/assets/ProxySettingsDialog-Dr3L4sFN.js          1.12 kB
+../../frappe/public/studio/assets/useDoctypeMeta-BLNKjtK_.js               1.14 kB
+../../frappe/public/studio/assets/getFilterableFields-Dy91Fsxd.js          1.20 kB
+../../frappe/public/studio/assets/InsertImage-DGZQpQdf.js                  1.38 kB
+../../frappe/public/studio/assets/rolldown-runtime-CRPlNszT.js             1.44 kB
+../../frappe/public/studio/assets/NotEditable-DvDYSXbR.js                  1.47 kB
+../../frappe/public/studio/assets/w3c-keyname-BOAvb0qz.js                  1.48 kB
+../../frappe/public/studio/assets/RatingField-BSp0QjtA.js                  1.64 kB
+../../frappe/public/studio/assets/useLinkSearch-UcYrlNL6.js                1.84 kB
+../../frappe/public/studio/assets/useColorScheme-DXdDslXw.js               1.86 kB
+../../frappe/public/studio/assets/CommentComposer-U3d_QXa9.js              2.02 kB
+../../frappe/public/studio/assets/ListViewShell-Dm5FooE-.js                2.03 kB
+../../frappe/public/studio/assets/PageScriptHost-BFQ3hBNR.js               2.27 kB
+../../frappe/public/studio/assets/Input-mzjfo-Yv.js                        2.27 kB
+../../frappe/public/studio/assets/moduleSyntaxErrors-D-1ck3rN.js           2.29 kB
+../../frappe/public/studio/assets/dist-oiBl4_yS.js                         2.41 kB
+../../frappe/public/studio/assets/NotificationItem-DDAFcA5K.js             2.47 kB
+../../frappe/public/studio/assets/ActionMenu-EKs3k7kQ.js                   2.80 kB
+../../frappe/public/studio/assets/ListColumnsEditor-8VSd1UFF.js            2.90 kB
+../../frappe/public/studio/assets/useBlockOutline-DMrccRda.js              3.04 kB
+../../frappe/public/studio/assets/valueControlComponents-C8Y49tfJ.js       3.05 kB
+../../frappe/public/studio/assets/StudioLogo-DCDCbyht.js                   3.23 kB
+../../frappe/public/studio/assets/CommentItem-DgjG1pEz.js                  3.25 kB
+../../frappe/public/studio/assets/dist-C-EogWte.js                         3.34 kB
+../../frappe/public/studio/assets/FontColor-C-RiflMT.js                    3.47 kB
+../../frappe/public/studio/assets/KeyboardShortcutsDialog-AZOYsROt.js      3.47 kB
+../../frappe/public/studio/assets/AttachmentsList-BFAx7n3H.js              3.60 kB
+../../frappe/public/studio/assets/ImageCropper-PMn4hUCK.js                 3.63 kB
+../../frappe/public/studio/assets/InsertIframe-BbKegAl0.js                 3.71 kB
+../../frappe/public/studio/assets/useFileUpload-D84UXIOR.js                4.03 kB
+../../frappe/public/studio/assets/VariantsViewerPill-DEgwqFwe.js           4.32 kB
+../../frappe/public/studio/assets/compiler-g1ecQ73Z.js                     4.35 kB
+../../frappe/public/studio/assets/UploadTray-DB6Gk1-0.js                   4.37 kB
+../../frappe/public/studio/assets/NotificationPanel-BF-7XiQi.js            4.56 kB
+../../frappe/public/studio/assets/ProxyDialog-CzWc3KDK.js                  4.83 kB
+../../frappe/public/studio/assets/Filter-Dhx0tpf6.js                       4.95 kB
+../../frappe/public/studio/assets/VariantOptionsEditor-CCN8y9K8.js         4.98 kB
+../../frappe/public/studio/assets/valueControl-D61OSnqW.js                 5.00 kB
+../../frappe/public/studio/assets/SettingsTabsEditor-CDV4cA7g.js           5.07 kB
+../../frappe/public/studio/assets/TableMultiSelect-D5V7pq_V.js             5.76 kB
+../../frappe/public/studio/assets/useUploader-WBGNMkn4.js                  5.90 kB
+../../frappe/public/studio/assets/BottomSheet-BoHcYhvW.js                  6.73 kB
+../../frappe/public/studio/assets/TimelineCard-CoylKUi_.js                 6.92 kB
+../../frappe/public/studio/assets/ColumnSettings-D0Vf9Y8M.js               7.23 kB
+../../frappe/public/studio/assets/TextEditorInput-B9VTCRgU.js              7.82 kB
+../../frappe/public/studio/assets/SortBy-CIcI68ga.js                       9.31 kB
+../../frappe/public/studio/assets/EmailItem-6rww2LpK.js                    9.42 kB
+../../frappe/public/studio/assets/HoverCard-NQZ_BN9B.js                   10.07 kB
+../../frappe/public/studio/assets/QuickFilter-DIMEZV5q.js                 10.51 kB
+../../frappe/public/studio/assets/Link-Cukh14ih.js                        12.16 kB
+../../frappe/public/studio/assets/Home-CuMEZik8.js                        12.97 kB
+../../frappe/public/studio/assets/L.Control.Locate.esm-DxrKNbtm.js        14.33 kB
+../../frappe/public/studio/assets/renderer-D1CTacWB.js                    16.34 kB
+../../frappe/public/studio/assets/Grid-6-RUYI98.js                        17.09 kB
+../../frappe/public/studio/assets/FileUploadDialog-Bv295erD.js            17.27 kB
+../../frappe/public/studio/assets/CodeEditorField-D1aveTGg.js             17.66 kB
+../../frappe/public/studio/assets/ComposerEditor-CAKl7Urv.js              18.25 kB
+../../frappe/public/studio/assets/ActivityTimeline-DYP51vrs.js            23.37 kB
+../../frappe/public/studio/assets/dist-CHE3SB3r.js                        26.47 kB
+../../frappe/public/studio/assets/dist-B5hARhqV.js                        26.89 kB
+../../frappe/public/studio/assets/GeolocationField-BBpjFG2t.js            27.03 kB
+../../frappe/public/studio/assets/dist-D2MiHK0d.js                        28.62 kB
+../../frappe/public/studio/assets/EmailComposer-D59PPhYt.js               31.27 kB
+../../frappe/public/studio/assets/DurationField-bob_bzzF.js               34.48 kB
+../../frappe/public/studio/assets/cropper-CQ7wViKk.js                     37.66 kB
+../../frappe/public/studio/assets/marked.esm-QO6mmijA.js                  38.67 kB
+../../frappe/public/studio/assets/appRegistry-CQ-XEDTp.js                 50.05 kB
+../../frappe/public/studio/assets/Phone-BytF01Xi.js                       56.41 kB
+../../frappe/public/studio/assets/leaflet.draw-B9JUsUVF.js                67.19 kB
+../../frappe/public/studio/assets/vue-C36c8e5K.js                         81.53 kB
+../../frappe/public/studio/assets/dist-DxVI_uhl.js                        86.96 kB
+../../frappe/public/studio/assets/ArrayInput-BtcJMhDA.js                  90.68 kB
+../../frappe/public/studio/assets/vuedraggable.umd-ovUvr_GA.js            96.51 kB
+../../frappe/public/studio/assets/FormLayout-CWKFkDSG.js                 105.23 kB
+../../frappe/public/studio/assets/studio-4kNBiKd_.js                     133.76 kB
+../../frappe/public/studio/assets/leaflet-src-6v0eJ-KY.js                148.78 kB
+../../frappe/public/studio/assets/lib-Cv19rsGO.js                        162.39 kB
+../../frappe/public/studio/assets/tags-esLfCMbm.js                       183.49 kB
+../../frappe/public/studio/assets/esm-CK4t5kC0.js                        201.12 kB
+../../frappe/public/studio/assets/TextEditor-CXW_ox3s.js                 233.61 kB
+../../frappe/public/studio/assets/editor-WunhE-5B.js                     342.35 kB
+../../frappe/public/studio/assets/dist-CIf5xPpL.js                       383.90 kB
+../../frappe/public/studio/assets/menus-CV7vZ48u.js                      501.03 kB
+../../frappe/public/studio/assets/StudioPage-cavStPtO.js                 754.39 kB
+../../frappe/public/studio/assets/charts-B7qThMpz.js                     785.42 kB
+../../frappe/public/studio/assets/index.browser-CUmENqXz.js              790.45 kB
+../../frappe/public/studio/assets/globals-Du4uDGvE.js                  1,192.50 kB
+
+✓ built in 17.97s
+
+Installing dependencies for flow
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+$ patch-package --patch-dir node_modules/@framework/ui/patches
+patch-package 8.0.1
+Applying patches...
+reka-ui@2.10.1 ✔
+
+Running build command for flow
+$ node build-islands.mjs --production
+[island] building 1 island(s) for frappe [mode=production]
+[island] frappe.flow.chat: 1145.4 kB raw / 346.3 kB gzip JS, 326.5 kB raw / 38.1 kB gzip CSS
+[island] frappe.flow.chat.island.js → /assets/frappe/dist/flow/frappe.flow.chat.island.C4prBixN.js
+[island] frappe.flow.chat.island.css → /assets/frappe/dist/flow/frappe.island.BQybrvTG.css
+Done in <T>s.
+[island] installing the island toolchain at <ROOT>/b/apps/frappe/island-toolchain
+yarn install v1.22.22
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+Done in <T>s.
+[island] building 1 island(s) for frappe [mode=production]
+[island] frappe.chart: 1043.2 kB raw / 348.2 kB gzip JS, 109.0 kB raw / 18.9 kB gzip CSS
+[island] frappe.chart.island.js → /assets/frappe/dist/island/frappe.chart.island.DrRqET40.js
+[island] frappe.chart.island.css → /assets/frappe/dist/island/frappe.island.DBsJOuA3.css
+Compiling translations for frappe
+MO file created at <ROOT>/b/sites/assets/locale/eo/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/ro/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/da/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/bs/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/sv/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/pt/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/my/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/sr_CS/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/pt_BR/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/sr/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/hr/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/nb/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/uk/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/id/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/cs/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/th/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/hi/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/sl/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/ar/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/ko/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/mn/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/fa/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/uz/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/zh/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/tr/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/vi/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/nl/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/pl/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/ta/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/it/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/fi/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/bg/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/hu/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/fr/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/ru/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/es/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/km/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/zh_TW/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/af/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/b/sites/assets/locale/de/LC_MESSAGES/frappe.mo
+[island] building 3 island(s) for frappe [mode=production]
+[island] frappe.page.notifications: 241.0 kB raw / 86.8 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] frappe.page.profile: 225.4 kB raw / 81.5 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] frappe.page.search: 157.5 kB raw / 60.0 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] frappe.page.notifications.island.js → /assets/frappe/dist/page-island/frappe.page.notifications.island.BmxcbhpB.js
+[island] frappe.page.notifications.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+[island] frappe.page.profile.island.js → /assets/frappe/dist/page-island/frappe.page.profile.island.B8kzZfB8.js
+[island] frappe.page.profile.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+[island] frappe.page.search.island.js → /assets/frappe/dist/page-island/frappe.page.search.island.lJGhO4G5.js
+[island] frappe.page.search.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+
+Building Studio Apps...
+$ bench build
+Assets for Commit e3c5247fffaa20697c84d6acbda7e3d493c01d21 don't exist
+Linking <ROOT>/b/apps/frappe/frappe/public to ./assets/frappe                                                                                
+Linking <ROOT>/b/apps/frappe/node_modules to ./assets/frappe/node_modules                                                                                
+✔ Application Assets Linked                                            
+
+
+yarn run v1.22.22
+$ node esbuild --production --run-build-command
+File                                                        Size
+
+frappe/dist/js/
+├─ arrangement_editor.bundle.FYCWAYYE.js                    26.70 Kb
+├─ attachment_queue_review.bundle.4P3SLUZ6.js               4.37 Kb
+├─ billing.bundle.36I6UHPJ.js                               3.21 Kb
+├─ bootstrap-4-web.bundle.OGQ7JEDG.js                       1.72 Kb
+├─ bottom_sheet.bundle.BKM37GSY.js                          20.23 Kb
+├─ calendar.bundle.HNYG75SI.js                              300.29 Kb
+├─ controls.bundle.S54KLMEK.js                              950.63 Kb
+├─ data_import_tools.bundle.XNGPTDFG.js                     160.32 Kb
+├─ data_import_wizard.bundle.SSMDVHOA.js                    27.79 Kb
+├─ desk.bundle.WDFH24TZ.js                                  1442.57 Kb
+├─ desk_charts.bundle.K5COHR5S.js                           2.18 Kb
+├─ desktop_icons.bundle.DVNYWSO3.js                         19.31 Kb
+├─ dialog.bundle.UAPB5VUQ.js                                66.14 Kb
+├─ doctype_settings.bundle.RILSPV66.js                      40.19 Kb
+├─ embedded_list.bundle.SOCCJL2S.js                         8.96 Kb
+├─ flow_launcher.bundle.4OJYS4AM.js                         13.34 Kb
+├─ form.bundle.A4P3GIXX.js                                  206.28 Kb
+├─ frappe-web.bundle.Z4QAYSAD.js                            686.99 Kb
+├─ grid_import.bundle.322R3KXX.js                           30.20 Kb
+├─ leaflet.bundle.XQBWTHH6.js                               215.87 Kb
+├─ libs.bundle.2C7YIMWO.js                                  343.34 Kb
+├─ list.bundle.DM4WBEQZ.js                                  291.04 Kb
+├─ list_filter.bundle.VJJN2OGF.js                           30.51 Kb
+├─ list_view_virtualization.bundle.ECGBJ52Y.js              7.65 Kb
+├─ logtypes.bundle.WKQH7KBM.js                              0.72 Kb
+├─ mobile_nav.bundle.7C3XYX6Q.js                            81.57 Kb
+├─ onboarding_tours.bundle.3QPQU5AO.js                      7.63 Kb
+├─ optional_sections.bundle.UHXLAZ7G.js                     2.82 Kb
+├─ photoswipe.bundle.YSXZQA64.js                            60.50 Kb
+├─ print.bundle.27VKHZQE.js                                 62.76 Kb
+├─ report.bundle.PMMPOZCM.js                                227.16 Kb
+├─ sentry.bundle.AX44GVWW.js                                74.42 Kb
+├─ side_panel.bundle.H26ZJOYV.js                            15.02 Kb
+├─ syntax_highlighting.bundle.YHGNRCUE.js                   38.95 Kb
+├─ talk_to_us.bundle.XBZ4HP3P.js                            3.12 Kb
+├─ telemetry.bundle.RXBBNH3H.js                             1.74 Kb
+├─ upload_first.bundle.BLTUXO2I.js                          0.86 Kb
+├─ upload_first_review.bundle.YTC4TMTV.js                   3.07 Kb
+├─ user_settings_dialog.bundle.AJJLFVND.js                  17.57 Kb
+├─ video_player.bundle.DUYYLSFO.js                          120.67 Kb
+├─ web_form.bundle.NVS5AKM5.js                              1173.31 Kb
+├─ web_form_request.bundle.QJLMLRH3.js                      2.92 Kb
+├─ kanban_board.bundle.NJNE4PIB.js                          80.25 Kb
+├─ kanban.bundle.ZT2M4MAK.js                                115.82 Kb
+├─ kanban_settings.bundle.YZ73VSMZ.js                       7.62 Kb
+├─ form_builder.bundle.5V4QNNQL.js                          938.23 Kb
+├─ print_format_builder.bundle.6Z7QT4Y7.js                  1093.54 Kb
+├─ workflow_builder.bundle.GKTYM6ZI.js                      313.68 Kb
+├─ build_events.bundle.CKSLE666.js                          68.30 Kb
+└─ file_uploader.bundle.4XELJUE5.js                         166.20 Kb
+
+frappe/dist/css/
+├─ bottom_sheet.bundle.EJ6X6M7F.css                         8.82 Kb
+├─ desk.bundle.TJ3V2DO2.css                                 864.19 Kb
+├─ desk_charts.bundle.VHWQZLH2.css                          1.90 Kb
+├─ email.bundle.V42TSIZZ.css                                16.59 Kb
+├─ leaflet.bundle.PDWGNLSU.css                              16.37 Kb
+├─ login.bundle.PONN7Q3B.css                                76.50 Kb
+├─ optional_sections.bundle.PXCJE2Q6.css                    1.08 Kb
+├─ print.bundle.ZP62IGJU.css                                277.65 Kb
+├─ print_format.bundle.LSDSDU7S.css                         261.75 Kb
+├─ report.bundle.I3RWW6DQ.css                               5.92 Kb
+├─ web_form.bundle.RX4PL7VN.css                             7.07 Kb
+└─ website.bundle.PFNCJWQT.css                              594.95 Kb
+
+frappe/dist/css-rtl/
+├─ bottom_sheet.bundle.YWSV5XK6.css                         8.82 Kb
+├─ desk.bundle.5Z2RFKXE.css                                 864.56 Kb
+├─ desk_charts.bundle.STTGB52I.css                          1.90 Kb
+├─ email.bundle.D5EIQARB.css                                16.53 Kb
+├─ leaflet.bundle.L3JWIXR2.css                              16.58 Kb
+├─ login.bundle.G7YMWTZC.css                                76.50 Kb
+├─ optional_sections.bundle.D7EFEXCK.css                    1.08 Kb
+├─ print.bundle.MQAD3UPE.css                                277.80 Kb
+├─ print_format.bundle.LIKAQF7H.css                         261.80 Kb
+├─ report.bundle.I5WP37ZD.css                               5.92 Kb
+├─ web_form.bundle.U272FD24.css                             7.07 Kb
+└─ website.bundle.Z6HFMKYF.css                              595.14 Kb
+
+ DONE  Total Build Time: 30.517s
+
+
+Installing dependencies for studio
+[1/4] Resolving packages...
+success Already up-to-date.
+
+Running build command for studio
+$ node scripts/unlink-frappe-ui.mjs && vite build
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 3940 modules transformed.
+rendering chunks...
+../../frappe/public/studio/index.html                                      1.41 kB
+../../frappe/public/studio/renderer.html                                   2.37 kB
+../../frappe/public/studio/assets/spritesheet-DpIxuf5L.svg                 5.55 kB
+../../frappe/public/studio/.vite/manifest.json                            38.48 kB
+../../frappe/public/studio/assets/Inter.var-C9xDBOS3.woff2               264.23 kB
+../../frappe/public/studio/assets/Inter-Italic.var-BGHziHgI.woff2        297.26 kB
+../../frappe/public/studio/assets/EmailItem-lBVaA2-f.css                   0.30 kB
+../../frappe/public/studio/assets/Phone-D0Lh4xZy.css                       0.31 kB
+../../frappe/public/studio/assets/ActivityTimeline-Ds9dNiMN.css            0.59 kB
+../../frappe/public/studio/assets/BottomSheet--KrmgM1S.css                 0.77 kB
+../../frappe/public/studio/assets/EmailComposer-COXZb8N2.css               1.96 kB
+../../frappe/public/studio/assets/charts-D78VSDGL.css                      2.09 kB
+../../frappe/public/studio/assets/highlighter-Bc7uB0it.css                 2.41 kB
+../../frappe/public/studio/assets/L.Control.Locate-C-imx2w4.css            3.22 kB
+../../frappe/public/studio/assets/TextEditorInput-AZ1R4uZV.css             3.29 kB
+../../frappe/public/studio/assets/StudioPage-DDv8dEjg.css                  3.36 kB
+../../frappe/public/studio/assets/Grid-BOpf-Pwt.css                        3.90 kB
+../../frappe/public/studio/assets/CodeEditorField-2U23JnD3.css             4.21 kB
+../../frappe/public/studio/assets/studio-DHDl4vIx.css                      4.39 kB
+../../frappe/public/studio/assets/leaflet-D4O7X_oS.css                     5.00 kB
+../../frappe/public/studio/assets/FormLayout-c8ixYIww.css                  5.68 kB
+../../frappe/public/studio/assets/TextEditor-liXzCLXK.css                 11.22 kB
+../../frappe/public/studio/assets/editor-C0l9iqxI.css                     12.84 kB
+../../frappe/public/studio/assets/leaflet-_3MkWABH.css                    15.18 kB
+../../frappe/public/studio/assets/globals-5ebIYzgw.css                 4,512.63 kB
+../../frappe/public/studio/assets/highlighter-B4TP1VXg.js                  0.07 kB
+../../frappe/public/studio/assets/importableModuleNames-3Y7pEe8W.js        0.09 kB
+../../frappe/public/studio/assets/sanitize-aJGEklzh.js                     0.10 kB
+../../frappe/public/studio/assets/usePhone-CwuX6gA5.js                     0.10 kB
+../../frappe/public/studio/assets/lang-sql_frappe-ui-CykBChuD.js           0.12 kB
+../../frappe/public/studio/assets/lang-xml_frappe-ui-BL1e8mw1.js           0.12 kB
+../../frappe/public/studio/assets/ui-C0AeSvig.js                           0.12 kB
+../../frappe/public/studio/assets/lang-sass_frappe-ui-DdDdutE7.js          0.12 kB
+../../frappe/public/studio/assets/lang-yaml_frappe-ui-DNCh-L9E.js          0.12 kB
+../../frappe/public/studio/assets/lang-python_frappe-ui-Ca9yg3jU.js        0.13 kB
+../../frappe/public/studio/assets/lang-markdown_frappe-ui-3mlIWJQL.js      0.13 kB
+../../frappe/public/studio/assets/ui-D0zPaIcM.js                           0.13 kB
+../../frappe/public/studio/assets/translate-Cm3PpUe_.js                    0.15 kB
+../../frappe/public/studio/assets/x-D1aXbQEG.js                            0.40 kB
+../../frappe/public/studio/assets/useDragReorder-CdprHuiO.js               0.42 kB
+../../frappe/public/studio/assets/StudioApp-D5SB928c.js                    0.45 kB
+../../frappe/public/studio/assets/ellipsis-DaorFGPS.js                     0.45 kB
+../../frappe/public/studio/assets/paperclip-_CMUopIq.js                    0.49 kB
+../../frappe/public/studio/assets/InsertLink-BRfMfEgx.js                   0.50 kB
+../../frappe/public/studio/assets/InsertVideo-BpiLyrRb.js                  0.53 kB
+../../frappe/public/studio/assets/uploadTray-DCvWvxTY.js                   0.57 kB
+../../frappe/public/studio/assets/pageMeta-Byqi2Unw.js                     0.65 kB
+../../frappe/public/studio/assets/NotPermitted-B-VDkUlL.js                 0.68 kB
+../../frappe/public/studio/assets/InputLabel-BcVoiKh7.js                   0.71 kB
+../../frappe/public/studio/assets/menuOptions-ByQUZ1zn.js                  0.74 kB
+../../frappe/public/studio/assets/mail-C-HMqqSi.js                         0.77 kB
+../../frappe/public/studio/assets/variantsEditor-BYFwPFDc.js               0.89 kB
+../../frappe/public/studio/assets/NotFound-DNd2BYkv.js                     0.89 kB
+../../frappe/public/studio/assets/ProxySettingsDialog-Dr3L4sFN.js          1.12 kB
+../../frappe/public/studio/assets/useDoctypeMeta-BLNKjtK_.js               1.14 kB
+../../frappe/public/studio/assets/getFilterableFields-Dy91Fsxd.js          1.20 kB
+../../frappe/public/studio/assets/InsertImage-DGZQpQdf.js                  1.38 kB
+../../frappe/public/studio/assets/rolldown-runtime-CRPlNszT.js             1.44 kB
+../../frappe/public/studio/assets/NotEditable-DvDYSXbR.js                  1.47 kB
+../../frappe/public/studio/assets/w3c-keyname-BOAvb0qz.js                  1.48 kB
+../../frappe/public/studio/assets/RatingField-BSp0QjtA.js                  1.64 kB
+../../frappe/public/studio/assets/useLinkSearch-UcYrlNL6.js                1.84 kB
+../../frappe/public/studio/assets/useColorScheme-DXdDslXw.js               1.86 kB
+../../frappe/public/studio/assets/CommentComposer-U3d_QXa9.js              2.02 kB
+../../frappe/public/studio/assets/ListViewShell-Dm5FooE-.js                2.03 kB
+../../frappe/public/studio/assets/PageScriptHost-BFQ3hBNR.js               2.27 kB
+../../frappe/public/studio/assets/Input-mzjfo-Yv.js                        2.27 kB
+../../frappe/public/studio/assets/moduleSyntaxErrors-D-1ck3rN.js           2.29 kB
+../../frappe/public/studio/assets/dist-oiBl4_yS.js                         2.41 kB
+../../frappe/public/studio/assets/NotificationItem-DDAFcA5K.js             2.47 kB
+../../frappe/public/studio/assets/ActionMenu-EKs3k7kQ.js                   2.80 kB
+../../frappe/public/studio/assets/ListColumnsEditor-8VSd1UFF.js            2.90 kB
+../../frappe/public/studio/assets/useBlockOutline-DMrccRda.js              3.04 kB
+../../frappe/public/studio/assets/valueControlComponents-C8Y49tfJ.js       3.05 kB
+../../frappe/public/studio/assets/StudioLogo-DCDCbyht.js                   3.23 kB
+../../frappe/public/studio/assets/CommentItem-DgjG1pEz.js                  3.25 kB
+../../frappe/public/studio/assets/dist-C-EogWte.js                         3.34 kB
+../../frappe/public/studio/assets/FontColor-C-RiflMT.js                    3.47 kB
+../../frappe/public/studio/assets/KeyboardShortcutsDialog-AZOYsROt.js      3.47 kB
+../../frappe/public/studio/assets/AttachmentsList-BFAx7n3H.js              3.60 kB
+../../frappe/public/studio/assets/ImageCropper-PMn4hUCK.js                 3.63 kB
+../../frappe/public/studio/assets/InsertIframe-BbKegAl0.js                 3.71 kB
+../../frappe/public/studio/assets/useFileUpload-D84UXIOR.js                4.03 kB
+../../frappe/public/studio/assets/VariantsViewerPill-DEgwqFwe.js           4.32 kB
+../../frappe/public/studio/assets/compiler-g1ecQ73Z.js                     4.35 kB
+../../frappe/public/studio/assets/UploadTray-DB6Gk1-0.js                   4.37 kB
+../../frappe/public/studio/assets/NotificationPanel-BF-7XiQi.js            4.56 kB
+../../frappe/public/studio/assets/ProxyDialog-CzWc3KDK.js                  4.83 kB
+../../frappe/public/studio/assets/Filter-Dhx0tpf6.js                       4.95 kB
+../../frappe/public/studio/assets/VariantOptionsEditor-CCN8y9K8.js         4.98 kB
+../../frappe/public/studio/assets/valueControl-D61OSnqW.js                 5.00 kB
+../../frappe/public/studio/assets/SettingsTabsEditor-CDV4cA7g.js           5.07 kB
+../../frappe/public/studio/assets/TableMultiSelect-D5V7pq_V.js             5.76 kB
+../../frappe/public/studio/assets/useUploader-WBGNMkn4.js                  5.90 kB
+../../frappe/public/studio/assets/BottomSheet-BoHcYhvW.js                  6.73 kB
+../../frappe/public/studio/assets/TimelineCard-CoylKUi_.js                 6.92 kB
+../../frappe/public/studio/assets/ColumnSettings-D0Vf9Y8M.js               7.23 kB
+../../frappe/public/studio/assets/TextEditorInput-B9VTCRgU.js              7.82 kB
+../../frappe/public/studio/assets/SortBy-CIcI68ga.js                       9.31 kB
+../../frappe/public/studio/assets/EmailItem-6rww2LpK.js                    9.42 kB
+../../frappe/public/studio/assets/HoverCard-NQZ_BN9B.js                   10.07 kB
+../../frappe/public/studio/assets/QuickFilter-DIMEZV5q.js                 10.51 kB
+../../frappe/public/studio/assets/Link-Cukh14ih.js                        12.16 kB
+../../frappe/public/studio/assets/Home-CuMEZik8.js                        12.97 kB
+../../frappe/public/studio/assets/L.Control.Locate.esm-DxrKNbtm.js        14.33 kB
+../../frappe/public/studio/assets/renderer-D1CTacWB.js                    16.34 kB
+../../frappe/public/studio/assets/Grid-6-RUYI98.js                        17.09 kB
+../../frappe/public/studio/assets/FileUploadDialog-Bv295erD.js            17.27 kB
+../../frappe/public/studio/assets/CodeEditorField-D1aveTGg.js             17.66 kB
+../../frappe/public/studio/assets/ComposerEditor-CAKl7Urv.js              18.25 kB
+../../frappe/public/studio/assets/ActivityTimeline-DYP51vrs.js            23.37 kB
+../../frappe/public/studio/assets/dist-CHE3SB3r.js                        26.47 kB
+../../frappe/public/studio/assets/dist-B5hARhqV.js                        26.89 kB
+../../frappe/public/studio/assets/GeolocationField-BBpjFG2t.js            27.03 kB
+../../frappe/public/studio/assets/dist-D2MiHK0d.js                        28.62 kB
+../../frappe/public/studio/assets/EmailComposer-D59PPhYt.js               31.27 kB
+../../frappe/public/studio/assets/DurationField-bob_bzzF.js               34.48 kB
+../../frappe/public/studio/assets/cropper-CQ7wViKk.js                     37.66 kB
+../../frappe/public/studio/assets/marked.esm-QO6mmijA.js                  38.67 kB
+../../frappe/public/studio/assets/appRegistry-CQ-XEDTp.js                 50.05 kB
+../../frappe/public/studio/assets/Phone-BytF01Xi.js                       56.41 kB
+../../frappe/public/studio/assets/leaflet.draw-B9JUsUVF.js                67.19 kB
+../../frappe/public/studio/assets/vue-C36c8e5K.js                         81.53 kB
+../../frappe/public/studio/assets/dist-DxVI_uhl.js                        86.96 kB
+../../frappe/public/studio/assets/ArrayInput-BtcJMhDA.js                  90.68 kB
+../../frappe/public/studio/assets/vuedraggable.umd-ovUvr_GA.js            96.51 kB
+../../frappe/public/studio/assets/FormLayout-CWKFkDSG.js                 105.23 kB
+../../frappe/public/studio/assets/studio-4kNBiKd_.js                     133.76 kB
+../../frappe/public/studio/assets/leaflet-src-6v0eJ-KY.js                148.78 kB
+../../frappe/public/studio/assets/lib-Cv19rsGO.js                        162.39 kB
+../../frappe/public/studio/assets/tags-esLfCMbm.js                       183.49 kB
+../../frappe/public/studio/assets/esm-CK4t5kC0.js                        201.12 kB
+../../frappe/public/studio/assets/TextEditor-CXW_ox3s.js                 233.61 kB
+../../frappe/public/studio/assets/editor-WunhE-5B.js                     342.35 kB
+../../frappe/public/studio/assets/dist-CIf5xPpL.js                       383.90 kB
+../../frappe/public/studio/assets/menus-CV7vZ48u.js                      501.03 kB
+../../frappe/public/studio/assets/StudioPage-cavStPtO.js                 754.39 kB
+../../frappe/public/studio/assets/charts-B7qThMpz.js                     785.42 kB
+../../frappe/public/studio/assets/index.browser-CUmENqXz.js              790.45 kB
+../../frappe/public/studio/assets/globals-Du4uDGvE.js                  1,192.50 kB
+
+✓ built in 22.11s
+
+Installing dependencies for flow
+[1/4] Resolving packages...
+success Already up-to-date.
+$ patch-package --patch-dir node_modules/@framework/ui/patches
+patch-package 8.0.1
+Applying patches...
+reka-ui@2.10.1 ✔
+
+Running build command for flow
+$ node build-islands.mjs --production
+[island] building 1 island(s) for frappe [mode=production]
+[island] frappe.flow.chat: 1145.4 kB raw / 346.3 kB gzip JS, 326.5 kB raw / 38.1 kB gzip CSS
+[island] frappe.flow.chat.island.js → /assets/frappe/dist/flow/frappe.flow.chat.island.C4prBixN.js
+[island] frappe.flow.chat.island.css → /assets/frappe/dist/flow/frappe.island.BQybrvTG.css
+Done in <T>s.
+[island] framework islands are unchanged since the last build, so reusing them
+Compiling translations for frappe
+MO file already up to date at <ROOT>/b/sites/assets/locale/eo/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/ro/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/da/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/fa/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/uz/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/zh/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/my/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/sr_CS/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/pt_BR/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/ar/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/ko/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/mn/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/bs/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/sv/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/pt/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/tr/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/vi/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/nl/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/pl/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/sr/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/hr/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/nb/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/uk/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/id/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/cs/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/th/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/hi/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/sl/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/ta/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/it/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/fi/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/bg/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/hu/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/fr/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/ru/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/es/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/km/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/zh_TW/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/af/LC_MESSAGES/frappe.mo
+MO file already up to date at <ROOT>/b/sites/assets/locale/de/LC_MESSAGES/frappe.mo
+[island] page islands are unchanged since the last build, so reusing them
+
+Building Studio Apps...
+SUCCESS: Bench . initialized
+
+### stderr
+Using CPython 3.14.11 interpreter at: /usr/local/bin/python3
+Creating virtual environment with seed packages at: env
+ + pip==26.3.1
+From /benches/mirrors/frappe
+ * branch            version-16 -> FETCH_HEAD
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ WARN  Cannot connect to redis_cache to update assets_json
+ WARN  Cannot connect to redis_cache to update assets_json
+ WARN  Cannot connect to redis_cache to update assets_json
+warning " > @replit/codemirror-indentation-markers@6.5.3" has unmet peer dependency "@codemirror/language@^6.0.0".
+warning " > @replit/codemirror-indentation-markers@6.5.3" has unmet peer dependency "@codemirror/state@^6.0.0".
+warning " > @replit/codemirror-indentation-markers@6.5.3" has unmet peer dependency "@codemirror/view@^6.0.0".
+warning " > thememirror@2.0.1" has unmet peer dependency "@codemirror/language@^6.0.0".
+warning " > thememirror@2.0.1" has unmet peer dependency "@codemirror/state@^6.0.0".
+warning " > thememirror@2.0.1" has unmet peer dependency "@codemirror/view@^6.0.0".
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:19:30). Use `import.meta.dirname` instead
+  - import "./vite/utils" without a file extension (vite.config.js:6:52). Add the file extension
+  - import "./vite/sharedDependencyResolver" without a file extension (vite.config.js:7:38). Add the file extension
+  - import "./vite/studioFolderWatcher" without a file extension (vite.config.js:8:33). Add the file extension
+  - import "./vite/studioRootAlias" without a file extension (vite.config.js:9:29). Add the file extension
+  - import "./vite/frameworkUIAlias" without a file extension (vite.config.js:10:30). Add the file extension
+  - import "./vite/lucideStaticAlias" without a file extension (vite.config.js:11:31). Add the file extension
+  - import "./vite/componentSlots" without a file extension (vite.config.js:12:28). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+warning Resolution field "postcss-selector-parser@6.1.6" is incompatible with requested version "postcss-selector-parser@6.0.10"
+The `envFile` option is deprecated, please use `envDir: false` instead.
+[island] cannot reach redis_cache to invalidate assets_json
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+warning " > autoprefixer@10.5.5" has unmet peer dependency "postcss@^8.1.0".
+The `envFile` option is deprecated, please use `envDir: false` instead.
+[island] cannot reach redis_cache to invalidate assets_json
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 6.6s of this 7.5s build (87%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - vite:css transform (67%, 5.0s, 18 calls)
+Additional hook time came from hooks under 1s.
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+The `envFile` option is deprecated, please use `envDir: false` instead.
+[island] cannot reach redis_cache to invalidate assets_json
+[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 4.0s of this 6.5s build (62%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - vite:css transform (41%, 2.7s, 18 calls)
+Additional hook time came from the hooks below and from hooks under 1s.
+1 hook is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+  - island-toolchain-resolve resolveId (3 calls)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ WARN  Cannot connect to redis_cache to update assets_json
+ WARN  Cannot connect to redis_cache to update assets_json
+ WARN  Cannot connect to redis_cache to update assets_json
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:19:30). Use `import.meta.dirname` instead
+  - import "./vite/utils" without a file extension (vite.config.js:6:52). Add the file extension
+  - import "./vite/sharedDependencyResolver" without a file extension (vite.config.js:7:38). Add the file extension
+  - import "./vite/studioFolderWatcher" without a file extension (vite.config.js:8:33). Add the file extension
+  - import "./vite/studioRootAlias" without a file extension (vite.config.js:9:29). Add the file extension
+  - import "./vite/frameworkUIAlias" without a file extension (vite.config.js:10:30). Add the file extension
+  - import "./vite/lucideStaticAlias" without a file extension (vite.config.js:11:31). Add the file extension
+  - import "./vite/componentSlots" without a file extension (vite.config.js:12:28). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+warning Resolution field "postcss-selector-parser@6.1.6" is incompatible with requested version "postcss-selector-parser@6.0.10"
+The `envFile` option is deprecated, please use `envDir: false` instead.
+[island] cannot reach redis_cache to invalidate assets_json
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+## init-here-skip-assets: exit=0 cwd=c argv=["init", ".", "--ignore-exist", "--frappe-path", "/benches/mirrors/frappe", "--frappe-branch", "version-16", "--python", "python3", "--skip-redis-config-generation", "--skip-assets", "--no-backups", "--clone-from", "/benches/opts/clone-source-frappe/b", "--clone-without-update"]
+### stdout
+Setting Up Environment
+$ uv venv env --seed --python python3
+Copying apps from /benches/opts/clone-source-frappe/b...
+Installing frappe
+$ uv pip install --quiet -e <ROOT>/c/apps/frappe  --python <ROOT>/c/env/bin/python
+$ yarn install --check-files
+yarn install v1.22.22
+[1/5] Validating package.json...
+[2/5] Resolving packages...
+success Already up-to-date.
+Done in <T>s.
+Found existing apps updating states...
+$ bench build --app frappe
+Linking <ROOT>/c/apps/frappe/frappe/public to ./assets/frappe                                                                                
+Linking <ROOT>/c/apps/frappe/node_modules to ./assets/frappe/node_modules                                                                                
+✔ Application Assets Linked                                            
+
+
+yarn run v1.22.22
+$ node esbuild --production --apps frappe --run-build-command
+File                                                        Size
+
+frappe/dist/js/
+├─ arrangement_editor.bundle.FYCWAYYE.js                    26.70 Kb
+├─ attachment_queue_review.bundle.4P3SLUZ6.js               4.37 Kb
+├─ billing.bundle.36I6UHPJ.js                               3.21 Kb
+├─ bootstrap-4-web.bundle.OGQ7JEDG.js                       1.72 Kb
+├─ bottom_sheet.bundle.BKM37GSY.js                          20.23 Kb
+├─ calendar.bundle.HNYG75SI.js                              300.29 Kb
+├─ controls.bundle.S54KLMEK.js                              950.63 Kb
+├─ data_import_tools.bundle.XNGPTDFG.js                     160.32 Kb
+├─ data_import_wizard.bundle.SSMDVHOA.js                    27.79 Kb
+├─ desk.bundle.HIYSA5XN.js                                  1442.57 Kb
+├─ desk_charts.bundle.K5COHR5S.js                           2.18 Kb
+├─ desktop_icons.bundle.DHJF3ZAT.js                         19.31 Kb
+├─ dialog.bundle.UAPB5VUQ.js                                66.14 Kb
+├─ doctype_settings.bundle.RILSPV66.js                      40.19 Kb
+├─ embedded_list.bundle.SOCCJL2S.js                         8.96 Kb
+├─ flow_launcher.bundle.4OJYS4AM.js                         13.34 Kb
+├─ form.bundle.CUK6PDWG.js                                  206.28 Kb
+├─ frappe-web.bundle.Z4QAYSAD.js                            686.99 Kb
+├─ grid_import.bundle.322R3KXX.js                           30.20 Kb
+├─ leaflet.bundle.XQBWTHH6.js                               215.87 Kb
+├─ libs.bundle.2C7YIMWO.js                                  343.34 Kb
+├─ list.bundle.IPCQQAGW.js                                  291.04 Kb
+├─ list_filter.bundle.VJJN2OGF.js                           30.51 Kb
+├─ list_view_virtualization.bundle.ECGBJ52Y.js              7.65 Kb
+├─ logtypes.bundle.WKQH7KBM.js                              0.72 Kb
+├─ mobile_nav.bundle.7C3XYX6Q.js                            81.57 Kb
+├─ onboarding_tours.bundle.3QPQU5AO.js                      7.63 Kb
+├─ optional_sections.bundle.UHXLAZ7G.js                     2.82 Kb
+├─ photoswipe.bundle.YSXZQA64.js                            60.50 Kb
+├─ print.bundle.27VKHZQE.js                                 62.76 Kb
+├─ report.bundle.ZTTM3XOJ.js                                227.16 Kb
+├─ sentry.bundle.AX44GVWW.js                                74.42 Kb
+├─ side_panel.bundle.OGD7ITD4.js                            15.02 Kb
+├─ syntax_highlighting.bundle.YHGNRCUE.js                   38.95 Kb
+├─ talk_to_us.bundle.XBZ4HP3P.js                            3.12 Kb
+├─ telemetry.bundle.RXBBNH3H.js                             1.74 Kb
+├─ upload_first.bundle.BLTUXO2I.js                          0.86 Kb
+├─ upload_first_review.bundle.YTC4TMTV.js                   3.07 Kb
+├─ user_settings_dialog.bundle.AJJLFVND.js                  17.57 Kb
+├─ video_player.bundle.DUYYLSFO.js                          120.67 Kb
+├─ web_form.bundle.NVS5AKM5.js                              1173.31 Kb
+├─ web_form_request.bundle.QJLMLRH3.js                      2.92 Kb
+├─ kanban_board.bundle.NJNE4PIB.js                          80.25 Kb
+├─ kanban.bundle.ZT2M4MAK.js                                115.82 Kb
+├─ kanban_settings.bundle.YZ73VSMZ.js                       7.62 Kb
+├─ form_builder.bundle.CP5ZQKS6.js                          938.23 Kb
+├─ print_format_builder.bundle.FUV7ERWG.js                  1093.54 Kb
+├─ workflow_builder.bundle.PQ4RYKY2.js                      313.68 Kb
+├─ build_events.bundle.75LKFAL2.js                          68.30 Kb
+└─ file_uploader.bundle.7ZHQHF3S.js                         166.20 Kb
+
+frappe/dist/css/
+├─ bottom_sheet.bundle.UQJSAA3D.css                         8.82 Kb
+├─ desk.bundle.VME4GOCX.css                                 864.19 Kb
+├─ desk_charts.bundle.GCEUGE5J.css                          1.90 Kb
+├─ email.bundle.7YCY7W5C.css                                16.59 Kb
+├─ leaflet.bundle.LE4IAZ65.css                              16.37 Kb
+├─ login.bundle.BDN54IK3.css                                76.50 Kb
+├─ optional_sections.bundle.ZVHFOB2R.css                    1.08 Kb
+├─ print.bundle.PKFLNJPY.css                                277.65 Kb
+├─ print_format.bundle.3AW6Y4UD.css                         261.75 Kb
+├─ report.bundle.ERXILDEY.css                               5.92 Kb
+├─ web_form.bundle.2FDLQNKD.css                             7.07 Kb
+└─ website.bundle.XWXXF4KP.css                              594.95 Kb
+
+frappe/dist/css-rtl/
+├─ bottom_sheet.bundle.XHHGRPTJ.css                         8.82 Kb
+├─ desk.bundle.67QGI6DR.css                                 864.56 Kb
+├─ desk_charts.bundle.SGJIN7KR.css                          1.90 Kb
+├─ email.bundle.WSCHBSBE.css                                16.53 Kb
+├─ leaflet.bundle.Y34TO57I.css                              16.58 Kb
+├─ login.bundle.C5U56P2X.css                                76.50 Kb
+├─ optional_sections.bundle.4EVIFD32.css                    1.08 Kb
+├─ print.bundle.2DMYSUDC.css                                277.80 Kb
+├─ print_format.bundle.GKXTPUC5.css                         261.80 Kb
+├─ report.bundle.PMHWDQCE.css                               5.92 Kb
+├─ web_form.bundle.SRK5TDHL.css                             7.07 Kb
+└─ website.bundle.TSV5XWIG.css                              595.14 Kb
+
+ DONE  Total Build Time: 17.725s
+
+
+Installing dependencies for studio
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+
+Running build command for studio
+$ node scripts/unlink-frappe-ui.mjs && vite build
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 3940 modules transformed.
+rendering chunks...
+../../frappe/public/studio/index.html                                      1.41 kB
+../../frappe/public/studio/renderer.html                                   2.37 kB
+../../frappe/public/studio/assets/spritesheet-DpIxuf5L.svg                 5.55 kB
+../../frappe/public/studio/.vite/manifest.json                            38.48 kB
+../../frappe/public/studio/assets/Inter.var-C9xDBOS3.woff2               264.23 kB
+../../frappe/public/studio/assets/Inter-Italic.var-BGHziHgI.woff2        297.26 kB
+../../frappe/public/studio/assets/EmailItem-lBVaA2-f.css                   0.30 kB
+../../frappe/public/studio/assets/Phone-D0Lh4xZy.css                       0.31 kB
+../../frappe/public/studio/assets/ActivityTimeline-Ds9dNiMN.css            0.59 kB
+../../frappe/public/studio/assets/BottomSheet--KrmgM1S.css                 0.77 kB
+../../frappe/public/studio/assets/EmailComposer-COXZb8N2.css               1.96 kB
+../../frappe/public/studio/assets/charts-D78VSDGL.css                      2.09 kB
+../../frappe/public/studio/assets/highlighter-Bc7uB0it.css                 2.41 kB
+../../frappe/public/studio/assets/L.Control.Locate-C-imx2w4.css            3.22 kB
+../../frappe/public/studio/assets/TextEditorInput-AZ1R4uZV.css             3.29 kB
+../../frappe/public/studio/assets/StudioPage-DDv8dEjg.css                  3.36 kB
+../../frappe/public/studio/assets/Grid-BOpf-Pwt.css                        3.90 kB
+../../frappe/public/studio/assets/CodeEditorField-2U23JnD3.css             4.21 kB
+../../frappe/public/studio/assets/studio-DHDl4vIx.css                      4.39 kB
+../../frappe/public/studio/assets/leaflet-D4O7X_oS.css                     5.00 kB
+../../frappe/public/studio/assets/FormLayout-c8ixYIww.css                  5.68 kB
+../../frappe/public/studio/assets/TextEditor-liXzCLXK.css                 11.22 kB
+../../frappe/public/studio/assets/editor-C0l9iqxI.css                     12.84 kB
+../../frappe/public/studio/assets/leaflet-_3MkWABH.css                    15.18 kB
+../../frappe/public/studio/assets/globals-5ebIYzgw.css                 4,512.63 kB
+../../frappe/public/studio/assets/highlighter-B4TP1VXg.js                  0.07 kB
+../../frappe/public/studio/assets/importableModuleNames-3Y7pEe8W.js        0.09 kB
+../../frappe/public/studio/assets/sanitize-C268M3IH.js                     0.10 kB
+../../frappe/public/studio/assets/usePhone-C53zkqPN.js                     0.10 kB
+../../frappe/public/studio/assets/lang-sql_frappe-ui-CykBChuD.js           0.12 kB
+../../frappe/public/studio/assets/lang-xml_frappe-ui-BL1e8mw1.js           0.12 kB
+../../frappe/public/studio/assets/ui-C0AeSvig.js                           0.12 kB
+../../frappe/public/studio/assets/lang-sass_frappe-ui-DdDdutE7.js          0.12 kB
+../../frappe/public/studio/assets/lang-yaml_frappe-ui-DNCh-L9E.js          0.12 kB
+../../frappe/public/studio/assets/lang-python_frappe-ui-Ca9yg3jU.js        0.13 kB
+../../frappe/public/studio/assets/lang-markdown_frappe-ui-3mlIWJQL.js      0.13 kB
+../../frappe/public/studio/assets/ui-D0zPaIcM.js                           0.13 kB
+../../frappe/public/studio/assets/translate-Cm3PpUe_.js                    0.15 kB
+../../frappe/public/studio/assets/x-D0k8mv5M.js                            0.40 kB
+../../frappe/public/studio/assets/useDragReorder-BWeN1Ogs.js               0.42 kB
+../../frappe/public/studio/assets/StudioApp-Czpaqva5.js                    0.45 kB
+../../frappe/public/studio/assets/ellipsis-CoQmCIRd.js                     0.45 kB
+../../frappe/public/studio/assets/paperclip-DJIDYuo5.js                    0.49 kB
+../../frappe/public/studio/assets/InsertLink-CGbH1XWl.js                   0.50 kB
+../../frappe/public/studio/assets/InsertVideo-DEYp_Eaf.js                  0.53 kB
+../../frappe/public/studio/assets/uploadTray-CPITCelp.js                   0.57 kB
+../../frappe/public/studio/assets/pageMeta-D0JaQEtM.js                     0.65 kB
+../../frappe/public/studio/assets/NotPermitted-Aw2XyeYe.js                 0.68 kB
+../../frappe/public/studio/assets/InputLabel-CTRqWQ82.js                   0.71 kB
+../../frappe/public/studio/assets/menuOptions-CGW5s3YR.js                  0.74 kB
+../../frappe/public/studio/assets/mail-CohkaVQb.js                         0.77 kB
+../../frappe/public/studio/assets/variantsEditor-B1v7tyr5.js               0.89 kB
+../../frappe/public/studio/assets/NotFound-BGJOmUEV.js                     0.89 kB
+../../frappe/public/studio/assets/ProxySettingsDialog-T_SBS2Nf.js          1.12 kB
+../../frappe/public/studio/assets/useDoctypeMeta-CuX0DhNz.js               1.14 kB
+../../frappe/public/studio/assets/getFilterableFields-Bx2Y_jOR.js          1.20 kB
+../../frappe/public/studio/assets/InsertImage-BdIPzZY_.js                  1.38 kB
+../../frappe/public/studio/assets/rolldown-runtime-CRPlNszT.js             1.44 kB
+../../frappe/public/studio/assets/NotEditable-D2ognXyg.js                  1.47 kB
+../../frappe/public/studio/assets/w3c-keyname-BOAvb0qz.js                  1.48 kB
+../../frappe/public/studio/assets/RatingField-BVBo3dDu.js                  1.64 kB
+../../frappe/public/studio/assets/useLinkSearch-wWETKcOO.js                1.84 kB
+../../frappe/public/studio/assets/useColorScheme-BKkngZt5.js               1.86 kB
+../../frappe/public/studio/assets/CommentComposer-wKPgGK_v.js              2.02 kB
+../../frappe/public/studio/assets/ListViewShell-Cjm7VRQv.js                2.03 kB
+../../frappe/public/studio/assets/PageScriptHost-lFdKuhWo.js               2.27 kB
+../../frappe/public/studio/assets/Input-DahZQFBR.js                        2.27 kB
+../../frappe/public/studio/assets/moduleSyntaxErrors-CLFfnKQj.js           2.29 kB
+../../frappe/public/studio/assets/dist-BaLuEB2e.js                         2.41 kB
+../../frappe/public/studio/assets/NotificationItem-BjRwyeNf.js             2.47 kB
+../../frappe/public/studio/assets/ActionMenu-Ce2uzafl.js                   2.80 kB
+../../frappe/public/studio/assets/ListColumnsEditor-DIhaUw48.js            2.90 kB
+../../frappe/public/studio/assets/useBlockOutline-BOFVZUMf.js              3.04 kB
+../../frappe/public/studio/assets/valueControlComponents-DBvPiBw0.js       3.05 kB
+../../frappe/public/studio/assets/StudioLogo-Y4i5JisJ.js                   3.23 kB
+../../frappe/public/studio/assets/CommentItem-DoiaIMLI.js                  3.25 kB
+../../frappe/public/studio/assets/dist-BTTZan-n.js                         3.34 kB
+../../frappe/public/studio/assets/FontColor-B-VnxUzn.js                    3.47 kB
+../../frappe/public/studio/assets/KeyboardShortcutsDialog-ibceAv45.js      3.47 kB
+../../frappe/public/studio/assets/AttachmentsList-DBKs2RzO.js              3.60 kB
+../../frappe/public/studio/assets/ImageCropper-2pJSWcYD.js                 3.63 kB
+../../frappe/public/studio/assets/InsertIframe-Cz8w7KiN.js                 3.71 kB
+../../frappe/public/studio/assets/useFileUpload-CqF4p5NJ.js                4.03 kB
+../../frappe/public/studio/assets/VariantsViewerPill-BHlJx3Us.js           4.32 kB
+../../frappe/public/studio/assets/compiler-D2mNMY2w.js                     4.35 kB
+../../frappe/public/studio/assets/UploadTray-AheNAew9.js                   4.37 kB
+../../frappe/public/studio/assets/NotificationPanel-CmgHVTed.js            4.56 kB
+../../frappe/public/studio/assets/ProxyDialog-CeYUQLt8.js                  4.83 kB
+../../frappe/public/studio/assets/Filter-B6TNNeko.js                       4.95 kB
+../../frappe/public/studio/assets/VariantOptionsEditor-BP9MN6hq.js         4.98 kB
+../../frappe/public/studio/assets/valueControl-BL6VqSWt.js                 5.00 kB
+../../frappe/public/studio/assets/SettingsTabsEditor-BtrPIydi.js           5.07 kB
+../../frappe/public/studio/assets/TableMultiSelect-zWslIaaU.js             5.76 kB
+../../frappe/public/studio/assets/useUploader-pB_C_xp2.js                  5.90 kB
+../../frappe/public/studio/assets/BottomSheet-D8lLeyRn.js                  6.73 kB
+../../frappe/public/studio/assets/TimelineCard-DbXKe4lg.js                 6.92 kB
+../../frappe/public/studio/assets/ColumnSettings-2pwhqq71.js               7.23 kB
+../../frappe/public/studio/assets/TextEditorInput-BN2e30cR.js              7.82 kB
+../../frappe/public/studio/assets/SortBy-BZLvvfQu.js                       9.31 kB
+../../frappe/public/studio/assets/EmailItem-BiGvqlks.js                    9.42 kB
+../../frappe/public/studio/assets/HoverCard-CHLLf7t5.js                   10.07 kB
+../../frappe/public/studio/assets/QuickFilter-B8PM04gh.js                 10.51 kB
+../../frappe/public/studio/assets/Link-BRbmAd26.js                        12.16 kB
+../../frappe/public/studio/assets/Home-DIvNrlDS.js                        12.97 kB
+../../frappe/public/studio/assets/L.Control.Locate.esm-BLzDTGOu.js        14.33 kB
+../../frappe/public/studio/assets/renderer-BC7B-5ym.js                    16.34 kB
+../../frappe/public/studio/assets/Grid-C-Luxr8I.js                        17.09 kB
+../../frappe/public/studio/assets/FileUploadDialog-7K2D6cve.js            17.27 kB
+../../frappe/public/studio/assets/CodeEditorField-BG1Nc88p.js             17.66 kB
+../../frappe/public/studio/assets/ComposerEditor-BvDDIwP7.js              18.25 kB
+../../frappe/public/studio/assets/ActivityTimeline-CqMPkj4H.js            23.37 kB
+../../frappe/public/studio/assets/dist-BYgGAG_F.js                        26.47 kB
+../../frappe/public/studio/assets/dist-BcAPzzOZ.js                        26.89 kB
+../../frappe/public/studio/assets/GeolocationField-DmgI-NvK.js            27.03 kB
+../../frappe/public/studio/assets/dist-DTYY7uY7.js                        28.62 kB
+../../frappe/public/studio/assets/EmailComposer-Bk_ZE58p.js               31.27 kB
+../../frappe/public/studio/assets/DurationField-LnyVM4P8.js               34.48 kB
+../../frappe/public/studio/assets/cropper-CQ7wViKk.js                     37.66 kB
+../../frappe/public/studio/assets/marked.esm-f1WJF3Gr.js                  38.67 kB
+../../frappe/public/studio/assets/appRegistry-CjxLkmMh.js                 50.05 kB
+../../frappe/public/studio/assets/Phone-BYyaEsfk.js                       56.41 kB
+../../frappe/public/studio/assets/leaflet.draw-B9JUsUVF.js                67.19 kB
+../../frappe/public/studio/assets/vue-BAc2Iz6e.js                         81.53 kB
+../../frappe/public/studio/assets/dist-Ba0kUqnO.js                        86.96 kB
+../../frappe/public/studio/assets/ArrayInput-DoTyNUPd.js                  90.68 kB
+../../frappe/public/studio/assets/vuedraggable.umd-D8mgEOZp.js            96.51 kB
+../../frappe/public/studio/assets/FormLayout-JFTQ_j1c.js                 105.23 kB
+../../frappe/public/studio/assets/studio-DLHAwqAl.js                     133.76 kB
+../../frappe/public/studio/assets/leaflet-src-6v0eJ-KY.js                148.78 kB
+../../frappe/public/studio/assets/lib-Cv19rsGO.js                        162.39 kB
+../../frappe/public/studio/assets/tags-esLfCMbm.js                       183.49 kB
+../../frappe/public/studio/assets/esm-Bp-vsp6i.js                        201.12 kB
+../../frappe/public/studio/assets/TextEditor-CCptPwc1.js                 233.61 kB
+../../frappe/public/studio/assets/editor-BgZosKCS.js                     342.35 kB
+../../frappe/public/studio/assets/dist-b-UAA12x.js                       383.90 kB
+../../frappe/public/studio/assets/menus-DVcxKc-i.js                      501.03 kB
+../../frappe/public/studio/assets/StudioPage-CUqGtT47.js                 754.39 kB
+../../frappe/public/studio/assets/charts-CATZUX_p.js                     785.42 kB
+../../frappe/public/studio/assets/index.browser-Co_79NWT.js              790.45 kB
+../../frappe/public/studio/assets/globals-CXrUWWsZ.js                  1,192.50 kB
+
+✓ built in 13.38s
+
+Installing dependencies for flow
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+$ patch-package --patch-dir node_modules/@framework/ui/patches
+patch-package 8.0.1
+Applying patches...
+reka-ui@2.10.1 ✔
+
+Running build command for flow
+$ node build-islands.mjs --production
+[island] building 1 island(s) for frappe [mode=production]
+[island] frappe.flow.chat: 1145.4 kB raw / 346.3 kB gzip JS, 326.5 kB raw / 38.1 kB gzip CSS
+[island] frappe.flow.chat.island.js → /assets/frappe/dist/flow/frappe.flow.chat.island.C4prBixN.js
+[island] frappe.flow.chat.island.css → /assets/frappe/dist/flow/frappe.island.BQybrvTG.css
+Done in <T>s.
+[island] installing the island toolchain at <ROOT>/c/apps/frappe/island-toolchain
+yarn install v1.22.22
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+Done in <T>s.
+[island] building 1 island(s) for frappe [mode=production]
+[island] frappe.chart: 1043.2 kB raw / 348.2 kB gzip JS, 109.0 kB raw / 18.9 kB gzip CSS
+[island] frappe.chart.island.js → /assets/frappe/dist/island/frappe.chart.island.DrRqET40.js
+[island] frappe.chart.island.css → /assets/frappe/dist/island/frappe.island.DBsJOuA3.css
+Compiling translations for frappe
+MO file created at <ROOT>/c/sites/assets/locale/sr/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/hr/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/nb/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/uk/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/id/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/cs/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/th/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/hi/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/sl/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/eo/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/ro/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/da/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/bs/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/sv/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/pt/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/my/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/sr_CS/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/pt_BR/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/ar/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/ko/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/mn/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/fa/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/uz/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/zh/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/tr/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/vi/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/nl/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/pl/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/ta/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/it/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/fi/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/bg/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/hu/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/fr/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/ru/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/es/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/km/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/zh_TW/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/af/LC_MESSAGES/frappe.mo
+MO file created at <ROOT>/c/sites/assets/locale/de/LC_MESSAGES/frappe.mo
+[island] building 3 island(s) for frappe [mode=production]
+[island] frappe.page.notifications: 241.0 kB raw / 86.8 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] frappe.page.profile: 225.4 kB raw / 81.5 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] frappe.page.search: 157.5 kB raw / 60.0 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] frappe.page.notifications.island.js → /assets/frappe/dist/page-island/frappe.page.notifications.island.BmxcbhpB.js
+[island] frappe.page.notifications.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+[island] frappe.page.profile.island.js → /assets/frappe/dist/page-island/frappe.page.profile.island.B8kzZfB8.js
+[island] frappe.page.profile.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+[island] frappe.page.search.island.js → /assets/frappe/dist/page-island/frappe.page.search.island.lJGhO4G5.js
+[island] frappe.page.search.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+
+Building Studio Apps...
+SUCCESS: Bench . initialized
+
+### stderr
+Using CPython 3.14.11 interpreter at: /usr/local/bin/python3
+Creating virtual environment with seed packages at: env
+ + pip==26.3.1
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ WARN  Cannot connect to redis_cache to update assets_json
+ WARN  Cannot connect to redis_cache to update assets_json
+ WARN  Cannot connect to redis_cache to update assets_json
+warning " > @replit/codemirror-indentation-markers@6.5.3" has unmet peer dependency "@codemirror/language@^6.0.0".
+warning " > @replit/codemirror-indentation-markers@6.5.3" has unmet peer dependency "@codemirror/state@^6.0.0".
+warning " > @replit/codemirror-indentation-markers@6.5.3" has unmet peer dependency "@codemirror/view@^6.0.0".
+warning " > thememirror@2.0.1" has unmet peer dependency "@codemirror/language@^6.0.0".
+warning " > thememirror@2.0.1" has unmet peer dependency "@codemirror/state@^6.0.0".
+warning " > thememirror@2.0.1" has unmet peer dependency "@codemirror/view@^6.0.0".
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:19:30). Use `import.meta.dirname` instead
+  - import "./vite/utils" without a file extension (vite.config.js:6:52). Add the file extension
+  - import "./vite/sharedDependencyResolver" without a file extension (vite.config.js:7:38). Add the file extension
+  - import "./vite/studioFolderWatcher" without a file extension (vite.config.js:8:33). Add the file extension
+  - import "./vite/studioRootAlias" without a file extension (vite.config.js:9:29). Add the file extension
+  - import "./vite/frameworkUIAlias" without a file extension (vite.config.js:10:30). Add the file extension
+  - import "./vite/lucideStaticAlias" without a file extension (vite.config.js:11:31). Add the file extension
+  - import "./vite/componentSlots" without a file extension (vite.config.js:12:28). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 1000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+warning Resolution field "postcss-selector-parser@6.1.6" is incompatible with requested version "postcss-selector-parser@6.0.10"
+The `envFile` option is deprecated, please use `envDir: false` instead.
+[island] cannot reach redis_cache to invalidate assets_json
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+warning " > autoprefixer@10.5.5" has unmet peer dependency "postcss@^8.1.0".
+The `envFile` option is deprecated, please use `envDir: false` instead.
+[island] cannot reach redis_cache to invalidate assets_json
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 3.4s of this 3.8s build (89%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - vite:css transform (81%, 3.1s, 18 calls)
+Additional hook time came from hooks under 1s.
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+The `envFile` option is deprecated, please use `envDir: false` instead.
+[island] cannot reach redis_cache to invalidate assets_json
+
+## init-here-two-apps: exit=1 cwd=e argv=["init", ".", "--ignore-exist", "--frappe-path", "/benches/mirrors/frappe", "--frappe-branch", "version-16", "--python", "python3", "--skip-redis-config-generation", "--skip-assets", "--no-backups", "--clone-from", "/benches/opts/clone-source/b"]
+### stdout
+Setting Up Environment
+$ uv venv env --seed --python python3
+Copying apps from /benches/opts/clone-source/b...
+Cleaning up frappe
+Installing frappe
+$ uv pip install --quiet -e <ROOT>/e/apps/frappe  --python <ROOT>/e/env/bin/python
+$ yarn install --check-files
+yarn install v1.22.22
+[1/5] Validating package.json...
+[2/5] Resolving packages...
+success Already up-to-date.
+Done in <T>s.
+Found existing apps updating states...
+$ bench build --app frappe
+Traceback (most recent call last):
+  File "<ROOT>/e/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "<ROOT>/e/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "<ROOT>/e/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<ROOT>/e/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
+    return callback(*args, **kwargs)
+  File "<ROOT>/e/apps/frappe/frappe/commands/utils.py", line 66, in build
+    frappe.init("")
+    ~~~~~~~~~~~^^^^
+  File "<ROOT>/e/apps/frappe/frappe/__init__.py", line 224, in init
+    setup_module_map(include_all_apps=not (is_request or is_job or frappe.flags.in_migrate))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<ROOT>/e/apps/frappe/frappe/__init__.py", line 1082, in setup_module_map
+    for module in get_module_list(app):
+                  ~~~~~~~~~~~~~~~^^^^^
+  File "<ROOT>/e/apps/frappe/frappe/__init__.py", line 922, in get_module_list
+    return get_file_items(get_app_path(app_name, "modules.txt"))
+                          ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<ROOT>/e/apps/frappe/frappe/__init__.py", line 887, in get_app_path
+    return get_pymodule_path(app_name, *joins)
+  File "<ROOT>/e/apps/frappe/frappe/__init__.py", line 917, in get_pymodule_path
+    return abspath(join(dirname(get_module(scrub(modulename)).__file__ or ""), *joins))
+                                ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "<ROOT>/e/apps/frappe/frappe/__init__.py", line 858, in get_module
+    return importlib.import_module(modulename)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1411, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1376, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1340, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'rb_beta'
+
+No module named 'rb_beta'
+subprocess.CalledProcessError: Command 'bench build --app frappe' returned non-zero exit status 1.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/commands/make.py", line 75, in init
+    init(
+    ~~~~^
+    	path,
+     ^^^^^
+    ...<12 lines>...
+    	dev=dev,
+     ^^^^^^^^
+    )
+    ^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/render.py", line 105, in wrapper_fn
+    return fn(*args, **kwargs)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/system.py", line 79, in init
+    clone_apps_from(
+    ~~~~~~~~~~~~~~~^
+    	bench_path=path, clone_from=clone_from, update_app=not clone_without_update
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/bench.py", line 563, in clone_apps_from
+    setup_app(app)
+    ~~~~~~~~~^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/bench.py", line 557, in setup_app
+    install_app(app, bench_path, restart_bench=False)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/app.py", line 969, in install_app
+    build_assets(bench_path=bench_path, app=app, using_cached=using_cached)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/bench.py", line 405, in build_assets
+    exec_cmd(command, cwd=bench_path, env=env)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/__init__.py", line 193, in exec_cmd
+    raise CommandFailedError(cmd) from subprocess.CalledProcessError(return_code, cmd)
+bench.exceptions.CommandFailedError: bench build --app frappe
+
+ERROR: There was a problem while creating .
+Do you want to rollback these changes? [y/N]: 
+### stderr
+Using CPython 3.14.11 interpreter at: /usr/local/bin/python3
+Creating virtual environment with seed packages at: env
+ + pip==26.3.1
+From /benches/mirrors/frappe
+ * branch            version-16 -> FETCH_HEAD
+Traceback (most recent call last):
+  File "<ROOT>/e/apps/frappe/frappe/utils/bench_helper.py", line 138, in get_app_commands
+    app_command_module = importlib.import_module(f"{app}.commands")
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1411, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1376, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1319, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 496, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1411, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1376, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1340, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'rb_beta'
+Aborted!
+
+## init-other-folder: exit=167 cwd=. argv=["init", "d", "--frappe-path", "/benches/mirrors/frappe", "--frappe-branch", "version-16", "--python", "python3", "--skip-redis-config-generation", "--skip-assets", "--no-backups", "--clone-from", "/benches/opts/clone-source/b"]
+### stdout
+Setting Up Environment
+$ uv venv env --seed --python python3
+Copying apps from /benches/opts/clone-source/b...
+Cleaning up frappe
+Installing frappe
+$ uv pip install --quiet -e <ROOT>/apps/frappe  --python <ROOT>/env/bin/python
+
+### stderr
+Using CPython 3.14.11 interpreter at: /usr/local/bin/python3
+Creating virtual environment with seed packages at: env
+ + pip==26.3.1
+From /benches/mirrors/frappe
+ * branch            version-16 -> FETCH_HEAD
+error: No virtual environment or system Python installation found for path `env/bin/python`; run `uv venv` to create an environment
+Error occured during app install: uv pip install --quiet -e <ROOT>/apps/frappe  --python <ROOT>/env/bin/python
+

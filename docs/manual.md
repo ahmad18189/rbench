@@ -407,8 +407,8 @@ Four Bench commands are not run by rbench. Each one says why, and nothing is cha
 
 | Command | What it does | Status |
 | --- | --- | --- |
-| `rbench init PATH` | Create a bench | One set of options; see [Create a bench](#create-a-bench) |
-| `rbench get-app SRC` | Fetch and install an app | `--branch`, `--skip-assets` |
+| `rbench init PATH` | Create a bench | All of Bench's options; compared with stock Bench |
+| `rbench get-app SRC` | Fetch and install an app | All of Bench's options; compared with stock Bench |
 | `rbench start` | Run the Procfile | Implemented |
 | `rbench restart` | Restart running processes or supervisor groups | Supervisor path not tried on a real server |
 | `rbench socketio` | Run the realtime server | Implemented |
@@ -429,7 +429,7 @@ Four Bench commands are not run by rbench. Each one says why, and nothing is cha
 | `rbench migrate-env PYTHON [--no-backup]` | Rebuild the Python environment with another interpreter | Compared with stock Bench; a failed rebuild puts the old one back |
 | `rbench find [FOLDER]` | List benches below a folder | Compared with stock Bench |
 | `rbench drop PATH` | Delete a bench that has no sites | Compared with stock Bench |
-| `rbench app-cache [--clear] [--remove-app A] [--remove-key K]` | List or clean Bench's get-app cache | Compared with stock Bench |
+| `rbench app-cache [--clear] [--remove-app A] [--remove-key K]` | List or clean the cache `get-app --cache-key` fills | Compared with stock Bench |
 | `rbench completions [--bash\|--zsh] [--yes]` | Write the completion script to a file | Tried with rbench only |
 | `rbench disable-production` | Print the root commands that undo `setup production` | Prints only; the commands were not run |
 | `rbench retry-upgrade` | Continue the last unfinished update | Same as `update --resume` |
@@ -467,7 +467,8 @@ Everything else in the bench is the same as stock Bench writes it.
   site databases. `--restart-systemd` only prints the command.
 - **Production setup stops at root.** The supervisor and nginx files are written; installing the packages,
   linking the files into `/etc`, systemd units, Let's Encrypt, firewall and fail2ban are not done by `rbench`.
-- **Some init options are refused:** `--ignore-exist`, `--apps_path`, `--clone-from`, `--install-app`, `--dev`.
+- **`init` and `get-app` options were compared on small made-up apps.** Where stock Bench prompts or
+  breaks, `rbench` differs on purpose; see [the comparison](../evidence/pair-b-options/README.md).
 - **CRM and HRMS were only smoke-checked.** They install, load and save a record on an rbench bench
   ([evidence](../evidence/four-apps/README.md)); no business flow or app test suite was run.
 - **Failure paths are untested.** Network loss, a failed install and an interrupted clone were not tried.

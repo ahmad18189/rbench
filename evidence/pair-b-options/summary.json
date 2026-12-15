@@ -1,0 +1,1070 @@
+{
+ "cache": {
+  "state": {
+   "after_use_existing": {
+    "expected_difference": "as the two steps: rbench has the archived folder",
+    "may_differ": true,
+    "same": false
+   },
+   "apps": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "archived": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "bench_exists": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "cache": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "files": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "layout": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "python_packages": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "second_bench": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   }
+  },
+  "steps": [
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "init"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "init-second"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "app-cache-empty"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "fill"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "app-cache"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "use"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "fill-compressed"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "app-cache-two"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "use-compressed"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "long-key"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "use-damaged"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "app-cache-after-damage"
+   },
+   {
+    "exit": [
+     0,
+     1
+    ],
+    "exit_same": false,
+    "expected_difference": "cache hit for an app that is in the bench: stock deletes the folder and extracts; rbench refuses without --overwrite",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "use-existing"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": "with --overwrite rbench moves the folder to archived/apps first; stock deletes it",
+    "same": false,
+    "stderr_same": true,
+    "stdout_same": false,
+    "step": "use-existing-overwrite"
+   }
+  ]
+ },
+ "cache-exchange": {
+  "state": {
+   "apps": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "archived": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "bench_exists": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "cache": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "files": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "filled_by": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "layout": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "python_packages": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   }
+  },
+  "steps": [
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "init"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "app-cache"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "use"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "use-compressed"
+   }
+  ]
+ },
+ "get-app-options": {
+  "state": {
+   "after_local_overwrite": {
+    "expected_difference": "as the step: on the stock side the app is left archived and missing from apps",
+    "may_differ": true,
+    "same": false
+   },
+   "after_soft_link_overwrite": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "apps": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "archived": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "bench_exists": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "cache": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "files": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "layout": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "python_packages": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   }
+  },
+  "steps": [
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "init"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "get-app"
+   },
+   {
+    "exit": [
+     1,
+     1
+    ],
+    "exit_same": true,
+    "expected_difference": "app folder exists: stock prompts and aborts without a terminal, rbench refuses (existing row)",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "get-app-again"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "overwrite"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "soft-link"
+   },
+   {
+    "exit": [
+     1,
+     1
+    ],
+    "exit_same": true,
+    "expected_difference": "as get-app-again",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "soft-link-again"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "soft-link-overwrite"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "get-app-local"
+   },
+   {
+    "exit": [
+     1,
+     0
+    ],
+    "exit_same": false,
+    "expected_difference": "stock archives the app and then tries to clone a local source from github.com and fails; rbench clones it from the path",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "overwrite-local"
+   }
+  ]
+ },
+ "init-apps-path": {
+  "state": {
+   "apps": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "archived": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "bench_exists": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "cache": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "files": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "layout": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "python_packages": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   }
+  },
+  "steps": [
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "init"
+   }
+  ]
+ },
+ "init-bench": {
+  "state": {
+   "apps": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "archived": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "assets_built": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "bench_exists": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "cache": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "crontab": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "files": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "layout": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "python_packages": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   }
+  },
+  "steps": [
+   {
+    "exit": [
+     1,
+     1
+    ],
+    "exit_same": true,
+    "expected_difference": "same sentence; stock prints it on stdout, rbench on stderr after `rbench: `",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "outside-a-bench"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": "rbench announces the crontab line it adds (existing row); stock also prints its supervisor lines",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "init-bench"
+   }
+  ]
+ },
+ "init-clone-from": {
+  "state": {
+   "apps": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "archived": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "assets_built": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "bench_exists": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "cache": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "files": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "layout": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "other_folder": {
+    "expected_difference": "as the step: stock stopped part-way",
+    "may_differ": true,
+    "same": false
+   },
+   "python_packages": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "skip_assets": {
+    "expected_difference": "as the step: sites/assets exists only on the stock side",
+    "may_differ": true,
+    "same": false
+   },
+   "two_apps": {
+    "expected_difference": "as the step: stock stopped part-way",
+    "may_differ": true,
+    "same": false
+   }
+  },
+  "steps": [
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": "stock builds assets once per copied app and again at the end; rbench builds once at the end",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "init-here"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": "stock builds assets although --skip-assets was given; rbench does not",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "init-here-skip-assets"
+   },
+   {
+    "exit": [
+     1,
+     0
+    ],
+    "exit_same": false,
+    "expected_difference": "stock builds frappe's assets before the second app is installed and fails; rbench installs every app first",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "init-here-two-apps"
+   },
+   {
+    "exit": [
+     167,
+     0
+    ],
+    "exit_same": false,
+    "expected_difference": "stock installs the copied apps into the current folder instead of the new bench and exits 167; rbench installs them into the new bench",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "init-other-folder"
+   }
+  ]
+ },
+ "init-dev": {
+  "state": {
+   "apps": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "archived": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "bench_exists": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "cache": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "files": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "layout": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "python_packages": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   }
+  },
+  "steps": [
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "init"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "get-app"
+   }
+  ]
+ },
+ "init-ignore-exist": {
+  "state": {
+   "after_second_init": {
+    "expected_difference": null,
+    "may_differ": true,
+    "same": true
+   },
+   "apps": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "archived": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "bench_exists": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "cache": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "files": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "layout": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "python_packages": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   }
+  },
+  "steps": [
+   {
+    "exit": [
+     0,
+     1
+    ],
+    "exit_same": false,
+    "expected_difference": "init on an existing path: stock reports success, rbench exit 1 (existing row)",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "init-refused"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "init"
+   },
+   {
+    "exit": [
+     1,
+     0
+    ],
+    "exit_same": false,
+    "expected_difference": "stock stops with a traceback (it installs frappe from a path relative to the wrong folder) and asks whether to roll back; rbench keeps apps/frappe and goes on",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "init-again"
+   }
+  ]
+ },
+ "init-install-app": {
+  "state": {
+   "apps": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "archived": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "bench_exists": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "cache": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "files": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "layout": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "python_packages": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   }
+  },
+  "steps": [
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "init"
+   }
+  ]
+ },
+ "name-tag": {
+  "state": {
+   "apps": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "archived": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "bench_exists": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "cache": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "files": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "layout": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "python_packages": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   }
+  },
+  "steps": [
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "init"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "bare-name"
+   },
+   {
+    "exit": [
+     1,
+     1
+    ],
+    "exit_same": true,
+    "expected_difference": "same sentence; stock ends in a Python traceback, rbench prints one line on stderr",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "unknown-name"
+   }
+  ]
+ },
+ "resolve-deps": {
+  "state": {
+   "after_second": {
+    "expected_difference": null,
+    "may_differ": true,
+    "same": true
+   },
+   "apps": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "archived": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "bench_exists": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "cache": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "files": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "layout": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   },
+   "python_packages": {
+    "expected_difference": null,
+    "may_differ": false,
+    "same": true
+   }
+  },
+  "steps": [
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "init"
+   },
+   {
+    "exit": [
+     0,
+     0
+    ],
+    "exit_same": true,
+    "expected_difference": null,
+    "same": true,
+    "stderr_same": true,
+    "stdout_same": true,
+    "step": "resolve"
+   },
+   {
+    "exit": [
+     1,
+     0
+    ],
+    "exit_same": false,
+    "expected_difference": "apps already installed: stock stops with a traceback while recording the first one (it would then ask whether to replace it); rbench keeps them and says so",
+    "same": false,
+    "stderr_same": false,
+    "stdout_same": false,
+    "step": "resolve-again"
+   }
+  ]
+ }
+}

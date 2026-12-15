@@ -6,12 +6,28 @@ Everything not listed here is meant to behave as the reference does. Each entry 
 | Situation | Bench 5.31.1 | `rbench` | Why |
 | --- | --- | --- | --- |
 | `init` on a path that exists | prints `ERROR: Bench instance already exists`, exit 0 | same message on stderr, exit 1 | A failed operation must not report success to scripts |
-| `get-app` for an app whose folder exists | asks whether to overwrite; aborts without a terminal | refuses, exit 1, changes nothing | Overwrite and reinstall are not implemented; no prompt is offered for something it cannot do |
+| `get-app` for an app whose folder exists | asks whether to overwrite it, then whether to reinstall it; aborts without a terminal | refuses, exit 1, changes nothing; `--overwrite` moves the folder to `archived/apps` and fetches the app again | No prompts; nothing is replaced unless asked |
 | `init` step fails | asks whether to delete the partial bench | leaves it in place and says so, exit 1 | Rollback belongs with the journaled operations (UPD); nothing is deleted implicitly |
 | `init` adding the backup job | adds the line to the crontab silently | adds the same line and prints it | It is a change outside the bench folder |
 | `init` without `redis-server` or `crontab` installed | fails part-way, leaving a partial bench | refuses before creating anything, naming the option that skips it | Fail before changing anything |
 | Command in the backup job | the `bench` executable that ran `init` | the `rbench` executable that ran `init` | Same rule, different tool |
-| `init`/`get-app` options `--dev`, `--apps_path`, `--clone-from`, `--install-app`, `--ignore-exist`, `--overwrite`, `--soft-link`, `--resolve-deps`, `--init-bench`, `--cache-key`, `--compress-artifacts` | implemented | refused, exit 2 | Not implemented |
+| `get-app --overwrite` for a source on this machine (a path or a `file://` URL) | moves the app to `archived/apps`, then tries to clone `https://github.com/<path>.git` and fails, leaving the bench without the app (`bench:bench/app.py:228-229`, `150-158`) | clones from the path again | Do what the option says |
+| `get-app --overwrite` naming the app's own folder in the bench | archives the folder, then has nothing to clone | refuses before changing anything | Fail before changing anything |
+| `get-app` with a relative path to a folder | found from the current folder, then cloned or linked from inside `apps/`, where the path points elsewhere | found and fetched from the current folder | One meaning for one path |
+| `get-app --soft-link` with a URL or a folder that is not there | makes a link that points nowhere, then fails to install | refuses, exit 2 | Fail before changing anything |
+| `get-app --cache-key` when the cache has the app and its folder exists | deletes the folder and extracts the cached one (`bench:bench/app.py:368-370`) | refuses without `--overwrite`; with it, moves the folder to `archived/apps` first | Nothing deleted implicitly |
+| `get-app --cache-key --init-bench` outside a bench | extracts the cached app into `./apps` of the current folder before the bench exists | extracts into the bench it creates | Tried with rbench only |
+| `get-app file:///no/such/folder` | looks the URL up on GitHub as an app name | says the folder does not exist | Readable failure |
+| `get-app --resolve-deps` when an app in the plan is already in the bench | stops with a traceback while recording it, or asks whether to replace it (`bench:bench/app.py:851-858`) | keeps the installed app, says so, goes on with the rest | No prompts; nothing replaced unless asked |
+| `get-app --resolve-deps` for an app given as an absolute path | takes the path for an app in the bench and asks GitHub for its hooks, finds none, installs no dependencies (`bench:bench/app.py:93-96`, `280-290`) | reads `required_apps` from the app's own `hooks.py` | The file is on the machine |
+| `get-app --resolve-deps`, local app with no `required_apps` line, or two apps that require each other | Python error | no dependencies; each app once | Readable outcome |
+| GitHub lookups for `--resolve-deps` and short app names | GitHub API, then github.com when the API refuses | github.com and raw.githubusercontent.com | Same answers without the API's rate limit |
+| `get-app --resolve-deps` with `--cache-key` or `--soft-link` | accepted; the cache is never written and a cached app meets the prompt above | refused, exit 2 | The combination cannot do what it says |
+| `get-app` outside a bench without `--init-bench` | the message on stdout, exit 1 | the same message on stderr, exit 1 | Errors go to stderr |
+| `init --ignore-exist` when `apps/frappe` is already there | stops with a traceback (it installs frappe from a path relative to the wrong folder, `bench:bench/bench.py:364-394`), then asks whether to delete the bench | installs frappe's Python package again, keeps the folder, rewrites config, Procfile and patches.txt | Repair an existing bench without replacing its apps |
+| `init --clone-from` into any path but `.` | installs the copied apps into the current folder instead of the new bench and exits 167 (`bench:bench/utils/bench.py:557`) | installs them into the new bench | Do what the option says |
+| `init --clone-from` and assets | builds assets after each copied app, also with `--skip-assets`; with more than one app the first build fails | builds once at the end, not at all with `--skip-assets` | Do what the options say |
+| `init --apps_path` or `--clone-from` naming something unusable | found after the environment is built | found before anything is created | Fail before changing anything |
 | Invalid `--frappe-branch` | detected after the skeleton is written | detected before anything is created | Fail before changing the disk |
 | Package name of an app | pyproject.toml, then setup.cfg, then setup.py | pyproject.toml only | The three v16 apps use pyproject.toml |
 | Supervisor reload after `get-app` | runs `supervisorctl restart` if present, possibly with sudo | not done | Service control is not implemented; rbench never calls sudo |
@@ -56,7 +72,6 @@ Everything not listed here is meant to behave as the reference does. Each entry 
 | `completions` | writes the script and edits the shell profile after a prompt | writes the script and prints the line; edits the profile only with `--yes` | No prompt; no silent change to a profile |
 | `retry-upgrade` | pulls, migrates and builds again from the start | continues the journal of the last unfinished update | Same as `update --resume` |
 | `validate-dependencies` with a version rule other than `>= > <= < == !=` | evaluated | refused, says it cannot check it | Fail visibly instead of guessing |
-| `app-cache` | lists and cleans the cache `get-app --cache-key` fills | lists and cleans the same folder, but rbench's `get-app` does not fill it | `--cache-key` is not implemented |
 | `install`, `renew-lets-encrypt`, `download-translations`, `src` | implemented | refused with the reason, exit 2 | Need root or ansible, or have no meaning for a single executable; the downloader is not built |
 | Hints | none | extra `rbench: hint:` lines on stderr when stderr is a terminal (`RBENCH_HINTS=1`/`0` forces it) | Guidance for operators; piped and scripted output is unchanged |
 | `--help`, `--version` | Bench's own text | rbench's own text | Identifies the implementation |

@@ -142,13 +142,20 @@ original mark for this project and is not the Frappe logo.
 Nothing here is qualified under the specification. Eleven rows in the register are `implemented`
 (CLI and UPD); every other row is `unverified`, and none is `passed`.
 
-- Rust: 74 unit and integration tests pass on macOS arm64.
+- Rust: 95 unit and integration tests pass on Linux arm64 (the dev container).
 - Pair B (Rust CLI on stock Frappe 16.66.0): 16 of 16 commands gave byte-identical stdout, stderr
   and exit status to stock Bench 5.31.1 on a real site. See [evidence/pair-b](evidence/pair-b/README.md).
 - Native `rbench init` and `rbench get-app`: the bench they build (Frappe plus ERPNext) is identical
-  on disk to the one stock Bench builds, and an ERPNext site was created on it. Only one flag set is
-  implemented. See [evidence/pair-b-ops](evidence/pair-b-ops/README.md) and
+  on disk to the one stock Bench builds, and an ERPNext site was created on it. See
+  [evidence/pair-b-ops](evidence/pair-b-ops/README.md) and
   [docs/cli-differences.md](docs/cli-differences.md).
+- Every `init` and `get-app` option of Bench is implemented (`--dev`, `--apps_path`, `--install-app`,
+  `--ignore-exist`, `--clone-from`, `--overwrite`, `--soft-link`, `--resolve-deps`, `--init-bench`,
+  `--cache-key`, `--compress-artifacts`), and `app-cache` lists what `get-app --cache-key` stores.
+  Each was run with stock Bench and with rbench on small made-up apps: where stock Bench finishes,
+  output, exit status and the bench on disk were the same, and each tool could use the other's cache
+  files. Where stock Bench prompts or breaks, rbench differs on purpose. One run on Linux arm64. See
+  [evidence/pair-b-options](evidence/pair-b-options/README.md).
 - All commands: `--help` for all 99 framework and ERPNext commands and 38 commands run for real on
   an ERPNext site match stock Bench, apart from memory addresses in two outputs. Bench's own
   commands were not part of that run. See [evidence/pair-b-all](evidence/pair-b-all/README.md).
