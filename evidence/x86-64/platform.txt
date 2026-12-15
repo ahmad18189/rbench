@@ -1,0 +1,6 @@
+machine: x86_64
+kernel: Linux 6.10.14-linuxkit
+python: Python 3.14.11
+node: v24.24.0
+rust: rustc 1.100.1 (20ddd0171 2026-11-25)
+date: 2026-12-15T15:57Z

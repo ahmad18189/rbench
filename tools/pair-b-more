@@ -16,10 +16,12 @@ mkdir -p "$out"; cd "$bench" || exit 2
 base_config=$(cat sites/common_site_config.json)
 remote=$(git -C apps/frappe remote get-url upstream)
 branch=$(git -C apps/frappe symbolic-ref -q --short HEAD)
+base_procfile=$(cat Procfile)
 fail=0
 
 reset() {
 	echo "$base_config" > sites/common_site_config.json
+	printf '%s\n' "$base_procfile" > Procfile
 	find sites -mindepth 1 -maxdepth 1 -type d ! -name assets -exec rm -rf {} +
 	rm -f config/nginx.conf config/502.html sites/excluded_apps.txt
 	mkdir -p sites/one.localhost; echo '{"db_name": "x", "a": 1}' > sites/one.localhost/site_config.json
@@ -77,6 +79,31 @@ case_ set-ssl-certificate "$site" no set-ssl-certificate one.localhost /etc/ssl/
 case_ set-ssl-key "$site" no set-ssl-key one.localhost /etc/ssl/one.key
 case_ set-url-root "$site" yes set-url-root one.localhost https://one.example.com
 case_ set-nginx-port-no-site "$site" no set-nginx-port ghost.localhost 8081
+
+# --- setup: domains, config, Procfile, requirements
+with_domains() { echo '{"db_name": "x", "domains": ["a.example.com", {"domain": "b.example.com", "ssl_certificate": "/c.pem", "ssl_certificate_key": "/c.key"}]}' > sites/one.localhost/site_config.json; }
+pre_setup_add_domain_existing() { with_domains; }
+pre_setup_remove_domain() { with_domains; }
+pre_setup_remove_domain_with_ssl() { with_domains; }
+pre_setup_remove_domain_absent() { with_domains; }
+pre_setup_sync_domains() { with_domains; }
+pre_setup_sync_domains_unchanged() { echo '{"db_name": "x", "domains": ["a.example.com", "b.example.com"]}' > sites/one.localhost/site_config.json; }
+case_ setup-add-domain "$site" yes setup add-domain new.example.com --site one.localhost
+case_ setup-add-domain-ssl "$site" yes setup add-domain new.example.com --site one.localhost --ssl-certificate /etc/ssl/n.pem --ssl-certificate-key /etc/ssl/n.key
+case_ setup-add-domain-existing "$site" yes setup add-domain b.example.com --site one.localhost
+case_ setup-remove-domain "$site" yes setup remove-domain a.example.com --site one.localhost
+case_ setup-remove-domain-with-ssl "$site" yes setup remove-domain b.example.com --site one.localhost
+case_ setup-remove-domain-absent "$site" yes setup remove-domain ghost.example.com --site one.localhost
+case_ setup-sync-domains "$site" yes setup sync-domains --site one.localhost --domain a.example.com --domain c.example.com
+case_ setup-sync-domains-unchanged "$site" no setup sync-domains --site one.localhost --domain b.example.com --domain a.example.com
+pre_setup_config() { echo '{"webserver_port": 8123, "redis_cache": "redis://cache:1", "third_party": {"b": 1, "a": 2}, "background_workers": 9, "restart_supervisor_on_update": true}' > sites/common_site_config.json; }
+pre_setup_config_empty() { rm -f sites/common_site_config.json; }
+case_ setup-config "$common" yes setup config
+case_ setup-config-empty "$common" yes setup config
+pre_setup_procfile() { rm -f Procfile; }
+case_ setup-procfile 'cat Procfile' yes setup procfile
+case_ setup-requirements-python 'true' no setup requirements --python frappe
+case_ setup-requirements-unknown 'true' no setup requirements ghost
 
 # --- excluded apps
 pre_exclude_app() { mkdir -p apps/trialdir; }
@@ -141,5 +168,5 @@ printf '%-34s %s  %s\n' drop-with-site-from-elsewhere "rbench only" "$([ -e "$sc
 case_ drop-not-a-bench "$dropped" no drop "$scratch"
 rm -rf "$scratch"
 
-reset; rm -rf sites/one.localhost
+reset; rm -rf sites/one.localhost sites/one.localhost.lock
 exit $fail

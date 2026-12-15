@@ -1,0 +1,6 @@
+{
+ "db_name": "x",
+ "a": 1,
+ "nginx_port": 8081
+}
+nginx.conf written

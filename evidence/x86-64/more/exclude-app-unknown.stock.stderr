@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/benches/.bench-cli/bin/bench", line 10, in <module>
+    sys.exit(cli())
+             ~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/cli.py", line 132, in cli
+    bench_command()
+    ~~~~~~~~~~~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1442, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1363, in main
+    rv = self.invoke(ctx)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1830, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1226, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 794, in invoke
+    return callback(*args, **kwargs)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/commands/make.py", line 229, in exclude_app_for_update
+    add_to_excluded_apps_txt(app_name)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/app.py", line 640, in add_to_excluded_apps_txt
+    raise ValueError(f"The app {app} does not exist")
+ValueError: The app ghost does not exist

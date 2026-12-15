@@ -29,6 +29,13 @@ one() { # one <label> <exe>
 	# rbench.stdout and removed from the copy that is compared.
 	grep -v -A1 "^Added to your crontab" "$out/$label.stdout" | grep -v "^  0 \*/6 \|^--$\|^Added to your crontab" > "$out/$label.stdout-compared"
 	grep -c "^Added to your crontab" "$out/$label.stdout" > "$out/$label.announced"
+	# Where supervisorctl is installed, stock Bench tries to restart a supervisor group after
+	# installing frappe and warns when that fails; rbench does not restart anything there
+	# (docs/cli-differences.md). Those three lines are counted and left out of the comparison.
+	grep -c '^\$ supervisorctl restart \|^WARN: restarting supervisor group' "$out/$label.stdout" > "$out/$label.supervisor-lines"
+	sed -i '/^\$ supervisorctl restart /d; /supervisor.sock no such file/d; /^WARN: restarting supervisor group/d' "$out/$label.stdout-compared"
+	# git prints checkout progress only when a checkout is slow; it is not output of either tool.
+	grep -v '^Updating files: ' "$out/$label.stderr" > "$out/$label.stderr-compared"
 }
 one stock "$stock"
 one rbench "$rbench"
@@ -37,9 +44,10 @@ crontab -r 2> /dev/null
 fail=0
 same() { if diff -q "$out/stock$1" "$out/rbench$1" > /dev/null; then echo "same  $2"; else echo "DIFF  $2"; fail=1; fi; }
 same .exit "exit status ($(cat "$out/stock.exit")/$(cat "$out/rbench.exit"))"
-same .stdout-compared "stdout (without rbench's crontab announcement)"
+same .stdout-compared "stdout (without rbench's crontab announcement and stock's supervisor restart)"
 echo "note  crontab line announced on stdout: stock $(cat "$out/stock.announced"), rbench $(cat "$out/rbench.announced")"
-same .stderr stderr
+echo "note  supervisor restart lines on stdout: stock $(cat "$out/stock.supervisor-lines"), rbench $(cat "$out/rbench.supervisor-lines")"
+same .stderr-compared "stderr (without git's checkout progress)"
 same .crontab "crontab entry"
 same .config-listing "config folder listing"
 for f in $FILES; do same ".files/$f" "$f"; done

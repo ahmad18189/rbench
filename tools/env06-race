@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# ENV-06: race config writers against each other and a reader.
+#
+# Usage: tools/env06-race <bench exe> <bench dir> <site> <out dir> [rounds]
+# Two writers update different keys of the same file at the same time, <rounds> times each:
+# the tool's own setter and the framework's `set-config`. A reader parses the file in a
+# loop meanwhile. Done for common_site_config.json, then for the site's site_config.json.
+# Pass: every read parsed, both keys end at the last value written, and a typed value and
+# a key no tool knows are still there. The config files are restored afterwards.
+set -u
+exe=$1 bench=$2 site=$3 out=$(realpath -m "$4") rounds=${5:-25}
+mkdir -p "$out"; cd "$bench" || exit 2
+fail=0
+race() { # race <label> <file> <key writer A sets> <writer A prefix...> -- <writer B prefix...>
+	local label=$1 file=$2 key_a=$3; shift 3
+	local a=() b=(); while [ "$1" != -- ]; do a+=("$1"); shift; done; shift; b=("$@")
+	local keep; keep=$(cat "$file")
+	python3 -I - "$file" <<-'PY'
+	import json, sys
+	c = json.load(open(sys.argv[1])); c.pop("race_a", None); c.pop("race_b", None); c.pop("host_name", None)
+	c["third_party_key"] = {"nested": [1, 2.5, True, None, "text"]}; c["typed_port"] = 8123
+	json.dump(c, open(sys.argv[1], "w"), indent=1)
+	PY
+	: > "$out/$label.reads"
+	( while [ ! -e "$out/$label.stop" ]; do python3 -I -c 'import json,sys
+try: json.load(open(sys.argv[1])); print("ok")
+except Exception as e: print("BAD", type(e).__name__)' "$file" >> "$out/$label.reads"; done ) &
+	local reader=$!
+	( for i in $(seq "$rounds"); do "${a[@]}" "$i" > /dev/null 2>> "$out/$label.a.err" || echo "exit $?" >> "$out/$label.a.err"; done ) &
+	local wa=$!
+	( for i in $(seq "$rounds"); do "${b[@]}" "$i" > /dev/null 2>> "$out/$label.b.err" || echo "exit $?" >> "$out/$label.b.err"; done ) &
+	local wb=$!
+	wait $wa $wb; touch "$out/$label.stop"; wait $reader; rm -f "$out/$label.stop"
+	cp "$file" "$out/$label.final.json"
+	python3 -I - "$file" "$rounds" "$out/$label.reads" "$key_a" <<-'PY' | tee "$out/$label.result"
+	import json, sys
+	c = json.load(open(sys.argv[1])); n = int(sys.argv[2]); reads = open(sys.argv[3]).read().split("\n")
+	bad = sum(1 for r in reads if r.startswith("BAD")); ok = sum(1 for r in reads if r == "ok")
+	checks = {
+	  "reads parsed": bad == 0 and ok > 0,
+	  "writer A's last value kept": str(c.get(sys.argv[4])) == str(n),
+	  "writer B's last value kept": str(c.get("race_b")) == str(n),
+	  "third-party key kept": c.get("third_party_key") == {"nested": [1, 2.5, True, None, "text"]},
+	  "typed value kept": c.get("typed_port") == 8123 and isinstance(c.get("typed_port"), int),
+	}
+	print(f"  reads: {ok} parsed, {bad} unparsable; {sys.argv[4]}={c.get(sys.argv[4])!r} race_b={c.get('race_b')!r}")
+	for name, passed in checks.items(): print(f"  {'pass' if passed else 'FAIL'}  {name}")
+	sys.exit(0 if all(checks.values()) else 1)
+	PY
+	[ "${PIPESTATUS[0]}" = 0 ] || fail=1
+	echo "$keep" > "$file"
+}
+echo "common_site_config.json: '$(basename "$exe") config set-common-config' against 'set-config -g'"
+race common sites/common_site_config.json race_a "$exe" config set-common-config -c race_a -- "$exe" set-config -g race_b
+echo "site_config.json: '$(basename "$exe") set-url-root' against 'set-config'"
+race site "sites/$site/site_config.json" host_name "$exe" set-url-root "$site" -- "$exe" --site "$site" set-config race_b
+exit $fail

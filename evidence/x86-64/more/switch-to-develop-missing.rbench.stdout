@@ -1,0 +1,3 @@
+INFO: Fetching upstream unshallow for frappe
+$ git remote set-branches upstream *
+$ git fetch --all --unshallow --quiet

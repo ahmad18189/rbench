@@ -58,6 +58,12 @@ Everything not listed here is meant to behave as the reference does. Each entry 
 | `validate-dependencies` with a version rule other than `>= > <= < == !=` | evaluated | refused, says it cannot check it | Fail visibly instead of guessing |
 | `app-cache` | lists and cleans the cache `get-app --cache-key` fills | lists and cleans the same folder, but rbench's `get-app` does not fill it | `--cache-key` is not implemented |
 | `install`, `renew-lets-encrypt`, `download-translations`, `src` | implemented | refused with the reason, exit 2 | Need root or ansible, or have no meaning for a single executable; the downloader is not built |
+| Writing `common_site_config.json` or a `site_config.json` | Bench's own setters rewrite the file in place with no lock | every rbench setter takes the lock Frappe's `set-config` takes (`config/site_config.lock`, `sites/<site>/locks/site_config.lock`) and replaces the file in one step | SRS ENV-06: concurrent writers must not lose each other's keys, and a reader must never see half a file |
+| `setup procfile` when a Procfile exists | asks whether to overwrite | keeps it unless `--yes` | No prompt; the same rule as the other generated files |
+| `setup add-domain`, `remove-domain`, `sync-domains` without `--site` | asks at a prompt | refused, exit 2 | No prompt |
+| `setup requirements --dev`, `setup env`, `setup socketio`, `setup manager` | implemented | refused, exit 2 | Not implemented |
+| `setup sudoers`, `fonts`, `firewall`, `ssh-port`, `fail2ban`, `lets-encrypt`, `wildcard-ssl`, `systemd`, `role`, `reload-nginx` | implemented, with sudo | refused, exit 2 | Need root; rbench never calls sudo |
+| `update --rollback` after a site was migrated | no rollback exists | names the backup file this update took for each migrated site, as a ready `restore` command | The operator should not have to find the right file |
 | Hints | none | extra `rbench: hint:` lines on stderr when stderr is a terminal (`RBENCH_HINTS=1`/`0` forces it) | Guidance for operators; piped and scripted output is unchanged |
 | `--help`, `--version` | Bench's own text | rbench's own text | Identifies the implementation |
 
@@ -68,6 +74,7 @@ Kept under `self` so they cannot shadow a framework or app command (Frappe has i
 | Command | What it does |
 | --- | --- |
 | `rbench self inspect [--site S]` | Prints the resolved bench, apps, sites and site selection as JSON. Read-only. |
+| `rbench self adopt [--json]` | Looks at an existing bench before rbench is used on it: edited apps, apps on no branch, the Python environment, a release bench, supervisor or systemd setup, custom Procfile entries, config keys that are not Bench's own. Lists what would make an rbench operation refuse. Read-only; exit 1 if there is a blocker. |
 | `rbench self doctor [--json]` | Checks interpreter, git/node/yarn/uv/pkg-config, config syntax, database and Redis reachability, apps against apps.txt, site configs, default site, disk space, write permissions, root. Each problem comes with a fix. Read-only; exit 1 if anything failed. |
 | `rbench self completion bash\|zsh` | Prints a tab-completion script. Completes commands, site names after `--site`, and options of `init`/`get-app`. |
 | `rbench self refresh-commands` | Rebuilds the command list completion uses (`config/rbench-commands.json`). It refreshes by itself when apps.txt changes. |

@@ -1,0 +1,1 @@
+$ git remote set-url upstream https://example.com/someone/frappe.git

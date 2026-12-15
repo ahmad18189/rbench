@@ -39,7 +39,12 @@ pub struct Check {
     pub fix: String,
 }
 
-fn check(name: &str, level: Level, detail: impl Into<String>, fix: impl Into<String>) -> Check {
+pub(crate) fn check(
+    name: &str,
+    level: Level,
+    detail: impl Into<String>,
+    fix: impl Into<String>,
+) -> Check {
     Check {
         name: name.to_owned(),
         level,
@@ -124,7 +129,7 @@ pub fn doctor(workspace: &Workspace) -> Vec<Check> {
             "Recreate the environment: uv venv env --seed --python python3, then reinstall each app with uv pip install -e apps/<app> --python env/bin/python",
         ),
     });
-    let tools: [(&str, &str, Level, &str); 5] = [
+    let tools: [(&str, &str, Level, &str); 6] = [
         (
             "git",
             "--version",
@@ -154,6 +159,12 @@ pub fn doctor(workspace: &Workspace) -> Vec<Check> {
             "--version",
             Level::Warn,
             "Install pkg-config; Frappe 16 needs it to build the MariaDB client.",
+        ),
+        (
+            "file",
+            "--version",
+            Level::Warn,
+            "Install the `file` tool; the framework's `restore` needs it to read a backup.",
         ),
     ];
     for (tool, flag, missing, fix) in tools {
@@ -375,12 +386,13 @@ pub fn doctor_text(workspace: &Workspace, checks: &[Check]) -> String {
 const OWNED_COMMANDS: [&str; 8] = [
     "init", "get-app", "start", "restart", "socketio", "update", "setup", "self",
 ];
-const SELF_COMMANDS: [&str; 5] = [
+const SELF_COMMANDS: [&str; 6] = [
     "inspect",
     "doctor",
     "completion",
     "theme",
     "refresh-commands",
+    "adopt",
 ];
 const CONTEXT_OPTIONS: [&str; 6] = [
     "--site",

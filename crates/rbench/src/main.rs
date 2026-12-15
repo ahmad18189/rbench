@@ -5,7 +5,9 @@
 //! `python -m frappe.utils.bench_helper frappe <argv>` exactly as given.
 
 mod admin;
+mod adopt;
 mod brand;
+mod cfglock;
 mod dispatch;
 mod help;
 mod more;
@@ -395,6 +397,36 @@ fn self_command(args: &[String]) -> Result<ExitCode, String> {
     let rest = args.get(1..).unwrap_or_default();
     match args.first().map(String::as_str) {
         Some("inspect") => inspect(rest),
+        Some("adopt") => {
+            let workspace = current_workspace()?;
+            let checks = adopt::adopt(&workspace);
+            let blockers = checks
+                .iter()
+                .filter(|c| c.level == admin::Level::Fail)
+                .count();
+            if rest.iter().any(|arg| arg == "--json") {
+                let mut report = admin::doctor_json(&workspace, &checks);
+                if let Some(map) = report.as_object_mut() {
+                    map.remove("healthy");
+                    map.insert("blockers".to_owned(), serde_json::json!(blockers));
+                }
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(|err| err.to_string())?
+                );
+            } else {
+                print!("{}", admin::doctor_text(&workspace, &checks));
+                println!(
+                    "\n{}Nothing was changed.",
+                    if blockers == 0 {
+                        "No blockers: rbench can be used on this bench as it is. ".to_owned()
+                    } else {
+                        format!("Blockers to clear before `rbench update` will run (FAIL above): {blockers}. ")
+                    }
+                );
+            }
+            Ok(ExitCode::from(u8::from(blockers > 0)))
+        }
         Some("doctor") => {
             let workspace = current_workspace()?;
             let checks = admin::doctor(&workspace);
@@ -453,7 +485,7 @@ fn self_command(args: &[String]) -> Result<ExitCode, String> {
         }
         _ => {
             eprintln!(
-                "usage: rbench self inspect|doctor [--json]|completion bash|zsh|refresh-commands"
+                "usage: rbench self adopt [--json]|inspect|doctor [--json]|completion bash|zsh|theme|refresh-commands"
             );
             Ok(ExitCode::from(2))
         }

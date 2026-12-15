@@ -1,0 +1,4 @@
+$ uv pip install --quiet --upgrade pip --python /benches/dflt/stock/d/env/bin/python
+
+Installing python dependencies for frappe
+$ uv pip install --quiet --upgrade-package frappe -e ./apps/frappe --python /benches/dflt/stock/d/env/bin/python

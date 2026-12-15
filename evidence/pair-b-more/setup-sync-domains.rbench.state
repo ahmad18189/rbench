@@ -1,0 +1,8 @@
+{
+ "db_name": "x",
+ "domains": [
+  "a.example.com",
+  "c.example.com"
+ ]
+}
+no nginx.conf

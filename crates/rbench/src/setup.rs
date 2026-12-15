@@ -17,9 +17,21 @@ const SUPERVISOR_TEMPLATE: &str = include_str!("../templates/supervisor.conf");
 const NGINX_TEMPLATE: &str = include_str!("../templates/nginx.conf");
 const ERROR_PAGE_502: &str = include_str!("../templates/502.html");
 
-pub const SETUP_COMMANDS: [&str; 5] = ["supervisor", "nginx", "production", "redis", "backups"];
+pub const SETUP_COMMANDS: [&str; 11] = [
+    "supervisor",
+    "nginx",
+    "production",
+    "redis",
+    "backups",
+    "procfile",
+    "config",
+    "requirements",
+    "add-domain",
+    "remove-domain",
+    "sync-domains",
+];
 /// Subcommands of the reference's `bench setup` that rbench does not have.
-const NOT_IMPLEMENTED: [&str; 16] = [
+const NOT_IMPLEMENTED: [&str; 10] = [
     "sudoers",
     "reload-nginx",
     "fonts",
@@ -28,14 +40,8 @@ const NOT_IMPLEMENTED: [&str; 16] = [
     "ssh-port",
     "lets-encrypt",
     "wildcard-ssl",
-    "procfile",
     "socketio",
-    "requirements",
     "manager",
-    "config",
-    "add-domain",
-    "remove-domain",
-    "sync-domains",
 ];
 // `role`, `fail2ban` and `systemd` are refused the same way; kept apart only to keep the list readable.
 const NOT_IMPLEMENTED_SYSTEM: [&str; 3] = ["role", "fail2ban", "systemd"];
@@ -115,6 +121,40 @@ pub fn setup(workspace: &Workspace, args: &[String]) -> Result<(), OpError> {
             ops::parse("setup backups", rest, &[], &[], &[])?;
             ops::schedule_backups(bench)
         }
+        "procfile" => {
+            let parsed = ops::parse("setup procfile", rest, &["--yes"], &[], &[])?;
+            no_positionals("setup procfile", &parsed.positional)?;
+            write_procfile(workspace, parsed.flag("--yes"))
+        }
+        "config" => {
+            let parsed = ops::parse("setup config", rest, &[], &[], &[])?;
+            no_positionals("setup config", &parsed.positional)?;
+            fill_common_config(bench)
+        }
+        "requirements" => {
+            let parsed = ops::parse(
+                "setup requirements",
+                rest,
+                &["--node", "--python", "--dev"],
+                &[],
+                &[],
+            )?;
+            if parsed.flag("--dev") {
+                return Err(OpError::Usage(
+                    "setup requirements --dev is not implemented by rbench yet; nothing was run."
+                        .to_owned(),
+                ));
+            }
+            let (node, python) = (parsed.flag("--node"), parsed.flag("--python"));
+            // Neither flag, or both, means both kinds.
+            requirements(
+                workspace,
+                &parsed.positional,
+                python || !node,
+                node || !python,
+            )
+        }
+        "add-domain" | "remove-domain" | "sync-domains" => domains(workspace, command, rest),
         other if NOT_IMPLEMENTED.contains(&other) || NOT_IMPLEMENTED_SYSTEM.contains(&other) => {
             Err(OpError::Usage(format!(
                 "`setup {other}` is not implemented by rbench yet; nothing was run."
@@ -129,6 +169,238 @@ pub fn setup(workspace: &Workspace, args: &[String]) -> Result<(), OpError> {
             )))
         }
     }
+}
+
+/// `bench setup procfile` (`bench:bench/config/procfile.py`). The reference
+/// asks before replacing a Procfile; rbench keeps it unless `--yes`.
+fn write_procfile(workspace: &Workspace, yes: bool) -> Result<(), OpError> {
+    let path = workspace.root().join("Procfile");
+    may_write(&path, yes, "Procfile")?;
+    let port = common_config(workspace)?
+        .get("webserver_port")
+        .and_then(Value::as_u64);
+    // The file watcher is left out under CI, as in the reference.
+    let skip_watch = std::env::var_os("CI").is_some_and(|value| !value.is_empty());
+    fs::write(&path, ops::procfile(port, skip_watch, false)).map_err(|e| failed(path.display(), e))
+}
+
+/// `bench setup config` (`bench:bench/config/common_site_config.py:20-29`):
+/// the default settings are written over the current ones; ports and Redis
+/// addresses are only filled in where missing; every other key is kept.
+fn fill_common_config(bench: &Path) -> Result<(), OpError> {
+    let pids = bench.join("config").join("pids");
+    fs::create_dir_all(&pids).map_err(|e| failed(pids.display(), e))?;
+    let keep_existing = [
+        "redis_cache",
+        "redis_queue",
+        "redis_socketio",
+        "webserver_port",
+        "socketio_port",
+        "file_watcher_port",
+    ];
+    let path = bench.join("sites").join("common_site_config.json");
+    let _lock = crate::cfglock::common(bench).map_err(OpError::Failed)?;
+    let mut config: BTreeMap<String, Value> = match fs::read_to_string(&path) {
+        Ok(text) => serde_json::from_str(&text).map_err(|e| failed(path.display(), e))?,
+        Err(_) => BTreeMap::new(),
+    };
+    for (key, value) in ops::default_common_config(bench) {
+        if !(keep_existing.contains(&key.as_str()) && config.contains_key(&key)) {
+            config.insert(key, value);
+        }
+    }
+    for value in config.values_mut() {
+        sort_keys(value);
+    }
+    if path.exists() {
+        crate::cfglock::write(&path, &ops::to_json(&config, b" ")).map_err(OpError::Failed)
+    } else {
+        fs::write(&path, ops::to_json(&config, b" ")).map_err(|e| failed(path.display(), e))
+    }
+}
+
+/// `bench setup requirements [--python] [--node] [APPS]`
+/// (`bench:bench/bench.py:494-551`). Every named app is checked before
+/// anything is installed.
+fn requirements(
+    workspace: &Workspace,
+    apps: &[String],
+    python: bool,
+    node: bool,
+) -> Result<(), OpError> {
+    let bench = workspace.root();
+    let known = ops::list_apps(bench);
+    let apps: Vec<String> = if apps.is_empty() {
+        known
+    } else {
+        for app in apps {
+            if !known.contains(app) {
+                let hint = crate::dispatch::suggest(app, known.iter().map(String::as_str))
+                    .map(|close| format!(" Did you mean {close}?"))
+                    .unwrap_or_default();
+                return Err(OpError::Failed(format!(
+                    "No app named {app}.{hint} Nothing was installed."
+                )));
+            }
+        }
+        apps.to_vec()
+    };
+    let interpreter = workspace.python().to_string_lossy().into_owned();
+    if python {
+        for app in &apps {
+            let dir = bench.join("apps").join(app);
+            let path = dir.to_string_lossy().into_owned();
+            println!("\nInstalling python dependencies for {app}");
+            let installed = if ops::use_uv() {
+                // Only the app itself is upgraded, as in the reference (frappe/bench#1683).
+                let package = ops::project_field(&dir, "name").unwrap_or_else(|| app.clone());
+                ops::exec(
+                    bench,
+                    "uv",
+                    &[
+                        "pip",
+                        "install",
+                        "--quiet",
+                        "--upgrade-package",
+                        &package,
+                        "-e",
+                        &path,
+                        "--python",
+                        &interpreter,
+                    ],
+                )
+            } else {
+                ops::exec(
+                    bench,
+                    &interpreter,
+                    &["-m", "pip", "install", "--quiet", "--upgrade", "-e", &path],
+                )
+            };
+            installed.map_err(OpError::Install)?;
+        }
+    }
+    if node {
+        println!("Updating node packages...");
+        for app in &apps {
+            let dir = bench.join("apps").join(app);
+            if dir.join("package.json").is_file() {
+                println!("\nInstalling node dependencies for {app}");
+                ops::exec(&dir, "yarn", &["install", "--check-files"]).map_err(OpError::Failed)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn domain_name(entry: &Value) -> Option<&str> {
+    entry
+        .as_str()
+        .or_else(|| entry.get("domain").and_then(Value::as_str))
+}
+
+/// `bench setup add-domain|remove-domain|sync-domains`
+/// (`bench:bench/config/site_config.py:66-113`). The reference asks for the
+/// site at a prompt when `--site` is missing; rbench requires the option.
+/// As in the reference, nginx.conf is not regenerated.
+fn domains(workspace: &Workspace, command: &str, args: &[String]) -> Result<(), OpError> {
+    let name = format!("setup {command}");
+    let usage = match command {
+        "add-domain" => {
+            "usage: rbench setup add-domain DOMAIN --site SITE [--ssl-certificate PATH --ssl-certificate-key PATH]"
+        }
+        "remove-domain" => "usage: rbench setup remove-domain DOMAIN --site SITE",
+        _ => "usage: rbench setup sync-domains --site SITE [--domain DOMAIN ...]",
+    };
+    let refuse = || OpError::Usage(format!("{usage}. Nothing was changed."));
+    // `--domain` may be given several times, which the shared parser does not keep.
+    let mut wanted: Vec<String> = Vec::new();
+    let mut rest: Vec<String> = Vec::new();
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        if command == "sync-domains" && arg == "--domain" {
+            wanted.push(iter.next().ok_or_else(refuse)?.clone());
+        } else {
+            rest.push(arg.clone());
+        }
+    }
+    let parsed = ops::parse(
+        &name,
+        &rest,
+        &[],
+        &["--site", "--ssl-certificate", "--ssl-certificate-key"],
+        &[],
+    )?;
+    let site = parsed.values.get("--site").ok_or_else(refuse)?;
+    let domain = match (command, parsed.positional.as_slice()) {
+        ("sync-domains", []) => None,
+        ("add-domain" | "remove-domain", [domain]) => Some(domain.clone()),
+        _ => return Err(refuse()),
+    };
+    let bench = workspace.root();
+    let path = bench.join("sites").join(site).join("site_config.json");
+    if !path.is_file() {
+        let sites = workspace.sites().unwrap_or_default();
+        let hint = crate::dispatch::suggest(site, sites.iter().map(String::as_str))
+            .map(|close| format!(" Did you mean {close}?"))
+            .unwrap_or_default();
+        return Err(OpError::Failed(format!(
+            "No such site: {site}.{hint} Nothing was changed."
+        )));
+    }
+    let _lock = crate::cfglock::site(bench, site).map_err(OpError::Failed)?;
+    let text = fs::read_to_string(&path).map_err(|e| failed(path.display(), e))?;
+    let mut config: Map<String, Value> =
+        serde_json::from_str(&text).map_err(|e| failed(path.display(), e))?;
+    let mut current: Vec<Value> = config
+        .get("domains")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    match (command, domain) {
+        ("add-domain", Some(domain)) => {
+            if current.iter().any(|d| domain_name(d) == Some(&domain)) {
+                println!("Domain {domain} already exists");
+                return Ok(());
+            }
+            let pair = (
+                parsed.values.get("--ssl-certificate"),
+                parsed.values.get("--ssl-certificate-key"),
+            );
+            current.push(match pair {
+                (Some(certificate), Some(key)) => serde_json::json!({
+                    "domain": domain,
+                    "ssl_certificate": certificate,
+                    "ssl_certificate_key": key,
+                }),
+                _ => Value::String(domain),
+            });
+        }
+        ("remove-domain", Some(domain)) => {
+            if let Some(index) = current.iter().position(|d| domain_name(d) == Some(&domain)) {
+                current.remove(index);
+            }
+        }
+        _ => {
+            // Changed when the set of names differs, or an existing entry carries
+            // certificate paths the new plain name does not.
+            let mut have: Vec<&str> = current.iter().filter_map(domain_name).collect();
+            let mut want: Vec<&str> = wanted.iter().map(String::as_str).collect();
+            have.sort_unstable();
+            have.dedup();
+            want.sort_unstable();
+            want.dedup();
+            let changed = have != want || current.iter().any(Value::is_object);
+            if !changed {
+                // The reference exits 1 when nothing changed.
+                return Err(OpError::Failed(
+                    "The domains are already as given; nothing was changed.".to_owned(),
+                ));
+            }
+            current = wanted.into_iter().map(Value::String).collect();
+        }
+    }
+    config.insert("domains".to_owned(), Value::Array(current));
+    crate::cfglock::write(&path, &ops::to_json(&config, b" ")).map_err(OpError::Failed)
 }
 
 fn no_positionals(command: &str, positional: &[String]) -> Result<(), OpError> {
@@ -157,6 +429,7 @@ fn sorted(config: &Map<String, Value>) -> BTreeMap<String, Value> {
 /// file with sorted keys and one space of indentation.
 fn update_common_config(bench: &Path, changes: &[(&str, Value)]) -> Result<(), OpError> {
     let path = bench.join("sites").join("common_site_config.json");
+    let _lock = crate::cfglock::common(bench).map_err(OpError::Failed)?;
     let mut config: BTreeMap<String, Value> = match fs::read_to_string(&path) {
         Ok(text) => serde_json::from_str(&text).map_err(|e| failed(path.display(), e))?,
         Err(_) => BTreeMap::new(),
@@ -168,7 +441,7 @@ fn update_common_config(bench: &Path, changes: &[(&str, Value)]) -> Result<(), O
     for value in config.values_mut() {
         sort_keys(value);
     }
-    fs::write(&path, ops::to_json(&config, b" ")).map_err(|e| failed(path.display(), e))
+    crate::cfglock::write(&path, &ops::to_json(&config, b" ")).map_err(OpError::Failed)
 }
 
 fn sort_keys(value: &mut Value) {
@@ -769,6 +1042,7 @@ fn production(workspace: &Workspace, user: &str, yes: bool) -> Result<(), OpErro
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bench_workspace::testing::TempBench;
 
     fn site(name: &str, port: Option<u64>) -> Map<String, Value> {
         let mut map = Map::new();
@@ -920,5 +1194,120 @@ mod tests {
             assert_eq!(err.exit_code(), 2, "{command}");
         }
         assert_eq!(setup(&workspace, &[]).unwrap_err().exit_code(), 2);
+    }
+    #[test]
+    fn domains_are_added_removed_and_synced() {
+        let bench = TempBench::new();
+        bench.add_site("one.localhost");
+        bench.write(
+            "sites/one.localhost/site_config.json",
+            r#"{"db_name": "x"}"#,
+        );
+        let workspace = Workspace::discover(&bench.root).unwrap();
+        let run = |list: &[&str]| {
+            let args: Vec<String> = list.iter().map(|s| s.to_string()).collect();
+            setup(&workspace, &args)
+        };
+        let read = || -> Value {
+            serde_json::from_str(
+                &fs::read_to_string(bench.path("sites/one.localhost/site_config.json")).unwrap(),
+            )
+            .unwrap()
+        };
+        run(&["add-domain", "a.example.com", "--site", "one.localhost"]).unwrap();
+        run(&["add-domain", "a.example.com", "--site", "one.localhost"]).unwrap();
+        run(&[
+            "add-domain",
+            "b.example.com",
+            "--site",
+            "one.localhost",
+            "--ssl-certificate",
+            "/c.pem",
+            "--ssl-certificate-key",
+            "/c.key",
+        ])
+        .unwrap();
+        assert_eq!(
+            read()["domains"],
+            json!(["a.example.com", {"domain": "b.example.com", "ssl_certificate": "/c.pem", "ssl_certificate_key": "/c.key"}])
+        );
+        run(&["remove-domain", "a.example.com", "--site", "one.localhost"]).unwrap();
+        assert_eq!(read()["domains"].as_array().unwrap().len(), 1);
+        run(&[
+            "sync-domains",
+            "--site",
+            "one.localhost",
+            "--domain",
+            "x.example.com",
+            "--domain",
+            "y.example.com",
+        ])
+        .unwrap();
+        assert_eq!(read()["domains"], json!(["x.example.com", "y.example.com"]));
+        assert_eq!(read()["db_name"], json!("x"));
+        // Nothing to change is exit 1, as in the reference.
+        let same = run(&[
+            "sync-domains",
+            "--site",
+            "one.localhost",
+            "--domain",
+            "y.example.com",
+            "--domain",
+            "x.example.com",
+        ]);
+        assert_eq!(same.unwrap_err().exit_code(), 1);
+        assert_eq!(
+            run(&["add-domain", "a.example.com"])
+                .unwrap_err()
+                .exit_code(),
+            2
+        );
+        let err = run(&["add-domain", "a.example.com", "--site", "one.localhots"]).unwrap_err();
+        assert!(err.to_string().contains("Did you mean one.localhost?"));
+    }
+
+    #[test]
+    fn setup_config_overwrites_defaults_and_keeps_ports_and_other_keys() {
+        let bench = TempBench::new();
+        bench.write(
+            "sites/common_site_config.json",
+            r#"{"webserver_port": 8123, "redis_cache": "redis://cache:1", "third_party": {"b": 1, "a": 2}, "background_workers": 9}"#,
+        );
+        let workspace = Workspace::discover(&bench.root).unwrap();
+        setup(&workspace, &["config".to_owned()]).unwrap();
+        let config: Value = serde_json::from_str(
+            &fs::read_to_string(bench.path("sites/common_site_config.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(config["webserver_port"], json!(8123));
+        assert_eq!(config["redis_cache"], json!("redis://cache:1"));
+        assert_eq!(config["third_party"], json!({"a": 2, "b": 1}));
+        assert_eq!(config["background_workers"], json!(1));
+        assert!(config["socketio_port"].is_u64() && config["gunicorn_workers"].is_u64());
+        assert!(bench.path("config/pids").is_dir());
+    }
+
+    #[test]
+    fn procfile_is_kept_unless_yes_and_requirements_refuse_unknown_apps() {
+        let bench = TempBench::new();
+        bench.write(
+            "sites/common_site_config.json",
+            r#"{"webserver_port": 8005}"#,
+        );
+        bench.write("Procfile", "mine");
+        let workspace = Workspace::discover(&bench.root).unwrap();
+        let run = |list: &[&str]| {
+            let args: Vec<String> = list.iter().map(|s| s.to_string()).collect();
+            setup(&workspace, &args)
+        };
+        assert!(run(&["procfile"]).is_err());
+        assert_eq!(fs::read_to_string(bench.path("Procfile")).unwrap(), "mine");
+        run(&["procfile", "--yes"]).unwrap();
+        let text = fs::read_to_string(bench.path("Procfile")).unwrap();
+        assert!(text.contains("web: bench serve  --port 8005") && text.contains("redis_cache:"));
+        let err = run(&["requirements", "ghost"]).unwrap_err();
+        assert!(err.to_string().contains("Nothing was installed"));
+        assert_eq!(run(&["requirements", "--dev"]).unwrap_err().exit_code(), 2);
+        assert_eq!(run(&["env"]).unwrap_err().exit_code(), 2);
     }
 }

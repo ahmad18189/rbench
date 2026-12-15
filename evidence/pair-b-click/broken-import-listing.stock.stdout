@@ -1,0 +1,5 @@
+  dup                         dup from fix_b
+  fix-context                 Print what the caller put in the Click...
+  fix-fail                    Exit with status 7.
+  fix-group                   A group with a nested command.
+  fix-hello                   Say hello.

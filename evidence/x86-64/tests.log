@@ -1,0 +1,140 @@
+   Compiling rbench v0.1.0 (/workspace/crates/rbench)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.65s
+     Running unittests src/lib.rs (/target/debug/build/bench-protocol/88f748204464a1a9/out/bench_protocol-88f748204464a1a9)
+
+running 4 tests
+test tests::mismatched_protocol_is_rejected ... ok
+test tests::redacts_secret_option_values ... ok
+test tests::baseline_lists_all_five_repositories ... ok
+test tests::record_round_trips_and_carries_no_secret ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src/lib.rs (/target/debug/build/bench-workspace/6f048ef79a504b2e/out/bench_workspace-6f048ef79a504b2e)
+
+running 10 tests
+test tests::discovers_from_root_sites_and_nested_directories ... ok
+test tests::search_stops_at_home ... ok
+test site::tests::no_selection_never_guesses_the_first_site ... ok
+test site::tests::all_expands_to_every_site ... ok
+test tests::reads_apps_in_file_order_and_sites_sorted ... ok
+test tests::missing_and_malformed_config ... ok
+test tests::unrelated_directory_is_an_actionable_error ... ok
+test site::tests::legacy_currentsite_only_warns ... ok
+test site::tests::flag_beats_environment_beats_default ... ok
+test tests::common_config_keeps_unknown_keys_in_order ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running unittests src/lib.rs (/target/debug/build/frappe-core/babd1ba3244968a0/out/frappe_core-babd1ba3244968a0)
+
+running 5 tests
+test txn::tests::write_limit_and_close ... ok
+test txn::tests::writes_are_counted_and_reset_by_commit_or_rollback ... ok
+test txn::tests::implicit_commit_is_refused_only_with_pending_writes ... ok
+test txn::tests::classifies_by_first_word_ignoring_case_and_leading_space ... ok
+test tests::reports_build_and_target_separately ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/main.rs (/target/debug/build/rbench/e3b7253079c4bea3/out/rbench-e3b7253079c4bea3)
+
+running 62 tests
+test brand::tests::piped_output_is_plain_and_has_no_banner ... ok
+test brand::tests::terminal_gets_rust_orange_unless_told_otherwise ... ok
+test admin::tests::redis_urls_are_parsed ... ok
+test brand::tests::only_headings_are_coloured_in_help ... ok
+test dispatch::tests::empty_and_option_only_invocations_have_no_command ... ok
+test dispatch::tests::finds_command_behind_context_options ... ok
+test dispatch::tests::leading_app_name_is_skipped_only_in_first_position ... ok
+test dispatch::tests::ownership_is_exclusive ... ok
+test dispatch::tests::site_after_the_command_belongs_to_the_command ... ok
+test cfglock::tests::write_replaces_the_file_and_keeps_its_mode ... ok
+test help::tests::every_owned_command_has_help_listing_its_options ... ok
+test more::tests::commands_outside_a_bench_say_so ... ok
+test more::tests::drop_refuses_a_bench_with_sites_and_a_folder_that_is_not_a_bench ... ok
+test help::tests::overview_lists_every_bench_command_once ... ok
+test dispatch::tests::suggests_close_names_only ... ok
+test more::tests::excluded_apps_file_follows_the_reference ... ok
+test admin::tests::completes_commands_sites_and_options ... ok
+test cfglock::tests::a_held_lock_makes_the_next_one_wait_then_give_up ... ok
+test more::tests::remote_set_url_needs_a_known_app ... ok
+test more::tests::remove_app_refuses_frappe_and_unknown_apps ... ok
+test ops::tests::backup_job_is_added_once ... ok
+test more::tests::version_rules ... ok
+test ops::tests::cpu_list_counts_ranges ... ok
+test ops::tests::existing_target_is_refused_without_changes ... ok
+test ops::tests::config_is_sorted_one_space_indented_without_trailing_newline ... ok
+test ops::tests::procfile_matches_the_reference_rendering ... ok
+test ops::tests::redis_configs_follow_the_reference_templates ... ok
+test brand::tests::settings_file_changes_accent_and_tagline_and_env_wins ... ok
+test ops::tests::redis_version_is_the_first_major_minor ... ok
+test brand::tests::bad_settings_are_reported ... ok
+test more::tests::literals_follow_python ... ok
+test ops::tests::repo_name_follows_git_clone ... ok
+test ops::tests::version_is_read_from_the_package ... ok
+test ops::tests::unimplemented_and_unknown_options_are_usage_errors ... ok
+test ops::tests::apps_are_listed_with_frappe_first_and_states_recorded ... ok
+test setup::tests::nested_config_keys_are_sorted_when_rewritten ... ok
+test more::tests::site_settings_need_an_existing_site_and_keep_key_order ... ok
+test setup::tests::root_commands_never_contain_sudo ... ok
+test more::tests::hosts_and_config_switches_are_written_sorted ... ok
+test setup::tests::procfile_is_kept_unless_yes_and_requirements_refuse_unknown_apps ... ok
+test ops::tests::ports_step_past_sibling_benches ... ok
+test setup::tests::dns_sites_are_grouped_by_certificate ... ok
+test setup::tests::unknown_and_unimplemented_setup_commands_are_usage_errors ... ok
+test setup::tests::two_sites_on_one_port_are_refused ... ok
+test setup::tests::ports_are_assigned_like_the_reference ... ok
+test supervise::tests::only_a_leading_bench_word_is_redirected ... ok
+test supervise::tests::supervisor_groups_follow_the_reference_order ... ok
+test supervise::tests::procfile_lines_are_parsed_and_noise_ignored ... ok
+test setup::tests::domains_are_added_removed_and_synced ... ok
+test supervise::tests::bad_options_are_usage_errors ... ok
+test update::tests::major_versions_are_read ... ok
+test supervise::tests::concurrency_is_validated ... ok
+test update::tests::config_changes_keep_other_keys_and_null_removes ... ok
+test setup::tests::setup_config_overwrites_defaults_and_keeps_ports_and_other_keys ... ok
+test update::tests::steps_are_ordered_and_skip_apps_that_do_not_move ... ok
+test update::tests::unsafe_combinations_and_typos_are_refused_before_anything_runs ... ok
+test update::tests::a_second_update_is_refused_while_one_is_unfinished ... ok
+test update::tests::journal_round_trips_and_the_latest_is_found ... ok
+test setup::tests::supervisor_config_renders_from_the_reference_template ... ok
+test setup::tests::nginx_config_renders_a_port_site_and_a_dns_site ... ok
+test adopt::tests::lists_every_blocker_and_changes_nothing ... ok
+test admin::tests::doctor_reports_problems_with_a_fix_and_changes_nothing ... ok
+
+test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.05s
+
+     Running tests/dispatch.rs (/target/debug/build/rbench/558d66f562ce93f8/out/dispatch-558d66f562ce93f8)
+
+running 8 tests
+test version_reports_build_and_target_separately ... ok
+test outside_a_workspace_fails_with_an_actionable_message ... ok
+test inspect_reports_selection_and_writes_nothing ... ok
+test nested_handoff_loop_is_stopped ... ok
+test unimplemented_bench_operations_fail_visibly_and_reach_nobody ... ok
+test helper_exit_code_is_the_exit_code ... ok
+test dispatch_is_recorded_without_secrets ... ok
+test forwards_arguments_unchanged_from_any_workspace_directory ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+
+   Doc-tests bench_protocol
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests bench_workspace
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests frappe_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0

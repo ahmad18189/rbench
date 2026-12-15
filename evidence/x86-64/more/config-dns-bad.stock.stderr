@@ -1,0 +1,4 @@
+Usage: bench config dns_multitenant [OPTIONS] {on|off}
+Try 'bench config dns_multitenant --help' for help.
+
+Error: Invalid value for '{on|off}': 'maybe' is not one of 'on', 'off'.

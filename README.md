@@ -139,10 +139,25 @@ original mark for this project and is not the Frappe logo.
 
 ## Status
 
-Nothing here is qualified under the specification. Eleven rows in the register are `implemented`
-(CLI and UPD); every other row is `unverified`, and none is `passed`.
+Nothing here is qualified under the specification. Sixteen rows in the register are `implemented`
+(CLI, UPD and four of ENV); every other row is `unverified`, and none is `passed`: the baseline the
+specification asks for first (G0) is not frozen.
 
-- Rust: 74 unit and integration tests pass on macOS arm64.
+- Rust: 89 unit and integration tests pass on macOS arm64, Linux arm64 and emulated Linux x86-64.
+- Linux x86-64, emulated in Docker: rbench builds, the 89 tests pass, and the side-by-side runs
+  that need no database gave the same result as stock Bench in every case (default `init` 12 of 12,
+  `setup supervisor` and `nginx` 10 of 10, the smaller commands 60 of 60). Runs that need a site
+  (framework commands, `start`, `update`) have not been repeated there, and it is not a real x86-64
+  machine. See [evidence/x86-64](evidence/x86-64/README.md).
+- Commands that apps add through Click (CLI-05): 21 of 21 cases the same as stock Bench with
+  fixture apps that have a nested command, a duplicate name and a broken import. See
+  [evidence/pair-b-click](evidence/pair-b-click/README.md).
+- Config writes (ENV-06): every rbench setter takes the lock Frappe's `set-config` takes and
+  replaces the file in one step. Two writers and a reader raced for 25 rounds without a lost key or
+  an unreadable file. See [evidence/env-06](evidence/env-06/README.md).
+- `rbench self adopt` (ENV-02) inspects an existing bench without changing it and lists what would
+  block rbench. Covered by a test that compares every file before and after; tried on the four-app
+  bench. Not yet tried on a bench that stock Bench has run in production.
 - Pair B (Rust CLI on stock Frappe 16.66.0): 16 of 16 commands gave byte-identical stdout, stderr
   and exit status to stock Bench 5.31.1 on a real site. See [evidence/pair-b](evidence/pair-b/README.md).
 - Native `rbench init` and `rbench get-app`: the bench they build (Frappe plus ERPNext) is identical
@@ -154,7 +169,8 @@ Nothing here is qualified under the specification. Eleven rows in the register a
   commands were not part of that run. See [evidence/pair-b-all](evidence/pair-b-all/README.md).
 - The smaller Bench commands (`config`, `set-*-host`, `set-nginx-port`, `set-ssl-*`, `set-url-root`,
   `exclude-app`, `include-app`, `remote-*`, `switch-to-branch`, `validate-dependencies`, `find`,
-  `app-cache`, `pip`, `drop`, `new-app`, `remove-app`, `backup-all-sites`, `migrate-env`): 47 cases
+  `app-cache`, `pip`, `drop`, `new-app`, `remove-app`, `backup-all-sites`, `migrate-env`, and `setup
+  procfile`, `config`, `requirements`, `add-domain`, `remove-domain`, `sync-domains`): 60 cases
   run with stock Bench and with rbench on the same bench left the same files and the same
   success or failure, and creating and removing a trial app left the same state. rbench differs on
   purpose in five places where stock crashes or damages the bench. `completions`,
@@ -168,6 +184,10 @@ Nothing here is qualified under the specification. Eleven rows in the register a
   sites, covering refusal before any change, a normal update, a failure on the second site, a killed
   CLI and automatic rollback. One run, one small app. See
   [evidence/update-trial](evidence/update-trial/README.md).
+- Update, a failed migration, rollback and restore on a site with ERPNext, CRM and HRMS: 21 of 21
+  checks. Rollback returned five apps to their commits and named the backup; restoring it removed
+  the committed damage. One run, one site, little data. See
+  [evidence/update-trial-apps](evidence/update-trial-apps/README.md).
 - Plain `rbench init PATH` works: Redis configs, Redis in the Procfile and the six-hourly backup job
   in the crontab were identical to stock Bench's in a side-by-side run. See
   [evidence/pair-b-init-default](evidence/pair-b-init-default/README.md).
@@ -180,7 +200,7 @@ Nothing here is qualified under the specification. Eleven rows in the register a
 - `--help` for every `rbench` command, and `tools/install` to put `rbench` in `~/.local/bin` the way
   `pip` does for `bench`.
 - `rbench self doctor` and tab completion exist; they have no counterpart in Bench.
-- The SRS profile is Linux x86-64; nothing has run there.
+- The SRS profile is Linux x86-64. Only the database-free runs have been repeated there, under emulation.
 
 What exists is the start of the first engineering milestone (SRS p.31), CLI side only:
 
@@ -198,8 +218,9 @@ transaction and 12 related probes against a real MariaDB. It is not a usable fra
 one document operation (insert) and has no metadata, permissions, hooks registry or HTTP layer.
 
 Not built: 4 Bench commands (`install`, `renew-lets-encrypt`, `download-translations`, `src`),
-which `rbench` refuses with the reason and exit status 2; the `setup` subcommands other than
-`supervisor`, `nginx`, `production`, `redis` and `backups`; and everything in the framework beyond
+which `rbench` refuses with the reason and exit status 2; the `setup` subcommands that need root
+(`sudoers`, `firewall`, `lets-encrypt`, `systemd` and others) plus `setup env`, `manager` and
+`requirements --dev`; and everything in the framework beyond
 the prototype above.
 
 ## For developers
@@ -277,8 +298,9 @@ docker compose down
 Inside `dev`, the database is at `$DB_HOST` with root password `$DB_ROOT_PASSWORD`, and Redis at
 `$REDIS_CACHE` and `$REDIS_QUEUE`. The default password is for throwaway local data only.
 
-On Apple Silicon the image is arm64. Qualification runs need the SRS's x86-64 profile: build with
-`DOCKER_DEFAULT_PLATFORM=linux/amd64` (slow under emulation) or on an x86-64 host. Docker is also
+On Apple Silicon the image is arm64. `compose.amd64.yaml` is an emulated x86-64 container
+without a database, and `tools/x86-run` runs the tests and database-free comparisons in it.
+Qualification runs need the SRS's x86-64 profile on a real x86-64 host. Docker is also
 not yet a supported deployment manager in the SRS (p.7 names Procfile and systemd only).
 
 ### Gates

@@ -1,0 +1,27 @@
+note  erpnext has local changes to tracked files before the trial:  M islands/yarn.lock 
+PASS  0 update refuses while an app has local changes (as stock Bench does)
+PASS  setup: trialapp installed next to erpnext, crm and hrms
+records before: DocType=1084 Customer=1 CRM Lead=15 Employee Grade=1 Company=0 Item=0 Account=0 Salary Component=0 User=5 
+PASS  A update of five apps exits 0 (145 s)
+PASS  A trialapp is at the upstream commit
+PASS  A the new patch ran once
+PASS  A business records are unchanged
+PASS  A maintenance mode is off and the journal says finished
+PASS  A every step is done: backup, pull of the changed app, requirements x5, migrate, build
+note  tracked files the build rewrote: erpnext: M islands/yarn.lock 
+PASS  B update exits non-zero
+PASS  B journal: migrate failed, bench left in maintenance mode
+PASS  B the failed migration left committed damage behind
+PASS  B rollback exits 0
+PASS  B all five apps are back at their commits from before the update
+PASS  B rollback names the backup this update took
+PASS  B bench is still in maintenance mode until the database is restored
+PASS  B the restore command rollback printed exits 0
+PASS  B the committed damage is gone
+PASS  B the earlier update's change is still there
+PASS  B business records are as before the trial
+PASS  B the site has all five apps and migrates cleanly on the old code
+PASS  cleanup: trialapp removed, the four apps remain
+records after: DocType=1084 Customer=1 CRM Lead=15 Employee Grade=1 Company=0 Item=0 Account=0 Salary Component=0 User=5 
+
+21 passed, 0 failed

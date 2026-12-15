@@ -198,10 +198,12 @@ fn write_common(bench: &Path, mut config: BTreeMap<String, Value>) -> Result<(),
         sort_keys(value);
     }
     let path = bench.join("sites").join("common_site_config.json");
-    fs::write(&path, ops::to_json(&config, b" ")).map_err(|e| failed(path.display(), e))
+    crate::cfglock::write(&path, &ops::to_json(&config, b" ")).map_err(OpError::Failed)
 }
 
+/// Read, change and rewrite under the bench's config lock (SRS ENV-06).
 fn update_common(bench: &Path, changes: Vec<(String, Value)>) -> Result<(), OpError> {
+    let _lock = crate::cfglock::common(bench).map_err(OpError::Failed)?;
     let mut config = read_common(bench)?;
     config.extend(changes);
     write_common(bench, config)
@@ -311,6 +313,7 @@ fn config(bench: &Path, args: &[String]) -> Result<(), OpError> {
             update_common(bench, changes)
         }
         "remove-common-config" => {
+            let _lock = crate::cfglock::common(bench).map_err(OpError::Failed)?;
             let mut config = read_common(bench)?;
             for key in rest {
                 config.remove(key);
@@ -365,11 +368,14 @@ fn set_site(workspace: &Workspace, command: &str, args: &[String]) -> Result<(),
             "No such site: {site}.{hint} Nothing was changed."
         )));
     }
-    let text = fs::read_to_string(&path).map_err(|e| failed(path.display(), e))?;
-    let mut config: Map<String, Value> =
-        serde_json::from_str(&text).map_err(|e| failed(path.display(), e))?;
-    config.insert(key.to_owned(), value);
-    fs::write(&path, ops::to_json(&config, b" ")).map_err(|e| failed(path.display(), e))?;
+    {
+        let _lock = crate::cfglock::site(bench, site).map_err(OpError::Failed)?;
+        let text = fs::read_to_string(&path).map_err(|e| failed(path.display(), e))?;
+        let mut config: Map<String, Value> =
+            serde_json::from_str(&text).map_err(|e| failed(path.display(), e))?;
+        config.insert(key.to_owned(), value);
+        crate::cfglock::write(&path, &ops::to_json(&config, b" ")).map_err(OpError::Failed)?;
+    }
     if key == "host_name" {
         return Ok(());
     }

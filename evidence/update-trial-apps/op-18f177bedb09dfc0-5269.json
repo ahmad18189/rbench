@@ -1,0 +1,131 @@
+{
+ "operation_id": "op-18f177bedb09dfc0-5269",
+ "command": [
+  "update"
+ ],
+ "state": "rolled_back",
+ "prior_config": {
+  "maintenance_mode": null,
+  "pause_scheduler": null
+ },
+ "apps": [
+  {
+   "name": "frappe",
+   "remote": "upstream",
+   "branch": "version-16",
+   "from": "e3c5247fffaa20697c84d6acbda7e3d493c01d21",
+   "to": "e3c5247fffaa20697c84d6acbda7e3d493c01d21",
+   "method": "reset"
+  },
+  {
+   "name": "trialapp",
+   "remote": "upstream",
+   "branch": "main",
+   "from": "2ce57bec82950bee721fb1a973c482a7e4355388",
+   "to": "6e4265b1e91555adcbbd75842d22ef4c30766d89",
+   "method": "reset"
+  },
+  {
+   "name": "erpnext",
+   "remote": "upstream",
+   "branch": "version-16",
+   "from": "316a03a7b660b672b40f23c75c920128a924669e",
+   "to": "316a03a7b660b672b40f23c75c920128a924669e",
+   "method": "reset"
+  },
+  {
+   "name": "crm",
+   "remote": "upstream",
+   "branch": "version-16",
+   "from": "77a694a4e0c6820781923654da9b48237ec53b96",
+   "to": "77a694a4e0c6820781923654da9b48237ec53b96",
+   "method": "reset"
+  },
+  {
+   "name": "hrms",
+   "remote": "upstream",
+   "branch": "version-16",
+   "from": "5853ecbd9564134305cd8ea47323f2c273f4840a",
+   "to": "5853ecbd9564134305cd8ea47323f2c273f4840a",
+   "method": "reset"
+  }
+ ],
+ "sites": [
+  "demo.localhost"
+ ],
+ "restart_supervisor": false,
+ "steps": [
+  {
+   "kind": "maintenance-on",
+   "target": null,
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "backup",
+   "target": "demo.localhost",
+   "status": "done",
+   "detail": "demo.localhost/private/backups/20261215_211308-demo_localhost-database.sql.gz"
+  },
+  {
+   "kind": "pull",
+   "target": "trialapp",
+   "status": "done",
+   "detail": "2ce57bec82 -> 6e4265b1e9"
+  },
+  {
+   "kind": "requirements",
+   "target": "frappe",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "requirements",
+   "target": "trialapp",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "requirements",
+   "target": "erpnext",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "requirements",
+   "target": "crm",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "requirements",
+   "target": "hrms",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "migrate",
+   "target": "demo.localhost",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "build",
+   "target": null,
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "reload",
+   "target": null,
+   "status": "failed",
+   "detail": "supervisorctl restart frappe: exited with exit status: 7"
+  },
+  {
+   "kind": "maintenance-off",
+   "target": null,
+   "status": "pending",
+   "detail": null
+  }
+ ]
+}

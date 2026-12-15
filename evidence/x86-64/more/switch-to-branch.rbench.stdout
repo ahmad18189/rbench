@@ -1,0 +1,8 @@
+INFO: Fetching upstream unshallow for frappe
+$ git remote set-branches upstream *
+$ git fetch --all --unshallow --quiet
+Switching for frappe
+$ git checkout -f rbench-trial
+Your branch is up to date with 'upstream/rbench-trial'.
+SUCCESS: Successfully switched branches for: frappe
+Please run `rbench update --patch` to be safe from any differences in database schema

@@ -1,0 +1,4 @@
+89 passed, 0 failed
+init-default: 12 same, 0 different
+setup: 10 same, 0 different
+more: 60 same, 0 different
