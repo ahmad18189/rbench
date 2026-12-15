@@ -4,7 +4,8 @@
 Usage: tools/term-shot <title> <input.txt> <output.svg>
 
 The input is real captured output: lines starting with `$ ` are the commands
-as typed. ANSI colour codes are stripped; long lines wrap.
+as typed. ANSI colour codes are stripped, long lines wrap, and a line repeated three or
+more times in a row is shown once with a count.
 """
 
 import re
@@ -15,6 +16,16 @@ title, source, target = sys.argv[1:4]
 COLS, CHAR, LINE, PAD, BAR = 96, 8.4, 19, 16, 34
 text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", open(source, encoding="utf-8", errors="replace").read())
 lines = [l.expandtabs(4).rstrip() for l in text.rstrip("\n").split("\n")]
+# A line repeated many times in a row is shown once with a count.
+folded = []
+for line in lines:
+	if folded and folded[-1][0] == line:
+		folded[-1][1] += 1
+	else:
+		folded.append([line, 1])
+lines = []
+for line, count in folded:
+	lines += [line] * count if count < 3 else [line, f"# (the line above appeared {count} times)"]
 # Long lines wrap, as they would in a terminal of this width.
 lines = [l[i : i + COLS] for l in lines for i in range(0, max(len(l), 1), COLS)]
 

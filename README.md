@@ -19,13 +19,16 @@ Running it, restarting the web process from another terminal, and stopping it:
 
 ![rbench start](docs/images/start.svg)
 
-Checking its health, here with Redis stopped on purpose:
+Checking its health:
 
-![rbench self doctor with Redis stopped](docs/images/doctor-fail.svg)
+![rbench self doctor](docs/images/doctor.svg)
 
-Hints for common mistakes:
+Tab completion:
 
-![rbench hints](docs/images/hints.svg)
+![rbench tab completion](docs/images/completion.svg)
+
+The manual also shows what failures look like: a health check with Redis stopped, hints for typing
+mistakes, and commands that are refused.
 
 ## Status
 

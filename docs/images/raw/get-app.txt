@@ -1,11 +1,10 @@
-$ rbench get-app --branch version-16 /benches/mirrors/erpnext --skip-assets
+$ rbench get-app --branch version-16 file:///benches/mirrors/erpnext --skip-assets
 Getting erpnext
-$ git clone /benches/mirrors/erpnext --branch version-16 --depth 1 --origin upstream
+$ git clone file:///benches/mirrors/erpnext --branch version-16 --depth 1 --origin upstream
 Cloning into 'erpnext'...
-warning: --depth is ignored in local clones; use file:// instead.
-Ignoring dependencies of /benches/mirrors/erpnext. To install dependencies use --resolve-deps
+Ignoring dependencies of file:///benches/mirrors/erpnext. To install dependencies use --resolve-deps
 Installing erpnext
-$ uv pip install --quiet -e /benches/shots/demo/apps/erpnext  --python /benches/shots/demo/env/bin/python
+$ uv pip install --quiet -e /benches/shots2/demo/apps/erpnext  --python /benches/shots2/demo/env/bin/python
 $ yarn install --check-files
 yarn install v1.22.22
 [1/4] Resolving packages...
@@ -28,7 +27,7 @@ warning Workspaces can only be enabled in private projects.
 warning Workspaces can only be enabled in private projects.
 warning Workspaces can only be enabled in private projects.
 [4/4] Building fresh packages...
-Done in 34.12s.
+Done in 42.41s.
 yarn install v1.22.22
 [1/4] Resolving packages...
 warning @framework/ui > @vue-flow/core@1.48.2: This package moved to a new home. Please use @xyflow/vue from now on https://vueflow.dev/learn/troubleshooting/migrate-to-v2
@@ -40,5 +39,5 @@ $ patch-package --patch-dir node_modules/@framework/ui/patches
 patch-package 8.0.1
 Applying patches...
 reka-ui@2.10.1 ✔
-Done in 25.18s.
-Done in 61.86s.
+Done in 23.18s.
+Done in 68.06s.

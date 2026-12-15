@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="838" height="940" viewBox="0 0 838 940" role="img" aria-label="rbench get-app">
-<rect width="838" height="940" rx="9" fill="#141a24"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="838" height="788" viewBox="0 0 838 788" role="img" aria-label="rbench get-app">
+<rect width="838" height="788" rx="9" fill="#141a24"/>
 <rect width="838" height="34" rx="9" fill="#222b3a"/><rect y="25" width="838" height="9" fill="#222b3a"/>
 <circle cx="20" cy="17" r="6" fill="#ff5f57"/><circle cx="40" cy="17" r="6" fill="#febc2e"/><circle cx="60" cy="17" r="6" fill="#28c840"/>
 <text x="419.0" y="22" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#9aa7ba">rbench get-app</text>
 <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="13">
-<text x="16" y="63" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="630.0" lengthAdjust="spacingAndGlyphs">$ rbench get-app --branch version-16 /benches/mirrors/erpnext --skip-assets</text>
+<text x="16" y="63" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="688.8" lengthAdjust="spacingAndGlyphs">$ rbench get-app --branch version-16 file:///benches/mirrors/erpnext --skip-assets</text>
 <text x="16" y="82" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="126.0" lengthAdjust="spacingAndGlyphs">Getting erpnext</text>
-<text x="16" y="101" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="705.6" lengthAdjust="spacingAndGlyphs">$ git clone /benches/mirrors/erpnext --branch version-16 --depth 1 --origin upstream</text>
+<text x="16" y="101" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="764.4" lengthAdjust="spacingAndGlyphs">$ git clone file:///benches/mirrors/erpnext --branch version-16 --depth 1 --origin upstream</text>
 <text x="16" y="120" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="210.0" lengthAdjust="spacingAndGlyphs">Cloning into 'erpnext'...</text>
-<text x="16" y="139" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="546.0" lengthAdjust="spacingAndGlyphs">warning: --depth is ignored in local clones; use file:// instead.</text>
-<text x="16" y="158" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="781.2" lengthAdjust="spacingAndGlyphs">Ignoring dependencies of /benches/mirrors/erpnext. To install dependencies use --resolve-deps</text>
+<text x="16" y="139" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="806.4" lengthAdjust="spacingAndGlyphs">Ignoring dependencies of file:///benches/mirrors/erpnext. To install dependencies use --resolve-</text>
+<text x="16" y="158" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="33.6" lengthAdjust="spacingAndGlyphs">deps</text>
 <text x="16" y="177" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="151.2" lengthAdjust="spacingAndGlyphs">Installing erpnext</text>
-<text x="16" y="196" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="806.4" lengthAdjust="spacingAndGlyphs">$ uv pip install --quiet -e /benches/shots/demo/apps/erpnext  --python /benches/shots/demo/env/b</text>
-<text x="16" y="215" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="75.6" lengthAdjust="spacingAndGlyphs">in/python</text>
+<text x="16" y="196" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="806.4" lengthAdjust="spacingAndGlyphs">$ uv pip install --quiet -e /benches/shots2/demo/apps/erpnext  --python /benches/shots2/demo/env</text>
+<text x="16" y="215" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="92.4" lengthAdjust="spacingAndGlyphs">/bin/python</text>
 <text x="16" y="234" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="235.2" lengthAdjust="spacingAndGlyphs">$ yarn install --check-files</text>
 <text x="16" y="253" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="176.4" lengthAdjust="spacingAndGlyphs">yarn install v1.22.22</text>
 <text x="16" y="272" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="226.8" lengthAdjust="spacingAndGlyphs">[1/4] Resolving packages...</text>
@@ -25,29 +25,21 @@
 <text x="16" y="405" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="218.4" lengthAdjust="spacingAndGlyphs">[2/4] Fetching packages...</text>
 <text x="16" y="424" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="243.6" lengthAdjust="spacingAndGlyphs">[3/4] Linking dependencies...</text>
 <text x="16" y="443" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="495.6" lengthAdjust="spacingAndGlyphs">warning Workspaces can only be enabled in private projects.</text>
-<text x="16" y="462" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="495.6" lengthAdjust="spacingAndGlyphs">warning Workspaces can only be enabled in private projects.</text>
-<text x="16" y="481" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="495.6" lengthAdjust="spacingAndGlyphs">warning Workspaces can only be enabled in private projects.</text>
-<text x="16" y="500" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="495.6" lengthAdjust="spacingAndGlyphs">warning Workspaces can only be enabled in private projects.</text>
-<text x="16" y="519" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="495.6" lengthAdjust="spacingAndGlyphs">warning Workspaces can only be enabled in private projects.</text>
-<text x="16" y="538" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="495.6" lengthAdjust="spacingAndGlyphs">warning Workspaces can only be enabled in private projects.</text>
-<text x="16" y="557" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="495.6" lengthAdjust="spacingAndGlyphs">warning Workspaces can only be enabled in private projects.</text>
-<text x="16" y="576" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="495.6" lengthAdjust="spacingAndGlyphs">warning Workspaces can only be enabled in private projects.</text>
-<text x="16" y="595" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="495.6" lengthAdjust="spacingAndGlyphs">warning Workspaces can only be enabled in private projects.</text>
-<text x="16" y="614" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="495.6" lengthAdjust="spacingAndGlyphs">warning Workspaces can only be enabled in private projects.</text>
+<text x="16" y="462" fill="#7f8ea3" xml:space="preserve" style="white-space:pre" textLength="302.4" lengthAdjust="spacingAndGlyphs"># (the line above appeared 10 times)</text>
+<text x="16" y="481" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="268.8" lengthAdjust="spacingAndGlyphs">[4/4] Building fresh packages...</text>
+<text x="16" y="500" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="126.0" lengthAdjust="spacingAndGlyphs">Done in 42.41s.</text>
+<text x="16" y="519" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="176.4" lengthAdjust="spacingAndGlyphs">yarn install v1.22.22</text>
+<text x="16" y="538" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="226.8" lengthAdjust="spacingAndGlyphs">[1/4] Resolving packages...</text>
+<text x="16" y="557" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="806.4" lengthAdjust="spacingAndGlyphs">warning @framework/ui &gt; @vue-flow/core@1.48.2: This package moved to a new home. Please use @xyf</text>
+<text x="16" y="576" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="630.0" lengthAdjust="spacingAndGlyphs">low/vue from now on https://vueflow.dev/learn/troubleshooting/migrate-to-v2</text>
+<text x="16" y="595" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="218.4" lengthAdjust="spacingAndGlyphs">[2/4] Fetching packages...</text>
+<text x="16" y="614" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="243.6" lengthAdjust="spacingAndGlyphs">[3/4] Linking dependencies...</text>
 <text x="16" y="633" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="268.8" lengthAdjust="spacingAndGlyphs">[4/4] Building fresh packages...</text>
-<text x="16" y="652" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="126.0" lengthAdjust="spacingAndGlyphs">Done in 34.12s.</text>
-<text x="16" y="671" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="176.4" lengthAdjust="spacingAndGlyphs">yarn install v1.22.22</text>
-<text x="16" y="690" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="226.8" lengthAdjust="spacingAndGlyphs">[1/4] Resolving packages...</text>
-<text x="16" y="709" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="806.4" lengthAdjust="spacingAndGlyphs">warning @framework/ui &gt; @vue-flow/core@1.48.2: This package moved to a new home. Please use @xyf</text>
-<text x="16" y="728" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="630.0" lengthAdjust="spacingAndGlyphs">low/vue from now on https://vueflow.dev/learn/troubleshooting/migrate-to-v2</text>
-<text x="16" y="747" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="218.4" lengthAdjust="spacingAndGlyphs">[2/4] Fetching packages...</text>
-<text x="16" y="766" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="243.6" lengthAdjust="spacingAndGlyphs">[3/4] Linking dependencies...</text>
-<text x="16" y="785" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="268.8" lengthAdjust="spacingAndGlyphs">[4/4] Building fresh packages...</text>
-<text x="16" y="804" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="193.2" lengthAdjust="spacingAndGlyphs">success Saved lockfile.</text>
-<text x="16" y="823" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="520.8" lengthAdjust="spacingAndGlyphs">$ patch-package --patch-dir node_modules/@framework/ui/patches</text>
-<text x="16" y="842" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="159.6" lengthAdjust="spacingAndGlyphs">patch-package 8.0.1</text>
-<text x="16" y="861" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="159.6" lengthAdjust="spacingAndGlyphs">Applying patches...</text>
-<text x="16" y="880" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="134.4" lengthAdjust="spacingAndGlyphs">reka-ui@2.10.1 ✔</text>
-<text x="16" y="899" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="126.0" lengthAdjust="spacingAndGlyphs">Done in 25.18s.</text>
-<text x="16" y="918" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="126.0" lengthAdjust="spacingAndGlyphs">Done in 61.86s.</text>
+<text x="16" y="652" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="193.2" lengthAdjust="spacingAndGlyphs">success Saved lockfile.</text>
+<text x="16" y="671" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="520.8" lengthAdjust="spacingAndGlyphs">$ patch-package --patch-dir node_modules/@framework/ui/patches</text>
+<text x="16" y="690" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="159.6" lengthAdjust="spacingAndGlyphs">patch-package 8.0.1</text>
+<text x="16" y="709" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="159.6" lengthAdjust="spacingAndGlyphs">Applying patches...</text>
+<text x="16" y="728" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="134.4" lengthAdjust="spacingAndGlyphs">reka-ui@2.10.1 ✔</text>
+<text x="16" y="747" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="126.0" lengthAdjust="spacingAndGlyphs">Done in 23.18s.</text>
+<text x="16" y="766" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="126.0" lengthAdjust="spacingAndGlyphs">Done in 68.06s.</text>
 </g></svg>

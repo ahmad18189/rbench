@@ -1,18 +1,15 @@
-$ rbench init demo --frappe-path /benches/mirrors/frappe --frappe-branch version-16 --skip-redis-config-generation --skip-assets --no-backups
+$ rbench init demo --frappe-path file:///benches/mirrors/frappe --frappe-branch version-16 --skip-redis-config-generation --skip-assets --no-backups
 Setting Up Environment
 $ uv venv env --seed --python python3
 Using CPython 3.14.11 interpreter at: /usr/local/bin/python3
 Creating virtual environment with seed packages at: env
-warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
-         If the cache and target directories are on different filesystems, hardlinking may not be supported.
-         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
  + pip==26.3.1
 Getting frappe
-$ git clone /benches/mirrors/frappe --branch version-16 --depth 1 --origin upstream
+$ git clone file:///benches/mirrors/frappe --branch version-16 --depth 1 --origin upstream
 Cloning into 'frappe'...
-warning: --depth is ignored in local clones; use file:// instead.
+Updating files:  44% (2710/6149)Updating files:  45% (2768/6149)Updating files:  46% (2829/6149)Updating files:  47% (2891/6149)Updating files:  48% (2952/6149)Updating files:  49% (3014/6149)Updating files:  50% (3075/6149)Updating files:  51% (3136/6149)Updating files:  52% (3198/6149)Updating files:  53% (3259/6149)Updating files:  54% (3321/6149)Updating files:  55% (3382/6149)Updating files:  56% (3444/6149)Updating files:  57% (3505/6149)Updating files:  58% (3567/6149)Updating files:  59% (3628/6149)Updating files:  60% (3690/6149)Updating files:  61% (3751/6149)Updating files:  62% (3813/6149)Updating files:  63% (3874/6149)Updating files:  64% (3936/6149)Updating files:  65% (3997/6149)Updating files:  66% (4059/6149)Updating files:  67% (4120/6149)Updating files:  68% (4182/6149)Updating files:  69% (4243/6149)Updating files:  70% (4305/6149)Updating files:  71% (4366/6149)Updating files:  72% (4428/6149)Updating files:  73% (4489/6149)Updating files:  74% (4551/6149)Updating files:  75% (4612/6149)Updating files:  76% (4674/6149)Updating files:  77% (4735/6149)Updating files:  78% (4797/6149)Updating files:  79% (4858/6149)Updating files:  80% (4920/6149)Updating files:  81% (4981/6149)Updating files:  82% (5043/6149)Updating files:  83% (5104/6149)Updating files:  84% (5166/6149)Updating files:  85% (5227/6149)Updating files:  86% (5289/6149)Updating files:  87% (5350/6149)Updating files:  88% (5412/6149)Updating files:  89% (5473/6149)Updating files:  90% (5535/6149)Updating files:  91% (5596/6149)Updating files:  92% (5658/6149)Updating files:  93% (5719/6149)Updating files:  94% (5781/6149)Updating files:  95% (5842/6149)Updating files:  96% (5904/6149)Updating files:  97% (5965/6149)Updating files:  98% (6027/6149)Updating files:  99% (6088/6149)Updating files: 100% (6149/6149)Updating files: 100% (6149/6149), done.
 Installing frappe
-$ uv pip install --quiet -e /benches/shots/demo/apps/frappe  --python /benches/shots/demo/env/bin/python
+$ uv pip install --quiet -e /benches/shots2/demo/apps/frappe  --python /benches/shots2/demo/env/bin/python
 $ yarn install --check-files
 yarn install v1.22.22
 [1/5] Validating package.json...
@@ -23,6 +20,6 @@ warning " > @frappe/esbuild-plugin-postcss2@0.1.3" has unmet peer dependency "le
 warning " > @frappe/esbuild-plugin-postcss2@0.1.3" has unmet peer dependency "stylus@^0.x".
 warning " > @vue/component-compiler@4.2.4" has unmet peer dependency "vue-template-compiler@*".
 [5/5] Building fresh packages...
-Done in 36.80s.
+Done in 37.93s.
 Found existing apps updating states...
 SUCCESS: Bench demo initialized

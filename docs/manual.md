@@ -288,8 +288,11 @@ Everything else in the bench is the same as stock Bench writes it.
 
 `tools/capture-shots` runs the commands in the dev container and saves their output as text in
 [`images/raw/`](images/raw). `tools/render-shots` draws each text file as a picture with
-`tools/term-shot`. Nothing is edited by hand. Three things to know when reading them:
+`tools/term-shot`. Nothing is edited by hand. Things to know when reading them:
 
+- A line repeated three or more times in a row is drawn once, followed by a grey note with the count.
+- The `warning` lines in the `init` and `get-app` pictures come from yarn and the apps' own JavaScript
+  packages; stock Bench prints the same ones.
 - Hints were forced on with `RBENCH_HINTS=1`, because captured output is not a terminal.
 - The `start` picture is shortened: asset-watcher lines and request logs are left out, and `⋮`
   marks where lines were skipped. `^C` marks where the interrupt was sent.
