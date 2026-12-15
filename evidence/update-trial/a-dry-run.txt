@@ -1,0 +1,21 @@
+$ git fetch --depth=1 --no-tags upstream version-16  (frappe)
+$ git fetch --no-tags upstream main  (trialapp)
+
+Update op-18f17281e6682bcd-2617
+  frappe       up to date at e3c5247fff
+  trialapp     736596c27f -> a590dd0d05  (fast-forward from upstream/main)
+  sites: one.localhost, two.localhost
+   1. to do       maintenance-on  
+   2. to do       backup          one.localhost
+   3. to do       backup          two.localhost
+   4. to do       pull            trialapp
+   5. to do       requirements    frappe
+   6. to do       requirements    trialapp
+   7. to do       migrate         one.localhost
+   8. to do       migrate         two.localhost
+   9. to do       build           
+  10. to do       reload          
+  11. to do       maintenance-off 
+
+Dry run: nothing was changed.
+exit=0

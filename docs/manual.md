@@ -9,20 +9,21 @@ This manual covers what works today. It is an early build: read [Limits](#limits
 **Contents**
 
 1. [Before you start](#before-you-start)
-2. [Build rbench](#build-rbench)
+2. [Install rbench](#install-rbench)
 3. [Create a bench](#create-a-bench)
 4. [Add an app](#add-an-app)
 5. [Create a site and run framework commands](#create-a-site-and-run-framework-commands)
 6. [Run the bench](#run-the-bench)
 7. [Restart](#restart)
-8. [Check the bench's health](#check-the-benchs-health)
-9. [Inspect what rbench resolved](#inspect-what-rbench-resolved)
-10. [Tab completion](#tab-completion)
-11. [Hints and errors](#hints-and-errors)
-12. [Command reference](#command-reference)
-13. [Files rbench writes](#files-rbench-writes)
-14. [Limits](#limits)
-15. [Where to read more](#where-to-read-more)
+8. [Update the bench](#update-the-bench)
+9. [Check the bench's health](#check-the-benchs-health)
+10. [Inspect what rbench resolved](#inspect-what-rbench-resolved)
+11. [Tab completion](#tab-completion)
+12. [Hints and errors](#hints-and-errors)
+13. [Command reference](#command-reference)
+14. [Files rbench writes](#files-rbench-writes)
+15. [Limits](#limits)
+16. [Where to read more](#where-to-read-more)
 
 All pictures are real output, captured in the project's dev container on a bench with Frappe 16.66.0
 and ERPNext 16.63.0. [How the pictures are made](#how-the-pictures-are-made) is at the end.
@@ -49,16 +50,41 @@ docker compose up -d
 docker compose exec dev bash
 ```
 
-## Build rbench
+## Install rbench
+
+Bench is installed with `pip install frappe-bench`, which puts a `bench` command in your user's
+`~/.local/bin`. `rbench` is installed the same way, as one file:
 
 ```bash
-cargo build -p rbench
+tools/install
 ```
 
-The executable is `target/debug/rbench` (`/target/debug/rbench` in the container). It is named
-`rbench` on purpose: do not install it as `bench` on a real server.
+That builds a release copy and places it at `~/.local/bin/rbench`. It writes nothing else and needs
+no root access. If `~/.local/bin` is not on your PATH yet, the script prints the line to add to your
+shell profile. Run it again after pulling new code to upgrade.
 
 ![rbench --version](images/version.svg)
+
+The command is named `rbench` on purpose: do not install it as `bench` on a real server.
+
+After that, the workflow is the one Bench users know, with benches in your home folder:
+
+| Step | Bench | rbench |
+| --- | --- | --- |
+| Install the tool | `pip install frappe-bench` | `tools/install` |
+| Create a bench | `bench init ~/frappe-bench --frappe-branch version-16` | `rbench init ~/frappe-bench --frappe-branch version-16 --skip-redis-config-generation --no-backups` |
+| Go to it | `cd ~/frappe-bench` | same |
+| Add an app | `bench get-app erpnext --branch version-16` | `rbench get-app --branch version-16 https://github.com/frappe/erpnext` |
+| Create a site | `bench new-site mysite.localhost` | `rbench new-site mysite.localhost` |
+| Run | `bench start` | `rbench start` |
+| Update | `bench update` | `rbench update` |
+
+Like Bench, `rbench` finds the bench from the folder you are in, so run it from inside the bench
+(or any folder below it).
+
+In the project's dev container, run `tools/install` once after the container is created. Benches
+there are kept in `/benches`, because that folder survives when the container is recreated and the
+home folder does not.
 
 ## Create a bench
 
@@ -148,6 +174,18 @@ A second `rbench start` on the same bench is refused, as the picture shows.
 
 This runs Frappe's development server. It is not a production setup.
 
+### Open the site in a browser
+
+The dev container publishes the web port on this machine as 8016 (set `RBENCH_WEB_PORT` to change
+it) and realtime as 9016. In the bench you want to open, set the realtime port once:
+
+```bash
+rbench set-config -g -p socketio_port 9016
+```
+
+Then run `rbench start` and open `http://SITE:8016`, for example `http://demo.localhost:8016`.
+Names ending in `.localhost` reach this machine without any hosts-file change.
+
 ## Restart
 
 While `rbench start` is running, `restart` from another terminal replaces its processes without
@@ -162,6 +200,57 @@ rbench restart --web
 On a server managed by supervisor, `restart` runs `supervisorctl restart` for the bench's groups.
 `rbench` never calls `sudo`: when more privileges are needed it prints the exact command for you to
 run. If there is nothing to restart, it says so and exits with status 1.
+
+## Update the bench
+
+`rbench update` does what `bench update` does (back up, pull, install requirements, migrate every
+site, build assets, reload), with three additions: every check that can refuse the update runs
+before anything is changed, each step is written to a journal, and an update that fails or is
+interrupted can be continued or undone.
+
+See the plan first. This changes nothing:
+
+```bash
+rbench update --dry-run
+```
+
+![rbench update --dry-run](images/update-dry-run.svg)
+
+Then run it:
+
+```bash
+rbench update
+```
+
+**Refused before anything changes.** Uncommitted changes in an app, an app on no branch, a backup
+folder that cannot be written, a major version jump without `--force`, and option combinations that
+make no sense all stop the update with nothing touched.
+
+![Refusals](images/update-refused.svg)
+
+**If it fails.** What happens depends on how far it got:
+
+| Failure happens | What rbench does |
+| --- | --- |
+| Before any site is migrated | Undoes the update by itself: code back to the old commits, packages reinstalled, config restored |
+| During or after a migration | Stops, keeps the bench in maintenance mode, and tells you the two ways out |
+
+The two ways out are `rbench update --resume`, which continues from the failed step and never
+repeats a step that finished, and `rbench update --rollback`, which returns the code to the old
+commits. `rbench update --status` shows the journal at any time. A new update is refused while one
+is unfinished.
+
+![A failed update and its status](images/update-failed.svg)
+
+Rollback returns code, not data: a site that was already migrated keeps its migrated database. Its
+backup from the start of the update is in `sites/SITE/private/backups`, and restoring it is your
+decision (`rbench --site SITE restore FILE`).
+
+The same applies if the terminal is closed or the machine restarts in the middle: open a new shell
+and run `rbench update --resume`.
+
+This was tried on a real bench with two sites; see
+[evidence/update-trial](../evidence/update-trial/README.md).
 
 ## Check the bench's health
 
@@ -244,17 +333,21 @@ Commands that are not implemented are refused before anything is changed:
 | `rbench start` | Run the Procfile | Implemented |
 | `rbench restart` | Restart running processes or supervisor groups | Supervisor path not tried on a real server |
 | `rbench socketio` | Run the realtime server | Implemented |
+| `rbench update` | Update with a journal; `--dry-run`, `--status`, `--resume`, `--rollback` | Tried on a two-site bench; see [Update the bench](#update-the-bench) |
+| `rbench COMMAND --help` | Options of a command | Implemented for every rbench command |
 | `rbench self doctor` | Health check | Implemented |
 | `rbench self inspect` | Show the resolved bench and site | Implemented |
 | `rbench self completion bash\|zsh` | Print a completion script | bash tried, zsh syntax-checked |
 | `rbench self refresh-commands` | Rebuild the completion command list | Implemented |
 | any framework or app command | Passed to Frappe unchanged | Compared with stock Bench |
-| `update`, `setup`, `new-app`, `remove-app`, `switch-to-branch` and 35 more Bench commands | | Refused, not implemented |
+| `setup`, `new-app`, `remove-app`, `switch-to-branch` and 31 more Bench commands | | Refused, not implemented |
 
 ## Files rbench writes
 
 | File | Written by | Content |
 | --- | --- | --- |
+| `logs/rbench-update/OPERATION.json` | `update` | The journal of one update: plan, old and new commits, state of each step |
+| `config/rbench-update.lock` | `update` | Held while an update runs so two cannot run at once |
 | `logs/rbench.operations.jsonl` | every command that reaches a bench | One line per operation: id, site, command, outcome. Passwords and tokens in arguments are redacted |
 | `config/pids/rbench-start.pid` | `start` | Process id of the running manager; removed on exit |
 | `config/rbench-commands.json` | completion | Cached list of framework and app commands |
@@ -265,7 +358,8 @@ Everything else in the bench is the same as stock Bench writes it.
 
 - **Not qualified.** The comparisons are single runs on Linux arm64 with no independent review. The
   specification's target is x86-64, and none of its requirements is marked passed.
-- **No update.** `rbench update` does not exist yet.
+- **Update was tried on one small case.** Two sites, one tiny app, one run. Rollback restores code, not
+  site databases. `--restart-systemd` only prints the command.
 - **No production setup.** nginx, supervisor and systemd configuration (`setup ...`) are not implemented.
 - **One way to init.** Redis config generation, backup scheduling and several options are refused.
 - **Only Frappe and ERPNext were used.** CRM and HRMS have not been fetched or run.

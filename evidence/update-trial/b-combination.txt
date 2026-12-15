@@ -1,0 +1,2 @@
+rbench: --reset only applies when pulling. Nothing was run.
+exit=2

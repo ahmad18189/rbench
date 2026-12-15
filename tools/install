@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Build rbench and install it for the current user.
+#
+# Bench is installed with `pip install frappe-bench`, which puts `bench` in the
+# user's ~/.local/bin. This does the same for rbench: one executable in
+# ~/.local/bin (or the folder given as the first argument). Nothing else is
+# written, and no root access is needed.
+set -eu
+cd "$(dirname "$0")/.."
+target=${1:-$HOME/.local/bin}
+cargo build --release -p rbench
+mkdir -p "$target"
+# Replace by rename so a running rbench is not overwritten in place.
+cp "${CARGO_TARGET_DIR:-target}/release/rbench" "$target/.rbench.new"
+mv "$target/.rbench.new" "$target/rbench"
+echo "Installed $("$target/rbench" --version | head -1) to $target/rbench"
+case ":$PATH:" in
+	*":$target:"*) ;;
+	*) echo "Add it to your PATH by putting this line in your shell profile:"; echo "  export PATH=\"$target:\$PATH\"" ;;
+esac

@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# UPD-01..06: exercise `rbench update` on a real bench with two sites and a
+# small app whose upstream this script controls.
+# Usage (dev container): tools/update-trial <work dir> <frappe repo url> <evidence dir>
+set -u
+work=$1; frappe=$2; out=$3
+export PATH=/target/debug:$PATH RBENCH_HINTS=0
+mkdir -p "$out"; out=$(cd "$out" && pwd)
+pass=0; failed=0
+check() { # check <description> <command...>
+	local what=$1; shift
+	if "$@" > /dev/null 2>&1; then echo "PASS  $what"; pass=$((pass + 1)); else echo "FAIL  $what"; failed=$((failed + 1)); fi
+}
+cfg() { python3 -I -c 'import json,sys; print(json.load(open("sites/common_site_config.json")).get(sys.argv[1]))' "$1"; }
+todos() { rbench --site "$1" execute frappe.db.count --args "[\"ToDo\", {\"description\": \"$2\"}]" 2>/dev/null | tail -1 | grep . || echo 0; } # `execute` prints nothing for a result of 0
+state() { python3 -I -c 'import json,glob,sys; j=json.load(open(sorted(glob.glob("logs/rbench-update/*.json"))[-1])); print(j["state"] if len(sys.argv)<2 else ",".join(s["status"] for s in j["steps"] if s["kind"]==sys.argv[1]))' "$@"; }
+run() { # run <name> <args...>: run rbench update, keep the transcript, return its status
+	local name=$1; shift
+	rbench update "$@" > "$out/$name.txt" 2>&1; local code=$?
+	echo "exit=$code" >> "$out/$name.txt"; return $code
+}
+
+# --- an upstream we control ---------------------------------------------------
+rm -rf "$work"; mkdir -p "$work/src/trialapp/trialapp/patches" "$work/src/trialapp/trialapp/trialapp"
+cd "$work/src/trialapp"
+cat > pyproject.toml <<'TOML'
+[project]
+name = "trialapp"
+authors = [{ name = "rbench trial", email = "trial@example.com" }]
+description = "App used to test rbench update"
+requires-python = ">=3.10"
+dynamic = ["version"]
+dependencies = []
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+TOML
+printf '"""App used to test rbench update."""\n\n__version__ = "0.0.1"\n' > trialapp/__init__.py
+printf 'app_name = "trialapp"\napp_title = "Trialapp"\napp_publisher = "rbench trial"\napp_description = "Update trial"\napp_email = "trial@example.com"\napp_license = "mit"\n' > trialapp/hooks.py
+echo "Trialapp" > trialapp/modules.txt
+printf '[pre_model_sync]\n\n[post_model_sync]\n' > trialapp/patches.txt
+touch trialapp/patches/__init__.py trialapp/trialapp/__init__.py
+git init -q -b main . && git add -A && git -c user.name=trial -c user.email=trial@example.com commit -q -m "v1"
+git clone -q --bare . "$work/upstream.git"
+release() { # release <name> <patch body>: publish a commit that adds one patch
+	cd "$work/src/trialapp"
+	printf 'import frappe\n\n\ndef execute():\n%s\n' "$2" > "trialapp/patches/$1.py"
+	echo "trialapp.patches.$1" >> trialapp/patches.txt
+	git add -A && git -c user.name=trial -c user.email=trial@example.com commit -q -m "$1" && git push -q "$work/upstream.git" main
+	cd "$work/b"
+}
+todo() { printf '\tfrappe.get_doc({"doctype": "ToDo", "description": "%s"}).insert(ignore_permissions=True)' "$1"; }
+
+# --- a bench with two sites ---------------------------------------------------
+cd "$work"
+rbench init b --frappe-path "$frappe" --frappe-branch version-16 --skip-redis-config-generation --skip-assets --no-backups > "$out/setup.txt" 2>&1
+cd b
+for key in db_host:$DB_HOST redis_cache:$REDIS_CACHE redis_queue:$REDIS_QUEUE redis_socketio:$REDIS_CACHE shallow_clone:0; do
+	rbench set-config -g "${key%%:*}" "${key#*:}" >> "$out/setup.txt" 2>&1
+done
+rbench get-app --branch main "file://$work/upstream.git" --skip-assets >> "$out/setup.txt" 2>&1
+for site in one two; do
+	# Leftovers of an earlier run: the database and its user.
+	mariadb -h "$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" -e "drop database if exists upd_$site; drop user if exists 'upd_$site'@'%'; drop user if exists 'upd_$site'@'localhost'" 2> /dev/null
+	rbench new-site $site.localhost --db-name upd_$site --db-root-username root --db-root-password "$DB_ROOT_PASSWORD" \
+		--admin-password "$(cat /benches/.admin-pw)" --mariadb-user-host-login-scope=% --install-app trialapp >> "$out/setup.txt" 2>&1
+done
+rbench build >> "$out/setup.txt" 2>&1
+check "setup: two sites with trialapp" test "$(rbench --site one.localhost list-apps 2> /dev/null | grep -c trialapp)$(rbench --site two.localhost list-apps 2> /dev/null | grep -c trialapp)" = 11
+if [ $failed -gt 0 ]; then echo "Setup failed; see $out/setup.txt. Stopping: the cases below would mean nothing."; exit 2; fi
+head0=$(git -C apps/trialapp rev-parse HEAD)
+
+# --- A: dry run changes nothing ------------------------------------------------
+release v2 "$(todo trial-v2)"
+before=$(sha256sum sites/common_site_config.json)
+run a-dry-run --dry-run
+check "A dry run exits 0" test $? = 0
+check "A dry run leaves code, config and journal untouched" test "$(git -C apps/trialapp rev-parse HEAD)$(sha256sum sites/common_site_config.json)$(ls logs/rbench-update 2> /dev/null | wc -l)" = "$head0${before}0"
+
+# --- B: UPD-01 dirty tree fails closed -----------------------------------------
+echo "# local edit" >> apps/trialapp/trialapp/hooks.py
+run b-dirty; code=$?
+check "B dirty app is refused with a non-zero status" test $code = 1
+check "B nothing changed: no maintenance mode, no journal, code not moved" test "$(cfg maintenance_mode)$(ls logs/rbench-update 2> /dev/null | wc -l)$(git -C apps/trialapp rev-parse HEAD)" = "None0$head0"
+git -C apps/trialapp checkout -q -- .
+
+# --- UPD-02: unsafe combinations ----------------------------------------------
+run b-combination --build --reset; check "UPD-02 --build --reset is refused with status 2" test $? = 2
+run b-no-backup --no-backup; check "UPD-02 --no-backup without --force is refused with status 2" test $? = 2
+
+# --- C: a normal update ---------------------------------------------------------
+run c-success; code=$?
+check "C update exits 0" test $code = 0
+check "C app is at the upstream commit" test "$(git -C apps/trialapp rev-parse HEAD)" = "$(git -C "$work/upstream.git" rev-parse main)"
+check "C the new patch ran once on each site" test "$(todos one.localhost trial-v2)$(todos two.localhost trial-v2)" = 11
+check "C maintenance mode and scheduler pause are back as before" test "$(cfg maintenance_mode)$(cfg pause_scheduler)" = NoneNone
+check "C journal says finished, and a backup exists for each site" test "$(state)$(ls sites/one.localhost/private/backups/*.sql.gz | wc -l)$(ls sites/two.localhost/private/backups/*.sql.gz | wc -l)" = finished11
+
+# --- D: UPD-05 site two fails after site one succeeded --------------------------
+release v3 "$(todo trial-v3)
+	import os
+	if frappe.local.site == \"two.localhost\" and os.path.exists(\"/tmp/update-trial-fail\"):
+		raise Exception(\"trial failure on site two\")"
+touch /tmp/update-trial-fail
+run d-fail-site-two; code=$?
+check "D update exits non-zero" test $code = 1
+check "D journal distinguishes the sites: one done, two failed" test "$(state migrate)" = "done,failed"
+check "D bench is left in maintenance mode" test "$(cfg maintenance_mode)" = 1
+check "D site one has the patch, site two does not" test "$(todos one.localhost trial-v3)$(todos two.localhost trial-v3)" = 10
+run d-second-update; check "D a new update is refused while this one is unfinished" test $? = 1
+rbench update --status > "$out/d-status.txt" 2>&1
+rm /tmp/update-trial-fail
+run d-resume --resume; code=$?
+check "D resume exits 0 after the cause is removed" test $code = 0
+check "D no duplicate effects: the patch ran exactly once per site" test "$(todos one.localhost trial-v3)$(todos two.localhost trial-v3)" = 11
+check "D maintenance mode is off again and the journal is finished" test "$(cfg maintenance_mode)$(state)" = Nonefinished
+
+# --- E: UPD-06 the CLI is killed between migration and reload --------------------
+release v4 "$(todo trial-v4)"
+setsid rbench update > "$out/e-killed.txt" 2>&1 & pid=$!
+for _ in $(seq 600); do [ "$(state build 2> /dev/null)" = running ] && break; sleep 0.5; done
+check "E update reached the build step with both sites migrated" test "$(state migrate)$(state build)" = "done,donerunning"
+kill -9 -- -$pid; wait $pid 2> /dev/null; sleep 1
+check "E after the kill the bench is still in maintenance mode" test "$(cfg maintenance_mode)" = 1
+run e-resume --resume; code=$?
+check "E resume from a new shell exits 0" test $code = 0
+check "E migrations were not repeated: the patch ran exactly once per site" test "$(todos one.localhost trial-v4)$(todos two.localhost trial-v4)" = 11
+check "E journal finished, maintenance off" test "$(state)$(cfg maintenance_mode)" = finishedNone
+
+# --- F: a failure before any migration rolls itself back --------------------------
+headf=$(git -C apps/trialapp rev-parse HEAD)
+cd "$work/src/trialapp" && echo "this is not toml [" >> pyproject.toml && git add -A && git -c user.name=trial -c user.email=trial@example.com commit -q -m "broken packaging" && git push -q "$work/upstream.git" main; cd "$work/b"
+run f-auto-rollback; code=$?
+check "F update exits non-zero" test $code = 1
+check "F code is back at the old commit" test "$(git -C apps/trialapp rev-parse HEAD)" = "$headf"
+check "F maintenance mode restored and journal says rolled_back" test "$(cfg maintenance_mode)$(state)" = Nonerolled_back
+check "F the sites still work" test "$(rbench --site one.localhost list-apps 2> /dev/null | grep -c trialapp)" = 1
+
+cp logs/rbench-update/*.json "$out/" 2> /dev/null
+echo; echo "$pass passed, $failed failed"
+exit $((failed > 0))

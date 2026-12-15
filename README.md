@@ -48,6 +48,12 @@ Nothing here is qualified. Five CLI rows in the register are `implemented`; ever
 - `rbench start`, `restart` and `socketio`: the ERPNext site ran under `rbench start` with no stock
   Bench on PATH and behaved as under `bench start` on every probe.
   See [evidence/pair-b-start](evidence/pair-b-start/README.md).
+- `rbench update` with a journal, resume and rollback: 29 of 29 checks on a real bench with two
+  sites, covering refusal before any change, a normal update, a failure on the second site, a killed
+  CLI and automatic rollback. One run, one small app. See
+  [evidence/update-trial](evidence/update-trial/README.md).
+- `--help` for every `rbench` command, and `tools/install` to put `rbench` in `~/.local/bin` the way
+  `pip` does for `bench`.
 - `rbench self doctor` and tab completion exist; they have no counterpart in Bench.
 - The SRS profile is Linux x86-64; nothing has run there.
 

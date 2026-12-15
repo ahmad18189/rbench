@@ -19,6 +19,15 @@ Everything not listed here is meant to behave as the reference does. Each entry 
 | `restart` on a development bench | does nothing unless overmind is running, exit 0 | restarts the processes of the running `rbench start` (`--web`: web only) | Useful restart without supervisor |
 | `restart` with nothing to restart | silent, exit 0 | says so, exit 1 | A restart that restarted nothing is a failure |
 | `restart` needing privileges | re-runs `supervisorctl` and `systemctl` under `sudo` | never calls sudo; prints the exact command to run | Privilege escalation stays with the operator |
+| `update` checks | backs up first, then finds the uncommitted changes and stops | all checks (uncommitted changes, branch, backup folder, major version) run before anything is changed | SRS UPD-01: fail closed before changing code |
+| `update` option combinations | accepts any combination | refuses `--reset` or `--apps` without a pull, and `--no-backup` with a migration unless `--force`; exit 2 | SRS UPD-02 |
+| `update` record | none | a journal per update in `logs/rbench-update`, with one operation ID and the state of every step | SRS UPD-04, UPD-05 |
+| `update` failing before a migration | stops where it is, maintenance mode left on | undoes itself: old commits, packages, config | Nothing irreversible has happened yet, so return to the start |
+| `update` failing during or after a migration | stops where it is, maintenance mode left on, no record of how far it got | stays in maintenance mode, names the failed step and site, offers `--resume` and `--rollback` | SRS UPD-05, UPD-06 |
+| `update` and maintenance settings | writes `maintenance_mode` and `pause_scheduler` as 0 at the end | restores the values from before the update | SRS UPD-03: restore the original pause state |
+| Two updates at once | not prevented | second one refused | SRS UPD-03: one owner |
+| `update --restart-systemd` | runs `sudo systemctl` | prints the command | rbench never calls sudo |
+| Untracked files in an app | block the update | ignored; only changes to tracked files block | Caches and build output are not local changes |
 | Hints | none | extra `rbench: hint:` lines on stderr when stderr is a terminal (`RBENCH_HINTS=1`/`0` forces it) | Guidance for operators; piped and scripted output is unchanged |
 | `--help`, `--version` | Bench's own text | rbench's own text | Identifies the implementation |
 

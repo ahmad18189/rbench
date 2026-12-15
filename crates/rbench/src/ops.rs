@@ -133,7 +133,7 @@ fn parse(
 
 /// Run a command the way the reference's `exec_cmd` does: echo it as
 /// `$ <cmd>`, inherit the streams, fail on a non-zero status.
-fn exec(cwd: &Path, program: &str, args: &[&str]) -> Result<(), String> {
+pub(crate) fn exec(cwd: &Path, program: &str, args: &[&str]) -> Result<(), String> {
     exec_shown(cwd, &display_command(program, args), program, args)
 }
 
@@ -160,7 +160,7 @@ fn display_command(program: &str, args: &[&str]) -> String {
         .join(" ")
 }
 
-fn capture(cwd: &Path, program: &str, args: &[&str]) -> Result<String, String> {
+pub(crate) fn capture(cwd: &Path, program: &str, args: &[&str]) -> Result<String, String> {
     let output = Command::new(program)
         .args(args)
         .current_dir(cwd)
@@ -178,7 +178,7 @@ fn capture(cwd: &Path, program: &str, args: &[&str]) -> Result<String, String> {
 }
 
 /// uv is on unless `BENCH_DISABLE_UV` is 1, true or yes (`bench/utils/__init__.py:40-46`).
-fn use_uv() -> bool {
+pub(crate) fn use_uv() -> bool {
     let value = std::env::var("BENCH_DISABLE_UV")
         .unwrap_or_default()
         .to_lowercase();
@@ -302,7 +302,7 @@ fn default_common_config(bench: &Path) -> BTreeMap<String, Value> {
 }
 
 /// Serialise like Python's `json.dump(..., indent=N)`; no trailing newline.
-fn to_json(value: &impl serde::Serialize, indent: &[u8]) -> String {
+pub(crate) fn to_json(value: &impl serde::Serialize, indent: &[u8]) -> String {
     let mut out = Vec::new();
     let formatter = serde_json::ser::PrettyFormatter::with_indent(indent);
     let mut serializer = serde_json::Serializer::with_formatter(&mut out, formatter);
@@ -392,7 +392,7 @@ fn pyproject(app_dir: &Path) -> Option<toml::Table> {
         .ok()
 }
 
-fn project_field(app_dir: &Path, field: &str) -> Option<String> {
+pub(crate) fn project_field(app_dir: &Path, field: &str) -> Option<String> {
     pyproject(app_dir)?
         .get("project")?
         .get(field)?
@@ -401,7 +401,7 @@ fn project_field(app_dir: &Path, field: &str) -> Option<String> {
 }
 
 /// First `__version__ = "..."` assignment in a module.
-fn version_from_source(source: &str) -> Option<String> {
+pub(crate) fn version_from_source(source: &str) -> Option<String> {
     source.lines().find_map(|line| {
         let rest = line.trim_start().strip_prefix("__version__")?;
         let rest = rest.trim_start().strip_prefix('=')?.trim_start();
@@ -412,14 +412,17 @@ fn version_from_source(source: &str) -> Option<String> {
 }
 
 /// pyproject `project.version`, else `__version__` in the package (`bench/utils/app.py:306-333`).
-fn current_version(app_dir: &Path, app: &str) -> Option<String> {
+pub(crate) fn current_version(app_dir: &Path, app: &str) -> Option<String> {
     project_field(app_dir, "version").or_else(|| {
         version_from_source(&fs::read_to_string(app_dir.join(app).join("__init__.py")).ok()?)
     })
 }
 
 /// Rewrite `sites/apps.txt` and update `sites/apps.json` (`bench/bench.py:196-272`).
-fn sync_states(bench: &Path, added: Option<(&str, Option<&str>)>) -> Result<(), OpError> {
+pub(crate) fn sync_states(
+    bench: &Path,
+    added: Option<(&str, Option<&str>)>,
+) -> Result<(), OpError> {
     let apps = list_apps(bench);
     let sites = bench.join("sites");
     fs::write(sites.join("apps.txt"), apps.join("\n")).map_err(|e| failed("apps.txt", e))?;
@@ -589,7 +592,7 @@ fn fetch_app(bench: &Path, fetch: &Fetch<'_>) -> Result<String, OpError> {
 }
 
 /// `bench build [--app <app>]`, served by the framework helper.
-fn build_assets(bench: &Path, app: Option<&str>) -> Result<(), OpError> {
+pub(crate) fn build_assets(bench: &Path, app: Option<&str>) -> Result<(), OpError> {
     let python = bench.join("env").join("bin").join("python");
     let mut command = Command::new(&python);
     command

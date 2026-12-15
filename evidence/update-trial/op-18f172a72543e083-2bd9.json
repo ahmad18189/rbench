@@ -1,0 +1,102 @@
+{
+ "operation_id": "op-18f172a72543e083-2bd9",
+ "command": [
+  "update"
+ ],
+ "state": "rolled_back",
+ "prior_config": {
+  "maintenance_mode": null,
+  "pause_scheduler": null
+ },
+ "apps": [
+  {
+   "name": "frappe",
+   "remote": "upstream",
+   "branch": "version-16",
+   "from": "e3c5247fffaa20697c84d6acbda7e3d493c01d21",
+   "to": "e3c5247fffaa20697c84d6acbda7e3d493c01d21",
+   "method": "reset"
+  },
+  {
+   "name": "trialapp",
+   "remote": "upstream",
+   "branch": "main",
+   "from": "80a1c29e3485f0002318dedb8a37508a40703b09",
+   "to": "190c489a52556019d28461557f3a8ba1b2c11744",
+   "method": "fast-forward"
+  }
+ ],
+ "sites": [
+  "one.localhost",
+  "two.localhost"
+ ],
+ "restart_supervisor": false,
+ "steps": [
+  {
+   "kind": "maintenance-on",
+   "target": null,
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "backup",
+   "target": "one.localhost",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "backup",
+   "target": "two.localhost",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "pull",
+   "target": "trialapp",
+   "status": "done",
+   "detail": "80a1c29e34 -> 190c489a52"
+  },
+  {
+   "kind": "requirements",
+   "target": "frappe",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "requirements",
+   "target": "trialapp",
+   "status": "failed",
+   "detail": "uv pip install --quiet -e /benches/upd/b/apps/trialapp --python /benches/upd/b/env/bin/python exited with exit status: 1"
+  },
+  {
+   "kind": "migrate",
+   "target": "one.localhost",
+   "status": "pending",
+   "detail": null
+  },
+  {
+   "kind": "migrate",
+   "target": "two.localhost",
+   "status": "pending",
+   "detail": null
+  },
+  {
+   "kind": "build",
+   "target": null,
+   "status": "pending",
+   "detail": null
+  },
+  {
+   "kind": "reload",
+   "target": null,
+   "status": "pending",
+   "detail": null
+  },
+  {
+   "kind": "maintenance-off",
+   "target": null,
+   "status": "pending",
+   "detail": null
+  }
+ ]
+}

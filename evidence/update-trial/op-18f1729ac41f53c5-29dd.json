@@ -1,0 +1,102 @@
+{
+ "operation_id": "op-18f1729ac41f53c5-29dd",
+ "command": [
+  "update"
+ ],
+ "state": "finished",
+ "prior_config": {
+  "maintenance_mode": null,
+  "pause_scheduler": null
+ },
+ "apps": [
+  {
+   "name": "frappe",
+   "remote": "upstream",
+   "branch": "version-16",
+   "from": "e3c5247fffaa20697c84d6acbda7e3d493c01d21",
+   "to": "e3c5247fffaa20697c84d6acbda7e3d493c01d21",
+   "method": "reset"
+  },
+  {
+   "name": "trialapp",
+   "remote": "upstream",
+   "branch": "main",
+   "from": "68646f7f8ccb33328f9399d772a2a35441123e7a",
+   "to": "80a1c29e3485f0002318dedb8a37508a40703b09",
+   "method": "fast-forward"
+  }
+ ],
+ "sites": [
+  "one.localhost",
+  "two.localhost"
+ ],
+ "restart_supervisor": false,
+ "steps": [
+  {
+   "kind": "maintenance-on",
+   "target": null,
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "backup",
+   "target": "one.localhost",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "backup",
+   "target": "two.localhost",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "pull",
+   "target": "trialapp",
+   "status": "done",
+   "detail": "68646f7f8c -> 80a1c29e34"
+  },
+  {
+   "kind": "requirements",
+   "target": "frappe",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "requirements",
+   "target": "trialapp",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "migrate",
+   "target": "one.localhost",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "migrate",
+   "target": "two.localhost",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "build",
+   "target": null,
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "reload",
+   "target": null,
+   "status": "done",
+   "detail": "no running processes to reload"
+  },
+  {
+   "kind": "maintenance-off",
+   "target": null,
+   "status": "done",
+   "detail": null
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+$ rbench update
+rbench: app trialapp has local changes that are not committed; nothing was changed.
+Commit or stash them, or discard them on purpose with: rbench update --reset
+
+$ rbench update --build --reset
+rbench: --reset only applies when pulling. Nothing was run.
+
+$ rbench update --patch --no-backup
+rbench: --no-backup with a migration leaves no way back if it fails. Add --force to confirm. Nothing was run.

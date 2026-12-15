@@ -1,0 +1,2 @@
+rbench: --no-backup with a migration leaves no way back if it fails. Add --force to confirm. Nothing was run.
+exit=2

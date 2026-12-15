@@ -372,7 +372,9 @@ pub fn doctor_text(workspace: &Workspace, checks: &[Check]) -> String {
 
 // ----------------------------------------------------------------- completion
 
-const OWNED_COMMANDS: [&str; 6] = ["init", "get-app", "start", "restart", "socketio", "self"];
+const OWNED_COMMANDS: [&str; 7] = [
+    "init", "get-app", "start", "restart", "socketio", "update", "self",
+];
 const SELF_COMMANDS: [&str; 4] = ["inspect", "doctor", "completion", "refresh-commands"];
 const CONTEXT_OPTIONS: [&str; 6] = [
     "--site",
@@ -454,6 +456,10 @@ pub fn complete(
                 _ => Vec::new(),
             },
             Some("init") if prefix.starts_with('-') => crate::ops::INIT_OPTIONS
+                .iter()
+                .map(|s| s.to_string())
+                .collect(),
+            Some("update") if prefix.starts_with('-') => crate::update::UPDATE_OPTIONS
                 .iter()
                 .map(|s| s.to_string())
                 .collect(),

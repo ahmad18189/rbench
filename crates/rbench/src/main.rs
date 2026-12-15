@@ -6,8 +6,10 @@
 
 mod admin;
 mod dispatch;
+mod help;
 mod ops;
 mod supervise;
+mod update;
 
 use bench_protocol::{baseline_version, OperationRecord, Outcome, Stage};
 use bench_workspace::{select_sites, SiteSelection, Workspace};
@@ -25,26 +27,6 @@ const MAX_DEPTH: u32 = 8;
 const OPERATION_ENV: &str = "RBENCH_OPERATION_ID";
 const HELPER_MODULE: &str = "frappe.utils.bench_helper";
 const OPERATIONS_LOG: &str = "rbench.operations.jsonl";
-
-const USAGE: &str = "\
-Usage: rbench [--site SITE] [--verbose] [--profile] [--force] COMMAND [ARGS]...
-
-  Rust replacement for the Bench CLI. Framework and app commands are passed
-  to the workspace's frappe helper unchanged.
-
-Options:
-  --version  Show the implementation version and the compatibility target.
-  --help     Show this message.
-
-Commands owned by rbench:
-  init PATH     Create a bench: environment, config, Procfile and the frappe app.
-  get-app SRC   Clone an app into this bench and install it into the environment.
-  start         Run this bench's Procfile (web, socketio, watch, schedule, worker).
-  restart       Restart the processes of a running `rbench start`, or supervisor groups.
-  self inspect  Print the resolved workspace, apps, sites and site selection as JSON.
-  self doctor   Check this bench's tools, services, apps, sites, disk and permissions.
-  self completion bash|zsh
-                Print a tab-completion script; load it with eval in your shell profile.";
 
 fn main() -> ExitCode {
     let raw: Vec<OsString> = std::env::args_os().skip(1).collect();
@@ -72,6 +54,10 @@ fn run(raw: &[OsString], args: &[String]) -> Result<ExitCode, String> {
             );
             return Ok(ExitCode::SUCCESS);
         }
+        Some("self") if args[1..].iter().any(|arg| arg == "--help") || args.len() == 1 => {
+            println!("{}", help::for_command("self").unwrap_or_default());
+            return Ok(ExitCode::SUCCESS);
+        }
         Some("self") => return self_command(&args[1..]),
         _ => {}
     }
@@ -84,7 +70,18 @@ fn run(raw: &[OsString], args: &[String]) -> Result<ExitCode, String> {
     let scan = dispatch::scan_args(args, &apps);
 
     if let Some(command) = scan.command.as_deref() {
-        if matches!(command, "start" | "restart" | "socketio") {
+        // `--help` for a command rbench runs itself never needs a bench.
+        if let Some(text) = help::for_command(command) {
+            let after = args
+                .iter()
+                .position(|arg| arg == command)
+                .map_or(args.len(), |i| i + 1);
+            if args[after..].iter().any(|arg| arg == "--help") {
+                println!("{text}");
+                return Ok(ExitCode::SUCCESS);
+            }
+        }
+        if matches!(command, "start" | "restart" | "socketio" | "update") {
             let rest = args
                 .iter()
                 .position(|arg| arg == command)
@@ -93,6 +90,7 @@ fn run(raw: &[OsString], args: &[String]) -> Result<ExitCode, String> {
             let result = match command {
                 "start" => supervise::start(&workspace, rest),
                 "restart" => supervise::restart(&workspace, rest).map(|()| 0),
+                "update" => update::update(&workspace, rest, args).map(|()| 0),
                 _ => Err(supervise::socketio(&workspace)),
             };
             return Ok(match result {
@@ -287,7 +285,13 @@ fn log_operation(workspace: &Workspace, record: &OperationRecord) {
 }
 
 fn help() -> Result<ExitCode, String> {
-    println!("{USAGE}");
+    let owned: Vec<&str> = help::OWNED.iter().map(|(name, _)| *name).collect();
+    let pending: Vec<&str> = dispatch::BENCH_OPERATIONS
+        .iter()
+        .copied()
+        .filter(|name| !owned.contains(name))
+        .collect();
+    print!("{}", help::overview(&pending));
     if let Ok(workspace) = current_workspace() {
         let output = Command::new(workspace.python())
             .arg("-m")

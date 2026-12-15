@@ -23,12 +23,12 @@ CMD-03,Site commands and service processes,Developer tools,CLI and runtime,G2,7,
 CMD-04,Site commands and service processes,Development services,CLI and runtime,G2,7,T-CMD-04,unverified
 CMD-05,Site commands and service processes,Operations,CLI and runtime,G2,7,T-CMD-05,unverified
 CMD-06,Site commands and service processes,Destructive changes,CLI and runtime,G2,7,T-CMD-06,unverified
-UPD-01,Coordinated bench update and recovery,Plan,Release engineering,G4,8,T-UPD-01,unverified
-UPD-02,Coordinated bench update and recovery,Flags,Release engineering,G4,8,T-UPD-02,unverified
-UPD-03,Coordinated bench update and recovery,Quiesce,Release engineering,G4,8,T-UPD-03,unverified
-UPD-04,Coordinated bench update and recovery,Apply,Release engineering,G4,8,T-UPD-04,unverified
-UPD-05,Coordinated bench update and recovery,Failure,Release engineering,G4,8,T-UPD-05,unverified
-UPD-06,Coordinated bench update and recovery,Recovery,Release engineering,G4,8,T-UPD-06,unverified
+UPD-01,Coordinated bench update and recovery,Plan,Release engineering,G4,8,T-UPD-01,implemented
+UPD-02,Coordinated bench update and recovery,Flags,Release engineering,G4,8,T-UPD-02,implemented
+UPD-03,Coordinated bench update and recovery,Quiesce,Release engineering,G4,8,T-UPD-03,implemented
+UPD-04,Coordinated bench update and recovery,Apply,Release engineering,G4,8,T-UPD-04,implemented
+UPD-05,Coordinated bench update and recovery,Failure,Release engineering,G4,8,T-UPD-05,implemented
+UPD-06,Coordinated bench update and recovery,Recovery,Release engineering,G4,8,T-UPD-06,implemented
 BOT-01,Bootstrapping the first site,Site creation,Platform,G1,9,T-BOT-01,unverified
 BOT-02,Bootstrapping the first site,Metadata seed,Platform,G1,9,T-BOT-02,unverified
 BOT-03,Bootstrapping the first site,Core catalog,Platform,G1,9,T-BOT-03,unverified
