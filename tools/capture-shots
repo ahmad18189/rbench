@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Capture real rbench output for the manual's pictures. Run inside the dev
+# container: tools/capture-shots <parent dir for a demo bench> <frappe repo> <erpnext repo>
+# Hints are forced on because output is captured, not shown on a terminal.
+set -u
+work=$1; frappe=$2; erpnext=$3
+raw=/workspace/docs/images/raw
+export PATH=/target/debug:$PATH RBENCH_HINTS=1
+shot() { # shot <name> <command as typed> [more commands...]
+	local name=$1; shift; : > "$raw/$name.txt"
+	for typed in "$@"; do
+		echo "\$ $typed" >> "$raw/$name.txt"
+		bash -c "$typed" >> "$raw/$name.txt" 2>&1
+	done
+}
+rm -rf "$work"; mkdir -p "$work"; cd "$work"
+shot version "rbench --version"
+shot init "rbench init demo --frappe-path $frappe --frappe-branch version-16 --skip-redis-config-generation --skip-assets --no-backups"
+cd demo
+shot get-app "rbench get-app --branch version-16 $erpnext --skip-assets"
+for key in db_host:$DB_HOST redis_cache:$REDIS_CACHE redis_queue:$REDIS_QUEUE redis_socketio:$REDIS_CACHE; do
+	rbench set-config -g "${key%%:*}" "${key#*:}" > /dev/null
+done
+mariadb -h "$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" -e "drop database if exists demo_site" 2>/dev/null
+rbench new-site demo.localhost --db-name demo_site --db-root-username root --db-root-password "$DB_ROOT_PASSWORD" \
+	--admin-password "$(cat /benches/.admin-pw)" --mariadb-user-host-login-scope=% --install-app erpnext > /tmp/new-site.log 2>&1
+echo "new-site exit=$?"
+shot apps "rbench --site demo.localhost list-apps" "rbench --site demo.localhost execute frappe.db.count --args '[\"DocType\"]'"
+shot inspect "rbench self inspect"
+shot doctor "rbench self doctor"
+shot hints "rbench --site demo.localhots list-apps" "rbench init demo2 --frapp-path /srv/frappe" "cd /tmp && rbench migrate"
+shot refused "rbench update" "rbench init demo3"
+eval "$(rbench self completion bash)"
+{ for typed in "mig" "--site d" "self " "init --sk" "start --"; do
+	read -ra words <<< "$typed"; [[ $typed == *" " ]] && words+=("")
+	COMP_WORDS=(rbench "${words[@]}"); COMP_CWORD=$((${#COMP_WORDS[@]} - 1)); _rbench
+	echo "\$ rbench $typed<TAB>"; printf '%s\n' "${COMPREPLY[@]}" | paste -sd' ' - | sed 's/^/  /'
+done; } > "$raw/completion.txt"
+rbench start > /tmp/start.log 2>&1 & manager=$!
+for _ in $(seq 60); do curl -fs -H "Host: demo.localhost" http://127.0.0.1:8000/api/method/ping > /dev/null && break; sleep 2; done
+shot ping "curl -s -H 'Host: demo.localhost' http://127.0.0.1:8000/api/method/ping; echo" "rbench start"
+shot restart "rbench restart --web"
+sleep 6; kill -INT $manager; wait $manager; code=$?
+{ echo '$ rbench start'; grep -v "watch\.1\|GET /api" /tmp/start.log | head -9; echo "⋮"; grep -A3 "restart requested" /tmp/start.log; echo "⋮"
+  echo "^C"; grep -A6 "SIGINT received" /tmp/start.log; echo "\$ echo \$?"; echo "$code"; } > "$raw/start.txt"

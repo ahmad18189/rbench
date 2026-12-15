@@ -1,0 +1,4 @@
+$ curl -s -H 'Host: demo.localhost' http://127.0.0.1:8000/api/method/ping; echo
+{"message":"pong"}
+$ rbench start
+rbench: this bench is already running under rbench start (pid 801). Stop it with Ctrl-C there, or restart it with: rbench restart

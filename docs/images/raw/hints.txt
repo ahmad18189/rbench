@@ -1,0 +1,11 @@
+$ rbench --site demo.localhots list-apps
+rbench: hint: no site named demo.localhots here. Did you mean demo.localhost?
+Usage: bench  list-apps [OPTIONS]
+Try 'bench  list-apps --help' for help.
+
+Error: 404 Not Found: demo.localhots does not exist.
+$ rbench init demo2 --frapp-path /srv/frappe
+rbench: no such option for init: --frapp-path. Did you mean --frappe-path? Nothing was run.
+$ cd /tmp && rbench migrate
+rbench: /tmp is not inside a bench workspace (need apps, sites, config, logs, config/pids in it or a parent directory)
+rbench: hint: cd into a bench folder, or create one with: rbench init <folder>

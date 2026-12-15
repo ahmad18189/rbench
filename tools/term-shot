@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Render captured terminal text as an SVG picture of a terminal window.
+
+Usage: tools/term-shot <title> <input.txt> <output.svg>
+
+The input is real captured output: lines starting with `$ ` are the commands
+as typed. ANSI colour codes are stripped; long lines are cut with an ellipsis.
+"""
+
+import re
+import sys
+from xml.sax.saxutils import escape
+
+title, source, target = sys.argv[1:4]
+COLS, CHAR, LINE, PAD, BAR = 96, 8.4, 19, 16, 34
+text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", open(source, encoding="utf-8", errors="replace").read())
+lines = [l.expandtabs(4).rstrip() for l in text.rstrip("\n").split("\n")]
+lines = [l if len(l) <= COLS else l[: COLS - 1] + "…" for l in lines]
+
+
+def colour(line):
+	if line.startswith("$ "):
+		return "#8be9a8"
+	if line.startswith("#") or line.strip() == "⋮":
+		return "#7f8ea3"
+	if "hint:" in line:
+		return "#f1d67a"
+	if re.search(r"\bFAIL\b|^rbench: |^Error|ERROR", line):
+		return "#ff8f8f"
+	if re.search(r"^\s+->", line):
+		return "#f1d67a"
+	if re.search(r"^\d\d:\d\d:\d\d system ", line) or line.startswith("SUCCESS"):
+		return "#8ab4f8"
+	return "#d7dde8"
+
+
+width = int(PAD * 2 + max(60, max(len(l) for l in lines)) * CHAR)
+height = BAR + PAD + len(lines) * LINE + PAD
+out = [
+	f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(title)}">',
+	f'<rect width="{width}" height="{height}" rx="9" fill="#141a24"/>',
+	f'<rect width="{width}" height="{BAR}" rx="9" fill="#222b3a"/><rect y="{BAR - 9}" width="{width}" height="9" fill="#222b3a"/>',
+	'<circle cx="20" cy="17" r="6" fill="#ff5f57"/><circle cx="40" cy="17" r="6" fill="#febc2e"/><circle cx="60" cy="17" r="6" fill="#28c840"/>',
+	f'<text x="{width / 2}" y="22" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#9aa7ba">{escape(title)}</text>',
+	'<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="13">',
+]
+for index, line in enumerate(lines):
+	y = BAR + PAD + index * LINE + 13
+	out.append(f'<text x="{PAD}" y="{y}" fill="{colour(line)}" xml:space="preserve" style="white-space:pre">{escape(line)}</text>')
+out.append("</g></svg>")
+open(target, "w", encoding="utf-8").write("\n".join(out) + "\n")

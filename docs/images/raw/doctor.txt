@@ -1,0 +1,19 @@
+$ rbench self doctor
+Bench: /benches/shots/demo
+
+  ok    python environment       Python 3.14.11
+  ok    git                      git version 2.47.3
+  ok    node                     v24.24.0
+  ok    yarn                     1.22.22
+  ok    uv                       uv 0.13.15 (aarch64-unknown-linux-gnu)
+  ok    pkg-config               1.8.1
+  ok    common_site_config.json  17 keys
+  ok    database                 mariadb:3306 accepts connections
+  ok    redis_cache              redis-cache:6379 accepts connections
+  ok    redis_queue              redis-queue:6379 accepts connections
+  ok    apps                     frappe, erpnext
+  ok    sites                    demo.localhost
+  ok    disk space               891 GiB free
+  ok    permissions              sites, logs and apps are writable
+
+14 ok, 0 warnings, 0 failures

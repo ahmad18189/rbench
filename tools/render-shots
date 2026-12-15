@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Rebuild docs/images/*.svg from the captured text in docs/images/raw.
+set -eu
+cd "$(dirname "$0")/../docs/images"
+shot() { ../../tools/term-shot "$2" "raw/$1.txt" "$1.svg"; }
+shot version "rbench --version"
+shot init "rbench init"
+shot get-app "rbench get-app"
+shot apps "A site on the new bench"
+shot inspect "rbench self inspect"
+shot doctor "rbench self doctor"
+shot doctor-fail "rbench self doctor, Redis stopped"
+shot hints "Hints"
+shot refused "Not implemented yet"
+shot completion "Tab completion (bash)"
+shot ping "The site answering"
+shot restart "rbench restart"
+shot start "rbench start"

@@ -1,0 +1,4 @@
+$ rbench update
+rbench: `update` is a Bench operation that rbench does not implement yet; nothing was run.
+$ rbench init demo3
+rbench: rbench init needs --skip-redis-config-generation: the default behaviour is not implemented yet; nothing was run.

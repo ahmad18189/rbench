@@ -1,0 +1,2 @@
+$ rbench restart --web
+Asked rbench start (pid 801) to restart the web processes.

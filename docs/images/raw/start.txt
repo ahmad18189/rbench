@@ -1,0 +1,25 @@
+$ rbench start
+13:26:53 system     | web.1 started (pid=803)
+13:26:53 system     | socketio.1 started (pid=806)
+13:26:53 system     | watch.1 started (pid=809)
+13:26:53 system     | schedule.1 started (pid=813)
+13:26:53 system     | worker.1 started (pid=816)
+13:26:54 socketio.1 | Realtime service listening on: ws://0.0.0.0:9000
+13:26:54 web.1      | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+13:26:54 web.1      |  * Running on all addresses (0.0.0.0)
+13:26:54 web.1      |  * Running on http://127.0.0.1:8000
+13:26:54 web.1      |  * Running on http://172.26.0.5:8000
+⋮
+13:26:56 system     | restart requested for web processes
+13:26:56 system     | sending SIGTERM to web.1 (pid 803)
+13:26:56 system     | web.1 started (pid=879)
+⋮
+^C
+13:27:02 system     | SIGINT received
+13:27:02 system     | sending SIGTERM to web.1 (pid 879)
+13:27:02 system     | sending SIGTERM to socketio.1 (pid 806)
+13:27:02 system     | sending SIGTERM to watch.1 (pid 809)
+13:27:02 system     | sending SIGTERM to schedule.1 (pid 813)
+13:27:02 system     | sending SIGTERM to worker.1 (pid 816)
+$ echo $?
+130

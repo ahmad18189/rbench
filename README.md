@@ -6,6 +6,27 @@ The goal is a Rust Bench CLI plus a Rust framework core that install and run the
 ERPNext, Frappe CRM and HRMS v16 trees on one site. CPython stays for the applications,
 JavaScript for the clients, MariaDB for the database.
 
+## What it looks like
+
+Real output from the dev container, on a bench with Frappe 16.66.0 and ERPNext 16.63.0. The
+[manual](docs/manual.md) walks through every command.
+
+Creating a bench:
+
+![rbench init](docs/images/init.svg)
+
+Running it, restarting the web process from another terminal, and stopping it:
+
+![rbench start](docs/images/start.svg)
+
+Checking its health, here with Redis stopped on purpose:
+
+![rbench self doctor with Redis stopped](docs/images/doctor-fail.svg)
+
+Hints for common mistakes:
+
+![rbench hints](docs/images/hints.svg)
+
 ## Status
 
 Nothing here is qualified. Five CLI rows in the register are `implemented`; every other row is
@@ -62,6 +83,7 @@ prototype above.
 | `evidence/` | Transcripts and manifests of comparison runs |
 | `tools/upstream` | Prints a file from a pinned upstream repository at its baseline commit |
 | `.claude/` | Personas (`frappe-expert`, `rust-developer`, `compat-qa`) and skills (`debate`, `requirement`, `upstream-ref`) |
+| `docs/manual.md`, `docs/images/` | User manual and the terminal pictures it uses (`tools/capture-shots`, `tools/render-shots`) |
 | `docs/decisions/` | Recorded outcomes of persona debates on the Python/Rust boundary |
 
 The binary is named `rbench` on purpose. Do not install it as `bench` on a host; alias it only

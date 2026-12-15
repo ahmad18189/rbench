@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="838" height="275" viewBox="0 0 838 275" role="img" aria-label="Hints">
+<rect width="838" height="275" rx="9" fill="#141a24"/>
+<rect width="838" height="34" rx="9" fill="#222b3a"/><rect y="25" width="838" height="9" fill="#222b3a"/>
+<circle cx="20" cy="17" r="6" fill="#ff5f57"/><circle cx="40" cy="17" r="6" fill="#febc2e"/><circle cx="60" cy="17" r="6" fill="#28c840"/>
+<text x="419.0" y="22" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#9aa7ba">Hints</text>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="13">
+<text x="16" y="63" fill="#8be9a8" xml:space="preserve" style="white-space:pre">$ rbench --site demo.localhots list-apps</text>
+<text x="16" y="82" fill="#f1d67a" xml:space="preserve" style="white-space:pre">rbench: hint: no site named demo.localhots here. Did you mean demo.localhost?</text>
+<text x="16" y="101" fill="#d7dde8" xml:space="preserve" style="white-space:pre">Usage: bench  list-apps [OPTIONS]</text>
+<text x="16" y="120" fill="#d7dde8" xml:space="preserve" style="white-space:pre">Try 'bench  list-apps --help' for help.</text>
+<text x="16" y="139" fill="#d7dde8" xml:space="preserve" style="white-space:pre"></text>
+<text x="16" y="158" fill="#ff8f8f" xml:space="preserve" style="white-space:pre">Error: 404 Not Found: demo.localhots does not exist.</text>
+<text x="16" y="177" fill="#8be9a8" xml:space="preserve" style="white-space:pre">$ rbench init demo2 --frapp-path /srv/frappe</text>
+<text x="16" y="196" fill="#ff8f8f" xml:space="preserve" style="white-space:pre">rbench: no such option for init: --frapp-path. Did you mean --frappe-path? Nothing was run.</text>
+<text x="16" y="215" fill="#8be9a8" xml:space="preserve" style="white-space:pre">$ cd /tmp &amp;&amp; rbench migrate</text>
+<text x="16" y="234" fill="#ff8f8f" xml:space="preserve" style="white-space:pre">rbench: /tmp is not inside a bench workspace (need apps, sites, config, logs, config/pids in it…</text>
+<text x="16" y="253" fill="#f1d67a" xml:space="preserve" style="white-space:pre">rbench: hint: cd into a bench folder, or create one with: rbench init &lt;folder&gt;</text>
+</g></svg>

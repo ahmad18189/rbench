@@ -1,0 +1,10 @@
+$ rbench mig<TAB>
+  migrate migrate-csv-to-po migrate-to migrate-translations
+$ rbench --site d<TAB>
+  demo.localhost
+$ rbench self <TAB>
+  inspect doctor completion refresh-commands
+$ rbench init --sk<TAB>
+  --skip-redis-config-generation --skip-assets
+$ rbench start --<TAB>
+  --no-dev --no-prefix --concurrency --procfile --man

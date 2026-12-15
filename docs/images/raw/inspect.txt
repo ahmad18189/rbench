@@ -1,0 +1,19 @@
+$ rbench self inspect
+{
+  "workspace": "/benches/shots/demo",
+  "python": "/benches/shots/demo/env/bin/python",
+  "python_exists": true,
+  "apps": [
+    "frappe",
+    "erpnext"
+  ],
+  "sites": [
+    "demo.localhost"
+  ],
+  "default_site": null,
+  "selection": {
+    "sites": [],
+    "source": "none",
+    "warning": null
+  }
+}

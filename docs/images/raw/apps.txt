@@ -1,0 +1,7 @@
+$ rbench --site demo.localhost list-apps
+
+frappe  16.66.0 version-16
+erpnext 16.63.0 version-16
+
+$ rbench --site demo.localhost execute frappe.db.count --args '["DocType"]'
+868
