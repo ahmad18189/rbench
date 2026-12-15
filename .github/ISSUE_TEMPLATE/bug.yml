@@ -1,0 +1,50 @@
+name: Something broke or differs from Bench
+description: A command failed, or rbench did something stock Bench does not.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        rbench is a preview. Use it on a test machine, not near production.
+        Please remove passwords, keys and private host names from anything you paste.
+  - type: input
+    id: version
+    attributes:
+      label: rbench version
+      description: Output of `rbench --version`, and the tag or commit you built.
+      placeholder: rbench 0.1.0 (v0.1.0-preview)
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: System
+      description: OS and CPU, Python, Node and MariaDB versions. `rbench self doctor` prints most of this.
+      placeholder: Ubuntu 24.04 x86-64, Python 3.14, Node 24, MariaDB 11.8
+    validations:
+      required: true
+  - type: input
+    id: apps
+    attributes:
+      label: Frappe and apps
+      description: Versions of Frappe and the apps on the bench (`rbench version`).
+      placeholder: frappe 16.66.0, erpnext 16.63.0
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      description: The exact command, what it printed and its exit status.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What stock Bench does
+      description: If you ran the same command with `bench`, paste its output. A difference is only a bug when the two are compared.
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: For a failed update, the output of `rbench update --status` helps.

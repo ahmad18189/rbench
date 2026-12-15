@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: What rbench does differently from Bench, on purpose
+    url: https://github.com/ahmad18189/rbench/blob/main/docs/cli-differences.md
+    about: Check here first; a listed difference is deliberate.
+  - name: A problem in Frappe, ERPNext, CRM or HRMS themselves
+    url: https://github.com/frappe
+    about: rbench does not change the framework or the apps. Report their bugs upstream.

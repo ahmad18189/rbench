@@ -32,15 +32,21 @@ The full walkthrough, with a picture for every step, is the [manual](docs/manual
 ## Install
 
 You need Rust, Python 3.14, Node 24 with Yarn, git, Redis, and a MariaDB server, the same things
-Bench needs. Then, from this folder:
+Bench needs. Then:
 
 ```bash
+git clone --branch v0.1.0-preview https://github.com/ahmad18189/rbench
+cd rbench
 tools/install
 ```
 
 That builds `rbench` and puts it in `~/.local/bin`, where `pip` puts `bench`. It needs no root
 access and writes nothing else. The command is called `rbench` on purpose so it can sit next to
 `bench`; do not rename it to `bench` on a real server.
+
+This is a preview for test machines. `rbench --version` prints the version; if something breaks or
+differs from Bench, [open an issue](https://github.com/ahmad18189/rbench/issues/new/choose) with
+that version and the command's output.
 
 ## Five-minute start
 
