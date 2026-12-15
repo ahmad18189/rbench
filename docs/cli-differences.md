@@ -1,7 +1,15 @@
 # Deliberate differences between `rbench` and Bench 5.31.1
 
-Everything not listed here is meant to behave as the reference does. Each entry is observable in
-`evidence/`.
+Everything not listed here is meant to behave as the reference does. The `rbench` column describes
+what the code does; most entries were observed in the runs recorded under `evidence/`. The Bench
+column comes from those runs where both tools were run, and otherwise from reading the pinned Bench
+5.31.1 source (commit `660bc289`).
+
+Counts: Bench 5.31.1 registers 39 top-level commands under 42 names (`get` is a second name for
+`get-app`; `rm` and `remove` for `remove-app`). `rbench` runs 35 of the 39 itself and refuses 4.
+Bench's `setup` group has 24 subcommands; `rbench` has 11 (`supervisor`, `nginx`, `production`,
+`redis`, `backups`, `procfile`, `config`, `requirements`, `add-domain`, `remove-domain`,
+`sync-domains`) and refuses the other 13.
 
 | Situation | Bench 5.31.1 | `rbench` | Why |
 | --- | --- | --- | --- |
@@ -36,6 +44,7 @@ Everything not listed here is meant to behave as the reference does. Each entry 
 | `update` record | none | a journal per update in `logs/rbench-update`, with one operation ID and the state of every step | SRS UPD-04, UPD-05 |
 | `update` failing before a migration | stops where it is, maintenance mode left on | undoes itself: old commits, packages, config | Nothing irreversible has happened yet, so return to the start |
 | `update` failing during or after a migration | stops where it is, maintenance mode left on, no record of how far it got | stays in maintenance mode, names the failed step and site, offers `--resume` and `--rollback` | SRS UPD-05, UPD-06 |
+| `update --rollback` after a site was migrated | no rollback command | returns the apps to the old commits, reinstalls their requirements and rebuilds if those steps had started; does not touch any database. The migrated sites are named, the bench stays in maintenance mode, and for each one the backup file this update took is printed as a ready `restore` command. Running that restore is left to the operator | A schema change cannot be undone by moving code; restoring data is the operator's decision |
 | `update` and maintenance settings | writes `maintenance_mode` and `pause_scheduler` as 0 at the end | restores the values from before the update | SRS UPD-03: restore the original pause state |
 | Two updates at once | not prevented | second one refused | SRS UPD-03: one owner |
 | `update --restart-systemd` | runs `sudo systemctl` | prints the command | rbench never calls sudo |
@@ -63,18 +72,23 @@ Everything not listed here is meant to behave as the reference does. Each entry 
 | `setup add-domain`, `remove-domain`, `sync-domains` without `--site` | asks at a prompt | refused, exit 2 | No prompt |
 | `setup requirements --dev`, `setup env`, `setup socketio`, `setup manager` | implemented | refused, exit 2 | Not implemented |
 | `setup sudoers`, `fonts`, `firewall`, `ssh-port`, `fail2ban`, `lets-encrypt`, `wildcard-ssl`, `systemd`, `role`, `reload-nginx` | implemented, with sudo | refused, exit 2 | Need root; rbench never calls sudo |
-| `update --rollback` after a site was migrated | no rollback exists | names the backup file this update took for each migrated site, as a ready `restore` command | The operator should not have to find the right file |
 | Hints | none | extra `rbench: hint:` lines on stderr when stderr is a terminal (`RBENCH_HINTS=1`/`0` forces it) | Guidance for operators; piped and scripted output is unchanged |
 | `--help`, `--version` | Bench's own text | rbench's own text | Identifies the implementation |
 
-## Commands with no counterpart in Bench
+## Commands rbench adds under `self`
 
-Kept under `self` so they cannot shadow a framework or app command (Frappe has its own `doctor`).
+Kept under `self` so they cannot shadow a framework or app command. Two of them overlap with
+something that already exists, and are not replacements for it:
+
+- Frappe has its own `doctor`, which reports on background workers. `rbench --site NAME doctor`
+  still runs it. `rbench self doctor` checks the bench instead (see the table).
+- Stock Bench has `bench completions --bash|--zsh`, and `rbench completions` is `rbench`'s version
+  of that command (see the table above). `rbench self completion` only prints the script.
 
 | Command | What it does |
 | --- | --- |
 | `rbench self inspect [--site S]` | Prints the resolved bench, apps, sites and site selection as JSON. Read-only. |
 | `rbench self adopt [--json]` | Looks at an existing bench before rbench is used on it: edited apps, apps on no branch, the Python environment, a release bench, supervisor or systemd setup, custom Procfile entries, config keys that are not Bench's own. Lists what would make an rbench operation refuse. Read-only; exit 1 if there is a blocker. |
-| `rbench self doctor [--json]` | Checks interpreter, git/node/yarn/uv/pkg-config, config syntax, database and Redis reachability, apps against apps.txt, site configs, default site, disk space, write permissions, root. Each problem comes with a fix. Read-only; exit 1 if anything failed. |
+| `rbench self doctor [--json]` | Checks that the bench's Python interpreter runs; that git, node, yarn, uv, pkg-config and `file` are on PATH; JSON syntax of the common and site configs; that the database port and the two Redis ports accept a TCP connection (no login is attempted); apps against apps.txt; the default site; disk space; write permissions; running as root. It does not check installed Python packages. Each problem comes with a fix. Read-only; exit 1 if anything failed. |
 | `rbench self completion bash\|zsh` | Prints a tab-completion script. Completes commands, site names after `--site`, and options of `init`/`get-app`. |
 | `rbench self refresh-commands` | Rebuilds the command list completion uses (`config/rbench-commands.json`). It refreshes by itself when apps.txt changes. |

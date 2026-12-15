@@ -124,10 +124,11 @@ rbench init demo --frappe-branch version-16 --skip-redis-config-generation --ski
 | `--no-procfile` | Do not write a Procfile |
 | `--verbose` | Show the package installer's output |
 
-The result is the same bench stock Bench builds: in a side-by-side run the generated files, both
-apps' git state and the installed Python packages were identical
-([evidence](../evidence/pair-b-ops/README.md)), and so were the Redis configs, Procfile and crontab
-entry of a default `init` ([evidence](../evidence/pair-b-init-default/README.md)).
+In a side-by-side run with stock Bench, everything that was compared matched: the folder layout to
+two levels, five generated files byte for byte, both apps' git state and the list of installed
+Python packages ([evidence](../evidence/pair-b-ops/README.md)), and the Redis configs, Procfile and
+crontab entry of a default `init` ([evidence](../evidence/pair-b-init-default/README.md)). That is
+not a comparison of every file on disk.
 
 ## Add an app
 
@@ -160,8 +161,11 @@ rbench --site demo.localhost migrate
 Site selection follows Bench: `--site NAME` (or `--site all`), then the `FRAPPE_SITE` environment
 variable, then `default_site` in `sites/common_site_config.json`.
 
-All 99 framework and ERPNext commands were compared with stock Bench through `--help`, and 38 were
-run for real ([evidence](../evidence/pair-b-all/README.md)).
+All 99 framework and ERPNext commands were compared with stock Bench through `--help`, which shows
+they are reachable with the same options, not that they work. 38 cases, covering 26 different
+commands, were then executed on an ERPNext site: 32 identical in output and exit status, 2
+differing only in a Python memory address, and 4 compared on exit status alone
+([evidence](../evidence/pair-b-all/README.md)).
 
 ## Run the bench
 
@@ -215,16 +219,18 @@ rbench restart --web
 
 ![rbench restart](images/restart.svg)
 
-On a server managed by supervisor, `restart` runs `supervisorctl restart` for the bench's groups.
-`rbench` never calls `sudo`: when more privileges are needed it prints the exact command for you to
-run. If there is nothing to restart, it says so and exits with status 1.
+On a server managed by supervisor, `restart` runs `supervisorctl restart` for the bench's groups
+(covered by a unit test of group selection; not yet run against a real supervisor).
+`rbench` itself does not call `sudo`: when more privileges are needed it prints the exact command
+for you to run. If there is nothing to restart, it says so and exits with status 1.
 
 ## Update the bench
 
 `rbench update` does what `bench update` does (back up, pull, install requirements, migrate every
 site, build assets, reload), with three additions: every check that can refuse the update runs
 before anything is changed, each step is written to a journal, and an update that fails or is
-interrupted can be continued or undone.
+interrupted can be continued, or have its code and config put back. It does not undo a database
+migration; see [If it fails](#update-the-bench) below.
 
 See the plan first. This changes nothing:
 
@@ -292,7 +298,7 @@ The two files it writes, `config/supervisor.conf` and `config/nginx.conf`, are t
 Bench writes for the same bench ([evidence](../evidence/pair-b-setup/README.md)).
 
 The difference is the last step. `bench setup production` must be run with `sudo`: it installs
-packages and links the files into `/etc` itself. `rbench` never calls `sudo` and installs nothing.
+packages and links the files into `/etc` itself. `rbench` itself does not call `sudo` and installs nothing.
 It prints the handful of commands that need root, and you run them after reading them.
 
 | Command | Writes |
@@ -371,7 +377,9 @@ eval "$(rbench self completion zsh)"
 ```
 
 Then Tab completes command names, site names after `--site`, and the options of `rbench`'s own
-commands. The picture shows what each Tab press offers:
+commands. Stock Bench has completion too (`bench completions --bash` or `--zsh`); `rbench
+completions` is the matching command and writes the script to a file. The picture shows what each
+Tab press offers:
 
 ![What Tab offers](images/completion.svg)
 
@@ -486,7 +494,8 @@ A few of the smaller commands in use:
 | `config/pids/rbench-start.pid` | `start` | Process id of the running manager; removed on exit |
 | `config/rbench-commands.json` | completion | Cached list of framework and app commands |
 
-Everything else in the bench is the same as stock Bench writes it.
+Apart from these, the files that were compared in the recorded runs were the same as stock Bench
+writes them. Not every file in a bench was compared.
 
 ## Limits
 
