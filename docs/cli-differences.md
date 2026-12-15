@@ -21,6 +21,16 @@ Everything not listed here is meant to behave as the reference does. Each entry 
 | `restart` on a development bench | does nothing unless overmind is running, exit 0 | restarts the processes of the running `rbench start` (`--web`: web only) | Useful restart without supervisor |
 | `restart` with nothing to restart | silent, exit 0 | says so, exit 1 | A restart that restarted nothing is a failure |
 | `restart` needing privileges | re-runs `supervisorctl` and `systemctl` under `sudo` | never calls sudo; prints the exact command to run | Privilege escalation stays with the operator |
+| `setup production` and root | must run under sudo; installs ansible, nginx, supervisor, fail2ban; links files into `/etc`; reloads services | writes the two files, prints the commands that need root, installs nothing | rbench never calls sudo and does not install system packages |
+| `setup production` with an nginx problem | writes `supervisor.conf` and changes the config, then fails | finds the problem first and writes nothing | Fail before changing anything |
+| `setup supervisor` / `setup nginx` when the file exists | asks at a prompt | keeps the file unless `--yes` | No prompts in a tool that must run unattended |
+| `setup supervisor` without `supervisorctl` | refuses | writes the file | Writing a file does not need supervisor installed |
+| `setup supervisor` without `redis-server` | writes `command=None ...` | refuses, naming `--skip-redis` | A config that cannot start is not written |
+| Program in `supervisor.conf` | `which bench` | the `rbench` that ran the command | Same rule, different tool |
+| 502 page in `nginx.conf` | inside the installed Bench package | `config/502.html` in the bench | rbench has no package folder |
+| Port conflict in `setup nginx` | Python traceback, exit 1 | one message naming the port and sites, exit 1 | Same outcome, readable |
+| `allow_rate_limiting` in `setup nginx` | crashes (hashing a str) | refuses, says it is not supported | Fail visibly |
+| supervisord permissions check | reads `supervisord.conf` and prints advice | prints the same two settings every time | Not parsing a root-owned file |
 | `update` checks | backs up first, then finds the uncommitted changes and stops | all checks (uncommitted changes, branch, backup folder, major version) run before anything is changed | SRS UPD-01: fail closed before changing code |
 | `update` option combinations | accepts any combination | refuses `--reset` or `--apps` without a pull, and `--no-backup` with a migration unless `--force`; exit 2 | SRS UPD-02 |
 | `update` record | none | a journal per update in `logs/rbench-update`, with one operation ID and the state of every step | SRS UPD-04, UPD-05 |

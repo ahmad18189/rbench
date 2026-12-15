@@ -16,14 +16,15 @@ This manual covers what works today. It is an early build: read [Limits](#limits
 6. [Run the bench](#run-the-bench)
 7. [Restart](#restart)
 8. [Update the bench](#update-the-bench)
-9. [Check the bench's health](#check-the-benchs-health)
-10. [Inspect what rbench resolved](#inspect-what-rbench-resolved)
-11. [Tab completion](#tab-completion)
-12. [Hints and errors](#hints-and-errors)
-13. [Command reference](#command-reference)
-14. [Files rbench writes](#files-rbench-writes)
-15. [Limits](#limits)
-16. [Where to read more](#where-to-read-more)
+9. [Set up production](#set-up-production)
+10. [Check the bench's health](#check-the-benchs-health)
+11. [Inspect what rbench resolved](#inspect-what-rbench-resolved)
+12. [Tab completion](#tab-completion)
+13. [Hints and errors](#hints-and-errors)
+14. [Command reference](#command-reference)
+15. [Files rbench writes](#files-rbench-writes)
+16. [Limits](#limits)
+17. [Where to read more](#where-to-read-more)
 
 All pictures are real output, captured in the project's dev container on a bench with Frappe 16.66.0
 and ERPNext 16.63.0. [How the pictures are made](#how-the-pictures-are-made) is at the end.
@@ -267,6 +268,42 @@ and run `rbench update --resume`.
 This was tried on a real bench with two sites; see
 [evidence/update-trial](../evidence/update-trial/README.md).
 
+## Set up production
+
+In production a bench runs under supervisor (which keeps the processes alive) behind nginx (which
+serves files and passes requests on). `rbench setup` writes both configuration files:
+
+```bash
+rbench setup production frappe
+```
+
+`frappe` is the Linux user the bench runs as.
+
+![rbench setup production](images/setup-production.svg)
+
+The two files it writes, `config/supervisor.conf` and `config/nginx.conf`, are the same text stock
+Bench writes for the same bench ([evidence](../evidence/pair-b-setup/README.md)).
+
+The difference is the last step. `bench setup production` must be run with `sudo`: it installs
+packages and links the files into `/etc` itself. `rbench` never calls `sudo` and installs nothing.
+It prints the handful of commands that need root, and you run them after reading them.
+
+| Command | Writes |
+| --- | --- |
+| `rbench setup supervisor [--user USER] [--skip-redis] [--yes]` | `config/supervisor.conf` |
+| `rbench setup nginx [--logging none\|site\|combined] [--log_format NAME] [--yes]` | `config/nginx.conf` |
+| `rbench setup production USER [--yes]` | both, then prints the root commands |
+| `rbench setup redis` | the Redis config files |
+| `rbench setup backups` | the backup job in your crontab |
+
+An existing file is kept unless you pass `--yes`. Port conflicts between sites and a broken site
+config are found before anything is written.
+
+Each site gets a port unless `dns_multitenant` is set in `common_site_config.json`: the first site
+gets 80, the rest 8001 and up, or the `nginx_port` from the site's own config. With
+`dns_multitenant` every site is served on port 80 by its name, and sites with `ssl_certificate` and
+`ssl_certificate_key` in their config on 443.
+
 ## Check the bench's health
 
 `self doctor` checks the tools, the config, the database and Redis, the apps and sites, disk space
@@ -349,13 +386,14 @@ Commands that are not implemented are refused before anything is changed:
 | `rbench restart` | Restart running processes or supervisor groups | Supervisor path not tried on a real server |
 | `rbench socketio` | Run the realtime server | Implemented |
 | `rbench update` | Update with a journal; `--dry-run`, `--status`, `--resume`, `--rollback` | Tried on a two-site bench; see [Update the bench](#update-the-bench) |
+| `rbench setup supervisor\|nginx\|production\|redis\|backups` | Write production config files | Files compared with stock Bench; other `setup` commands refused |
 | `rbench COMMAND --help` | Options of a command | Implemented for every rbench command |
 | `rbench self doctor` | Health check | Implemented |
 | `rbench self inspect` | Show the resolved bench and site | Implemented |
 | `rbench self completion bash\|zsh` | Print a completion script | bash tried, zsh syntax-checked |
 | `rbench self refresh-commands` | Rebuild the completion command list | Implemented |
 | any framework or app command | Passed to Frappe unchanged | Compared with stock Bench |
-| `setup`, `new-app`, `remove-app`, `switch-to-branch` and 31 more Bench commands | | Refused, not implemented |
+| `new-app`, `remove-app`, `switch-to-branch` and 31 more Bench commands | | Refused, not implemented |
 
 ## Files rbench writes
 
@@ -363,6 +401,7 @@ Commands that are not implemented are refused before anything is changed:
 | --- | --- | --- |
 | `logs/rbench-update/OPERATION.json` | `update` | The journal of one update: plan, old and new commits, state of each step |
 | `config/rbench-update.lock` | `update` | Held while an update runs so two cannot run at once |
+| `config/supervisor.conf`, `config/nginx.conf`, `config/502.html` | `setup` | Production config; `502.html` is the page nginx shows while the bench is down |
 | `logs/rbench.operations.jsonl` | every command that reaches a bench | One line per operation: id, site, command, outcome. Passwords and tokens in arguments are redacted |
 | `config/pids/rbench-start.pid` | `start` | Process id of the running manager; removed on exit |
 | `config/rbench-commands.json` | completion | Cached list of framework and app commands |
@@ -375,7 +414,8 @@ Everything else in the bench is the same as stock Bench writes it.
   specification's target is x86-64, and none of its requirements is marked passed.
 - **Update was tried on one small case.** Two sites, one tiny app, one run. Rollback restores code, not
   site databases. `--restart-systemd` only prints the command.
-- **No production setup.** nginx, supervisor and systemd configuration (`setup ...`) are not implemented.
+- **Production setup stops at root.** The supervisor and nginx files are written; installing the packages,
+  linking the files into `/etc`, systemd units, Let's Encrypt, firewall and fail2ban are not done by `rbench`.
 - **Some init options are refused:** `--ignore-exist`, `--apps_path`, `--clone-from`, `--install-app`, `--dev`.
 - **CRM and HRMS were only smoke-checked.** They install, load and save a record on an rbench bench
   ([evidence](../evidence/four-apps/README.md)); no business flow or app test suite was run.

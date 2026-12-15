@@ -58,6 +58,9 @@ Nothing here is qualified. Five CLI rows in the register are `implemented`; ever
 - ERPNext, CRM and HRMS at their pinned versions installed together on a bench built and run only
   with `rbench`; each app's pages load and each saved a record. Not compared with stock Bench. See
   [evidence/four-apps](evidence/four-apps/README.md).
+- `rbench setup supervisor`, `nginx` and `production`: the generated files were identical to stock
+  Bench's in ten cases, and a site ran under supervisor behind nginx from them. `rbench` prints the
+  root commands and never runs them. See [evidence/pair-b-setup](evidence/pair-b-setup/README.md).
 - `--help` for every `rbench` command, and `tools/install` to put `rbench` in `~/.local/bin` the way
   `pip` does for `bench`.
 - `rbench self doctor` and tab completion exist; they have no counterpart in Bench.
