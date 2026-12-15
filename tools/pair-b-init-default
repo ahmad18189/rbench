@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# ENV-01: `init` with no skip flags, stock Bench and rbench side by side.
+# Compares what each printed, the files each wrote and the crontab entry each added.
+#
+# Usage: tools/pair-b-init-default <stock bench exe> <rbench exe> <frappe repo> <branch> <work dir> <out dir>
+# It replaces the current user's crontab, so run it only in the disposable dev container.
+set -u
+stock=$1 rbench=$2 frappe=$3 branch=$4 work=$5 out=$(realpath -m "$6")
+mkdir -p "$out"
+FILES="Procfile config/redis_cache.conf config/redis_queue.conf config/redis_cache.acl config/redis_queue.acl sites/common_site_config.json patches.txt"
+
+one() { # one <label> <exe>
+	local label=$1 exe=$2 root=$work/$1
+	rm -rf "${root:?}"; mkdir -p "$root"; cd "$root" || exit 2
+	crontab -r 2> /dev/null
+	"$exe" init d --frappe-path "$frappe" --frappe-branch "$branch" --python python3 --skip-assets \
+		> "$out/$label.stdout" 2> "$out/$label.stderr" < /dev/null
+	echo $? > "$out/$label.exit"
+	crontab -l > "$out/$label.crontab" 2>&1
+	# A second init of another bench must add a second job and keep the first.
+	for f in $FILES; do
+		mkdir -p "$out/$label.files/$(dirname "$f")"
+		sed "s#$root#<ROOT>#g" "$root/d/$f" > "$out/$label.files/$f" 2> /dev/null || echo "<missing>" > "$out/$label.files/$f"
+	done
+	sed -i "s#$root#<ROOT>#g; s#Done in [0-9.]*s#Done in <T>s#" "$out/$label.stdout" "$out/$label.stderr"
+	sed -i "s#$root#<ROOT>#g; s#$exe#<EXE>#g" "$out/$label.crontab"
+	(cd "$root/d" && ls -A config config/pids) > "$out/$label.config-listing"
+	# rbench announces the crontab line it adds; that deliberate difference is kept in
+	# rbench.stdout and removed from the copy that is compared.
+	grep -v -A1 "^Added to your crontab" "$out/$label.stdout" | grep -v "^  0 \*/6 \|^--$\|^Added to your crontab" > "$out/$label.stdout-compared"
+	grep -c "^Added to your crontab" "$out/$label.stdout" > "$out/$label.announced"
+}
+one stock "$stock"
+one rbench "$rbench"
+crontab -r 2> /dev/null
+
+fail=0
+same() { if diff -q "$out/stock$1" "$out/rbench$1" > /dev/null; then echo "same  $2"; else echo "DIFF  $2"; fail=1; fi; }
+same .exit "exit status ($(cat "$out/stock.exit")/$(cat "$out/rbench.exit"))"
+same .stdout-compared "stdout (without rbench's crontab announcement)"
+echo "note  crontab line announced on stdout: stock $(cat "$out/stock.announced"), rbench $(cat "$out/rbench.announced")"
+same .stderr stderr
+same .crontab "crontab entry"
+same .config-listing "config folder listing"
+for f in $FILES; do same ".files/$f" "$f"; done
+exit $fail

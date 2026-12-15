@@ -8,7 +8,9 @@ Everything not listed here is meant to behave as the reference does. Each entry 
 | `init` on a path that exists | prints `ERROR: Bench instance already exists`, exit 0 | same message on stderr, exit 1 | A failed operation must not report success to scripts |
 | `get-app` for an app whose folder exists | asks whether to overwrite; aborts without a terminal | refuses, exit 1, changes nothing | Overwrite and reinstall are not implemented; no prompt is offered for something it cannot do |
 | `init` step fails | asks whether to delete the partial bench | leaves it in place and says so, exit 1 | Rollback belongs with the journaled operations (UPD); nothing is deleted implicitly |
-| `init` without `--skip-redis-config-generation` or `--no-backups` | writes redis configs, adds a crontab entry | refuses, exit 2 | Not implemented; refused before anything is created |
+| `init` adding the backup job | adds the line to the crontab silently | adds the same line and prints it | It is a change outside the bench folder |
+| `init` without `redis-server` or `crontab` installed | fails part-way, leaving a partial bench | refuses before creating anything, naming the option that skips it | Fail before changing anything |
+| Command in the backup job | the `bench` executable that ran `init` | the `rbench` executable that ran `init` | Same rule, different tool |
 | `init`/`get-app` options `--dev`, `--apps_path`, `--clone-from`, `--install-app`, `--ignore-exist`, `--overwrite`, `--soft-link`, `--resolve-deps`, `--init-bench`, `--cache-key`, `--compress-artifacts` | implemented | refused, exit 2 | Not implemented |
 | Invalid `--frappe-branch` | detected after the skeleton is written | detected before anything is created | Fail before changing the disk |
 | Package name of an app | pyproject.toml, then setup.cfg, then setup.py | pyproject.toml only | The three v16 apps use pyproject.toml |

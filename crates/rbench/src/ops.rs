@@ -312,9 +312,9 @@ pub(crate) fn to_json(value: &impl serde::Serialize, indent: &[u8]) -> String {
     String::from_utf8(out).expect("serde_json writes UTF-8")
 }
 
-/// The reference Procfile with redis entries skipped
+/// The reference Procfile, with or without the redis entries
 /// (`bench/config/templates/Procfile`, rendered by `bench/config/procfile.py`).
-fn procfile(webserver_port: Option<u64>, skip_watch: bool) -> String {
+fn procfile(webserver_port: Option<u64>, skip_watch: bool, skip_redis: bool) -> String {
     let port = webserver_port
         .map(|port| format!("--port {port}"))
         .unwrap_or_default();
@@ -323,7 +323,12 @@ fn procfile(webserver_port: Option<u64>, skip_watch: bool) -> String {
     } else {
         ""
     };
-    let mut text = String::from("\n");
+    let mut text = String::new();
+    if !skip_redis {
+        text += "\nredis_cache: redis-server config/redis_cache.conf\n";
+        text += "redis_queue: redis-server config/redis_queue.conf\n";
+    }
+    text += "\n";
     text += &format!("\nweb: bench serve  {port}\n\n");
     text += "\nsocketio: bench socketio\n\n";
     if !skip_watch {
@@ -679,13 +684,24 @@ pub fn init(args: &[String]) -> Result<PathBuf, OpError> {
             "usage: rbench init PATH [OPTIONS]".to_owned(),
         ));
     };
-    // The reference would write redis configs and a crontab entry here; rbench does neither yet.
-    for required in ["--skip-redis-config-generation", "--no-backups"] {
-        if !parsed.flag(required) {
-            return Err(OpError::Usage(format!(
-                "rbench init needs {required}: the default behaviour is not implemented yet; nothing was run."
-            )));
-        }
+    // Checked before anything is created: the reference fails half-way through instead.
+    let redis_version = if parsed.flag("--skip-redis-config-generation") {
+        None
+    } else {
+        Some(redis_version().ok_or_else(|| {
+            OpError::Failed(
+                "redis-server was not found, so its config files cannot be written; nothing was created.\n\
+                 Install Redis, or use services that already run with: --skip-redis-config-generation"
+                    .to_owned(),
+            )
+        })?)
+    };
+    if !parsed.flag("--no-backups") && read_crontab().is_err() {
+        return Err(OpError::Failed(
+            "the crontab command is not available, so backups cannot be scheduled; nothing was created.\n\
+             Install cron, or skip the backup schedule with: --no-backups"
+                .to_owned(),
+        ));
     }
     let bench = std::path::absolute(path).map_err(|e| failed(path, e))?;
     if bench.exists() {
@@ -735,7 +751,7 @@ pub fn init(args: &[String]) -> Result<PathBuf, OpError> {
     for dir in bench_workspace::PATHS_IN_BENCH {
         fs::create_dir_all(bench.join(dir)).map_err(|e| failed(dir, e))?;
     }
-    build_bench(&bench, &parsed, frappe_path, branch, python).inspect_err(|_| {
+    build_bench(&bench, &parsed, frappe_path, branch, python, redis_version).inspect_err(|_| {
         eprintln!(
             "ERROR: There was a problem while creating {}; the partial bench was left in place.",
             bench.display()
@@ -751,6 +767,7 @@ fn build_bench(
     frappe_path: &str,
     branch: Option<&str>,
     python: &str,
+    redis_version: Option<f64>,
 ) -> Result<(), OpError> {
     println!("Setting Up Environment");
     if use_uv() {
@@ -785,11 +802,21 @@ fn build_bench(
     )
     .map_err(|e| failed("common_site_config.json", e))?;
 
+    if let Some(version) = redis_version {
+        write_redis_configs(bench, &config, version)?;
+    }
     if !parsed.flag("--no-procfile") {
         let port = config.get("webserver_port").and_then(Value::as_u64);
         let skip_watch = std::env::var("CI").is_ok_and(|value| !value.is_empty());
-        fs::write(bench.join("Procfile"), procfile(port, skip_watch))
-            .map_err(|e| failed("Procfile", e))?;
+        fs::write(
+            bench.join("Procfile"),
+            procfile(
+                port,
+                skip_watch,
+                parsed.flag("--skip-redis-config-generation"),
+            ),
+        )
+        .map_err(|e| failed("Procfile", e))?;
     }
     fs::write(bench.join("patches.txt"), PATCHES_TXT).map_err(|e| failed("patches.txt", e))?;
 
@@ -802,6 +829,203 @@ fn build_bench(
     if !parsed.flag("--skip-assets") {
         build_assets(bench, None)?;
     }
+    if !parsed.flag("--no-backups") {
+        schedule_backups(bench)?;
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------- redis
+
+/// `major.minor` of the installed redis-server, as the reference reads it
+/// (`bench/config/redis.py` get_redis_version): the first `N.N` in the output.
+fn redis_version() -> Option<f64> {
+    let output = Command::new("redis-server")
+        .arg("--version")
+        .output()
+        .ok()?;
+    parse_redis_version(&String::from_utf8_lossy(&output.stdout))
+}
+
+fn parse_redis_version(text: &str) -> Option<f64> {
+    let bytes = text.as_bytes();
+    let mut start = 0;
+    while start < bytes.len() {
+        if bytes[start].is_ascii_digit() {
+            let mut end = start;
+            while end < bytes.len() && bytes[end].is_ascii_digit() {
+                end += 1;
+            }
+            if end + 1 < bytes.len() && bytes[end] == b'.' && bytes[end + 1].is_ascii_digit() {
+                let mut minor = end + 1;
+                while minor < bytes.len() && bytes[minor].is_ascii_digit() {
+                    minor += 1;
+                }
+                return text[start..minor].parse().ok();
+            }
+            start = end;
+        } else {
+            start += 1;
+        }
+    }
+    None
+}
+
+/// 5% of physical memory in MiB, at least 50 (`bench/config/redis.py` get_max_redis_memory).
+fn max_redis_memory() -> u64 {
+    // SAFETY: sysconf only reads system configuration values.
+    let (page, pages) = unsafe {
+        (
+            libc::sysconf(libc::_SC_PAGESIZE),
+            libc::sysconf(libc::_SC_PHYS_PAGES),
+        )
+    };
+    let megabytes = (page.max(0) as f64) * (pages.max(0) as f64) / (1024.0 * 1024.0);
+    ((megabytes * 0.05) as u64).max(50)
+}
+
+fn url_port(config: &BTreeMap<String, Value>, key: &str) -> Result<u64, OpError> {
+    config
+        .get(key)
+        .and_then(Value::as_str)
+        .and_then(|url| url.rsplit(':').next())
+        .and_then(|port| port.trim_end_matches('/').parse().ok())
+        .ok_or_else(|| OpError::Failed(format!("{key} in common_site_config.json has no port")))
+}
+
+/// The two config files as the reference templates render them.
+fn redis_config_texts(
+    config_path: &str,
+    cache_port: u64,
+    queue_port: u64,
+    maxmemory: u64,
+    version: f64,
+) -> (String, String) {
+    let pids = format!("{config_path}/pids");
+    let mut cache = format!(
+        "dbfilename redis_cache.rdb\ndir {pids}\npidfile {pids}/redis_cache.pid\nbind 127.0.0.1\n\
+         port {cache_port}\nmaxmemory {maxmemory}mb\nmaxmemory-policy allkeys-lru\nappendonly no\n"
+    );
+    if version >= 2.2 {
+        cache += "\nsave \"\"\n";
+    }
+    cache += "\n";
+    let mut queue = format!(
+        "dbfilename redis_queue.rdb\ndir {pids}\npidfile {pids}/redis_queue.pid\nbind 127.0.0.1\n\
+         port {queue_port}\n"
+    );
+    if version >= 6.0 {
+        cache += &format!("\naclfile {config_path}/redis_cache.acl\n");
+        queue += &format!("\naclfile {config_path}/redis_queue.acl\n");
+    }
+    (cache, queue)
+}
+
+/// Write `config/redis_cache.conf`, `config/redis_queue.conf` and, for Redis 6
+/// and later, the two ACL files (`bench/config/redis.py` generate_config).
+fn write_redis_configs(
+    bench: &Path,
+    config: &BTreeMap<String, Value>,
+    version: f64,
+) -> Result<(), OpError> {
+    let config_dir = bench.join("config");
+    let maxmemory = config
+        .get("cache_maxmemory")
+        .and_then(Value::as_u64)
+        .unwrap_or_else(max_redis_memory);
+    let (cache, queue) = redis_config_texts(
+        &config_dir.to_string_lossy(),
+        url_port(config, "redis_cache")?,
+        url_port(config, "redis_queue")?,
+        maxmemory,
+        version,
+    );
+    fs::write(config_dir.join("redis_queue.conf"), queue)
+        .map_err(|e| failed("redis_queue.conf", e))?;
+    fs::write(config_dir.join("redis_cache.conf"), cache)
+        .map_err(|e| failed("redis_cache.conf", e))?;
+    fs::create_dir_all(config_dir.join("pids")).map_err(|e| failed("config/pids", e))?;
+    if version >= 6.0 {
+        for name in ["redis_queue.acl", "redis_cache.acl"] {
+            fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(config_dir.join(name))
+                .map_err(|e| failed(name, e))?;
+        }
+    }
+    Ok(())
+}
+
+// -------------------------------------------------------------------- backups
+
+/// The current user's crontab; empty when there is none yet.
+fn read_crontab() -> Result<String, String> {
+    let output = Command::new("crontab")
+        .arg("-l")
+        .output()
+        .map_err(|e| format!("crontab: {e}"))?;
+    if output.status.success() {
+        return Ok(String::from_utf8_lossy(&output.stdout).into_owned());
+    }
+    let message = String::from_utf8_lossy(&output.stderr);
+    if message.contains("no crontab for") {
+        Ok(String::new())
+    } else {
+        Err(format!("crontab -l: {}", message.trim()))
+    }
+}
+
+/// The crontab with the backup job added, or `None` when it is already there
+/// (`bench/bench.py` BenchSetup.backups).
+fn crontab_with_backup(current: &str, bench: &str, program: &str) -> Option<(String, String)> {
+    let command = format!(
+        "cd {bench} && {program} --verbose --site all backup >> {bench}/logs/backup.log 2>&1"
+    );
+    if current.contains(&command) {
+        return None;
+    }
+    let line = format!("0 */6 * * * {command} # bench auto backups set for every 6 hours");
+    let mut text = current.to_owned();
+    if !text.is_empty() && !text.ends_with('\n') {
+        text.push('\n');
+    }
+    // The reference's crontab writer puts an empty line before each job it adds.
+    text.push('\n');
+    text += &line;
+    text.push('\n');
+    Some((text, line))
+}
+
+/// Add a backup of every site, every six hours, to the user's crontab. This
+/// is the one thing `init` changes outside the bench folder, so it is shown.
+fn schedule_backups(bench: &Path) -> Result<(), OpError> {
+    use std::io::Write;
+    let program = std::env::current_exe().map_err(|e| failed("rbench executable", e))?;
+    let current = read_crontab().map_err(OpError::Failed)?;
+    let Some((text, line)) = crontab_with_backup(
+        &current,
+        &bench.to_string_lossy(),
+        &program.to_string_lossy(),
+    ) else {
+        return Ok(());
+    };
+    let mut child = Command::new("crontab")
+        .arg("-")
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .map_err(|e| failed("crontab", e))?;
+    child
+        .stdin
+        .take()
+        .expect("stdin was piped")
+        .write_all(text.as_bytes())
+        .map_err(|e| failed("crontab", e))?;
+    let status = child.wait().map_err(|e| failed("crontab", e))?;
+    if !status.success() {
+        return Err(OpError::Failed(format!("crontab - ended with {status}")));
+    }
+    println!("Added to your crontab (remove it with `crontab -e`):\n  {line}");
     Ok(())
 }
 
@@ -815,13 +1039,51 @@ mod tests {
     }
 
     #[test]
+    fn redis_version_is_the_first_major_minor() {
+        let text = "Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=abc";
+        assert_eq!(parse_redis_version(text), Some(7.0));
+        assert_eq!(parse_redis_version("Redis server v=5.12.1"), Some(5.12));
+        assert_eq!(parse_redis_version("no version here 7"), None);
+    }
+
+    #[test]
+    fn redis_configs_follow_the_reference_templates() {
+        let (cache, queue) = redis_config_texts("/b/config", 13000, 11000, 400, 7.0);
+        assert!(
+            cache.ends_with("appendonly no\n\nsave \"\"\n\n\naclfile /b/config/redis_cache.acl\n")
+        );
+        assert!(cache.contains("\nport 13000\nmaxmemory 400mb\n"));
+        assert!(queue.ends_with("port 11000\n\naclfile /b/config/redis_queue.acl\n"));
+        let (cache, queue) = redis_config_texts("/b/config", 13000, 11000, 400, 5.0);
+        assert!(cache.ends_with("appendonly no\n\nsave \"\"\n\n"));
+        assert!(queue.ends_with("port 11000\n"));
+    }
+
+    #[test]
+    fn backup_job_is_added_once() {
+        let (text, line) =
+            crontab_with_backup("", "/home/u/b", "/home/u/.local/bin/rbench").unwrap();
+        assert_eq!(
+            line,
+            "0 */6 * * * cd /home/u/b && /home/u/.local/bin/rbench --verbose --site all backup >> /home/u/b/logs/backup.log 2>&1 # bench auto backups set for every 6 hours"
+        );
+        assert_eq!(text, format!("\n{line}\n"));
+        assert!(crontab_with_backup(&text, "/home/u/b", "/home/u/.local/bin/rbench").is_none());
+        let (text, _) = crontab_with_backup("MAILTO=a\n", "/x", "rbench").unwrap();
+        assert!(text.starts_with("MAILTO=a\n\n0 */6"));
+    }
+
+    #[test]
     fn procfile_matches_the_reference_rendering() {
         assert_eq!(
-            procfile(Some(8000), false).replace("worker: OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES NO_PROXY=* ", "worker:  "),
+            procfile(Some(8000), false, true).replace("worker: OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES NO_PROXY=* ", "worker:  "),
             "\n\nweb: bench serve  --port 8000\n\n\nsocketio: bench socketio\n\n\nwatch: bench watch\n\n\n\
              schedule: bench schedule\n\nworker:  bench worker 1>> logs/worker.log 2>> logs/worker.error.log\n\n"
         );
-        assert!(!procfile(Some(8000), true).contains("watch"));
+        assert!(!procfile(Some(8000), true, true).contains("watch"));
+        assert!(procfile(Some(8000), false, false).starts_with(
+            "\nredis_cache: redis-server config/redis_cache.conf\nredis_queue: redis-server config/redis_queue.conf\n\n\nweb: bench serve"
+        ));
     }
 
     #[test]
@@ -886,12 +1148,7 @@ mod tests {
 
     #[test]
     fn unimplemented_and_unknown_options_are_usage_errors() {
-        for bad in [
-            args(&["x", "--dev"]),
-            args(&["x", "--nope"]),
-            args(&["x"]),
-            args(&[]),
-        ] {
+        for bad in [args(&["x", "--dev"]), args(&["x", "--nope"]), args(&[])] {
             let err = init(&bad).unwrap_err();
             assert_eq!(err.exit_code(), 2, "{bad:?}: {err}");
         }

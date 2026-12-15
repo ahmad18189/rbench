@@ -52,6 +52,9 @@ Nothing here is qualified. Five CLI rows in the register are `implemented`; ever
   sites, covering refusal before any change, a normal update, a failure on the second site, a killed
   CLI and automatic rollback. One run, one small app. See
   [evidence/update-trial](evidence/update-trial/README.md).
+- Plain `rbench init PATH` works: Redis configs, Redis in the Procfile and the six-hourly backup job
+  in the crontab were identical to stock Bench's in a side-by-side run. See
+  [evidence/pair-b-init-default](evidence/pair-b-init-default/README.md).
 - `--help` for every `rbench` command, and `tools/install` to put `rbench` in `~/.local/bin` the way
   `pip` does for `bench`.
 - `rbench self doctor` and tab completion exist; they have no counterpart in Bench.

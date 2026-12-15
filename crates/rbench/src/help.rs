@@ -18,10 +18,10 @@ Options:
                                   Branch or tag of frappe to clone
   --python TEXT                   Python executable for the environment
                                   [default: python3]
-  --skip-redis-config-generation  Required for now: writing redis configs is not
-                                  implemented
-  --no-backups                    Required for now: scheduling backups is not
-                                  implemented
+  --skip-redis-config-generation  Do not write Redis configs or run Redis from the
+                                  Procfile; for Redis servers that already run
+  --no-backups                    Do not add the six-hourly backup of all sites to
+                                  your crontab
   --skip-assets                   Do not build assets
   --no-procfile                   Do not create a Procfile
   --verbose                       Show the package installer's output

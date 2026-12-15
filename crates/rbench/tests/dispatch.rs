@@ -112,7 +112,7 @@ fn unimplemented_bench_operations_fail_visibly_and_reach_nobody() {
     let Some(bench) = bench_with_helper() else {
         return;
     };
-    for command in ["init", "update", "start"] {
+    for command in ["setup", "new-app", "switch-to-branch"] {
         let output = rbench(&bench.root, &[command, "x"]);
         assert_eq!(output.status.code(), Some(2), "{command}");
         assert!(output.stdout.is_empty(), "{command} reached the helper");

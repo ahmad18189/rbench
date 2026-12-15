@@ -72,7 +72,7 @@ After that, the workflow is the one Bench users know, with benches in your home 
 | Step | Bench | rbench |
 | --- | --- | --- |
 | Install the tool | `pip install frappe-bench` | `tools/install` |
-| Create a bench | `bench init ~/frappe-bench --frappe-branch version-16` | `rbench init ~/frappe-bench --frappe-branch version-16 --skip-redis-config-generation --no-backups` |
+| Create a bench | `bench init ~/frappe-bench --frappe-branch version-16` | `rbench init ~/frappe-bench --frappe-branch version-16` |
 | Go to it | `cd ~/frappe-bench` | same |
 | Add an app | `bench get-app erpnext --branch version-16` | `rbench get-app --branch version-16 https://github.com/frappe/erpnext` |
 | Create a site | `bench new-site mysite.localhost` | `rbench new-site mysite.localhost` |
@@ -91,6 +91,20 @@ home folder does not.
 `init` creates the folder layout, a Python environment, the config files and the Frappe app.
 
 ```bash
+rbench init ~/frappe-bench --frappe-branch version-16
+```
+
+With no other options this does what `bench init` does, including two things outside the code:
+
+- **Redis.** It writes `config/redis_cache.conf` and `config/redis_queue.conf` and adds both to the
+  Procfile, so `rbench start` runs the bench's own Redis. This needs `redis-server` installed.
+- **Backups.** It adds one line to your crontab that backs up every site every six hours, and prints
+  that line. It is the only thing `init` changes outside the bench folder. This needs `crontab`.
+
+If either tool is missing, `init` says so and creates nothing. When Redis already runs elsewhere, as
+in the project's dev container, skip both. That is the command in the picture:
+
+```bash
 rbench init demo --frappe-branch version-16 --skip-redis-config-generation --skip-assets --no-backups
 ```
 
@@ -101,15 +115,16 @@ rbench init demo --frappe-branch version-16 --skip-redis-config-generation --ski
 | `--frappe-path SRC` | Where to clone Frappe from. Default: `https://github.com/frappe/frappe.git` |
 | `--frappe-branch B` (or `--version B`) | Branch or tag of Frappe |
 | `--python EXE` | Interpreter for the environment. Default: `python3` |
-| `--skip-redis-config-generation` | Required for now: writing Redis configs is not implemented |
-| `--no-backups` | Required for now: scheduling backups is not implemented |
+| `--skip-redis-config-generation` | Do not write Redis configs or run Redis from the Procfile |
+| `--no-backups` | Do not add the backup job to your crontab |
 | `--skip-assets` | Do not build JS and CSS during init |
 | `--no-procfile` | Do not write a Procfile |
 | `--verbose` | Show the package installer's output |
 
 The result is the same bench stock Bench builds: in a side-by-side run the generated files, both
 apps' git state and the installed Python packages were identical
-([evidence](../evidence/pair-b-ops/README.md)).
+([evidence](../evidence/pair-b-ops/README.md)), and so were the Redis configs, Procfile and crontab
+entry of a default `init` ([evidence](../evidence/pair-b-init-default/README.md)).
 
 ## Add an app
 
@@ -361,7 +376,7 @@ Everything else in the bench is the same as stock Bench writes it.
 - **Update was tried on one small case.** Two sites, one tiny app, one run. Rollback restores code, not
   site databases. `--restart-systemd` only prints the command.
 - **No production setup.** nginx, supervisor and systemd configuration (`setup ...`) are not implemented.
-- **One way to init.** Redis config generation, backup scheduling and several options are refused.
+- **Some init options are refused:** `--ignore-exist`, `--apps_path`, `--clone-from`, `--install-app`, `--dev`.
 - **Only Frappe and ERPNext were used.** CRM and HRMS have not been fetched or run.
 - **Failure paths are untested.** Network loss, a failed install and an interrupted clone were not tried.
 
