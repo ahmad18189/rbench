@@ -1,0 +1,18 @@
+## stock exit=0 argv=["--site", "erp.localhost", "backup"]
+### stdout
+Backup Summary for erp.localhost at 2026-12-15 18:34:55.371003
+Config  : /benches/cmp/rbench/b/sites/erp.localhost/private/backups/20261215_183454-erp_localhost-site_config_backup.json 273.0B
+Database: /benches/cmp/rbench/b/sites/erp.localhost/private/backups/20261215_183454-erp_localhost-database.sql.gz 997.9KiB
+Backup for Site erp.localhost has been successfully completed
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "backup"]
+### stdout
+Backup Summary for erp.localhost at 2026-12-15 18:34:57.467382
+Config  : /benches/cmp/rbench/b/sites/erp.localhost/private/backups/20261215_183456-erp_localhost-site_config_backup.json 273.0B
+Database: /benches/cmp/rbench/b/sites/erp.localhost/private/backups/20261215_183456-erp_localhost-database.sql.gz 997.9KiB
+Backup for Site erp.localhost has been successfully completed
+
+### stderr
+

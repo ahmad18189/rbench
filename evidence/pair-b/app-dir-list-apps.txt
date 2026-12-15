@@ -1,0 +1,16 @@
+## stock exit=0
+### stdout
+
+frappe 16.66.0 version-16
+
+
+### stderr
+
+## rbench exit=0
+### stdout
+
+frappe 16.66.0 version-16
+
+
+### stderr
+

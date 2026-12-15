@@ -1,0 +1,36 @@
+## stock exit=0 argv=["serve", "--help"]
+### stdout
+Usage: bench  serve [OPTIONS]
+
+  Start development web server
+
+Options:
+  --port INTEGER
+  --profile
+  --proxy          The development server may be run behind a proxy, e.g.
+                   ngrok / localtunnel
+  --noreload
+  --nothreading
+  --with-coverage
+  --help           Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["serve", "--help"]
+### stdout
+Usage: bench  serve [OPTIONS]
+
+  Start development web server
+
+Options:
+  --port INTEGER
+  --profile
+  --proxy          The development server may be run behind a proxy, e.g.
+                   ngrok / localtunnel
+  --noreload
+  --nothreading
+  --with-coverage
+  --help           Show this message and exit.
+
+### stderr
+

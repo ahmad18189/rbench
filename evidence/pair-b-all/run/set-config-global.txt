@@ -1,0 +1,10 @@
+## stock exit=0 argv=["set-config", "-g", "pair_b_probe_global", "1"]
+### stdout
+
+### stderr
+
+## rbench exit=0 argv=["set-config", "-g", "pair_b_probe_global", "1"]
+### stdout
+
+### stderr
+

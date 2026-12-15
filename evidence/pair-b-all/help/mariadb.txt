@@ -1,0 +1,22 @@
+## stock exit=0 argv=["mariadb", "--help"]
+### stdout
+Usage: bench  mariadb [OPTIONS] [EXTRA_ARGS]...
+
+  Enter into mariadb console for a given site.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["mariadb", "--help"]
+### stdout
+Usage: bench  mariadb [OPTIONS] [EXTRA_ARGS]...
+
+  Enter into mariadb console for a given site.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

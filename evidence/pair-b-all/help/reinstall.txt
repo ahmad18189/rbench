@@ -1,0 +1,36 @@
+## stock exit=0 argv=["reinstall", "--help"]
+### stdout
+Usage: bench  reinstall [OPTIONS]
+
+  Reinstall site ie. wipe all data and start over
+
+Options:
+  --admin-password TEXT           Administrator Password for reinstalled site
+  --db-root-username, --mariadb-root-username TEXT
+                                  Root username for MariaDB or PostgreSQL,
+                                  Default is "root"
+  --db-root-password, --mariadb-root-password TEXT
+                                  Root password for MariaDB or PostgreSQL
+  --yes                           Pass --yes to skip confirmation
+  --help                          Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["reinstall", "--help"]
+### stdout
+Usage: bench  reinstall [OPTIONS]
+
+  Reinstall site ie. wipe all data and start over
+
+Options:
+  --admin-password TEXT           Administrator Password for reinstalled site
+  --db-root-username, --mariadb-root-username TEXT
+                                  Root username for MariaDB or PostgreSQL,
+                                  Default is "root"
+  --db-root-password, --mariadb-root-password TEXT
+                                  Root password for MariaDB or PostgreSQL
+  --yes                           Pass --yes to skip confirmation
+  --help                          Show this message and exit.
+
+### stderr
+

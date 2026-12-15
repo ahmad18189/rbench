@@ -1,0 +1,18 @@
+## stock exit=0 argv=["--site", "erp.localhost", "list-apps"]
+### stdout
+
+frappe  16.66.0 version-16
+erpnext 16.63.0 version-16
+
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "list-apps"]
+### stdout
+
+frappe  16.66.0 version-16
+erpnext 16.63.0 version-16
+
+
+### stderr
+

@@ -1,0 +1,60 @@
+## stock exit=0 argv=["backup", "--help"]
+### stdout
+Usage: bench  backup [OPTIONS]
+
+  Backup
+
+Options:
+  --with-files                    Take backup with files
+  -i, --include, --only TEXT      Specify the DocTypes to backup seperated by
+                                  commas
+  -e, --exclude TEXT              Specify the DocTypes to not backup seperated
+                                  by commas
+  --backup-path TEXT              Set path for saving all the files in this
+                                  operation
+  --backup-path-db TEXT           Set path for saving database file
+  --backup-path-files TEXT        Set path for saving public file
+  --backup-path-private-files TEXT
+                                  Set path for saving private file
+  --backup-path-conf TEXT         Set path for saving config file
+  --ignore-backup-conf            Ignore excludes/includes set in config
+  --verbose                       Add verbosity
+  --compress                      Compress private and public files
+  --old-backup-metadata           Use older backup metadata
+  --for-mariadb                   On a SQLite site, write the database as
+                                  MariaDB SQL that can be restored on a
+                                  MariaDB site
+  --help                          Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["backup", "--help"]
+### stdout
+Usage: bench  backup [OPTIONS]
+
+  Backup
+
+Options:
+  --with-files                    Take backup with files
+  -i, --include, --only TEXT      Specify the DocTypes to backup seperated by
+                                  commas
+  -e, --exclude TEXT              Specify the DocTypes to not backup seperated
+                                  by commas
+  --backup-path TEXT              Set path for saving all the files in this
+                                  operation
+  --backup-path-db TEXT           Set path for saving database file
+  --backup-path-files TEXT        Set path for saving public file
+  --backup-path-private-files TEXT
+                                  Set path for saving private file
+  --backup-path-conf TEXT         Set path for saving config file
+  --ignore-backup-conf            Ignore excludes/includes set in config
+  --verbose                       Add verbosity
+  --compress                      Compress private and public files
+  --old-backup-metadata           Use older backup metadata
+  --for-mariadb                   On a SQLite site, write the database as
+                                  MariaDB SQL that can be restored on a
+                                  MariaDB site
+  --help                          Show this message and exit.
+
+### stderr
+

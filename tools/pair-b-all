@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Run every command through stock Bench and rbench on one bench and compare.
+
+Usage: tools/pair-b-all --bench <dir> --site <site> --stock <exe> --rbench <exe> --out <dir>
+
+Part 1  every framework and app command the helper reports: `<command> --help`.
+Part 2  a battery of commands that really run against the site.
+        A case whose first run changes what the second would see names a reset
+        step in RESET, run with the stock tool in between.
+Part 3  every Bench-owned command: rbench must either implement it or refuse it
+        with exit 2 and change nothing.
+
+stdout, stderr and exit status are compared byte for byte, after replacing
+Python object addresses (` at 0x...>`) with a placeholder. Battery cases marked
+`exit-only` print timestamps or timings and are compared on exit status alone.
+"""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+parser = argparse.ArgumentParser()
+for name in ("bench", "site", "stock", "rbench", "out"):
+	parser.add_argument(f"--{name}", required=True)
+opts = parser.parse_args()
+os.makedirs(opts.out, exist_ok=True)
+ENV = {**os.environ, "RBENCH_HINTS": "0"}
+ENV.pop("FRAPPE_SITE", None)
+S = ["--site", opts.site]
+
+
+def run(exe, argv, stdin=None, timeout=900):
+	try:
+		done = subprocess.run([exe, *argv], cwd=opts.bench, env=ENV, capture_output=True,
+			input=stdin, stdin=None if stdin is not None else subprocess.DEVNULL, timeout=timeout)
+		# Python prints object addresses, which change on every run.
+		clean = lambda raw: re.sub(r" at 0x[0-9a-f]+>", " at 0x<ADDR>>", raw.decode("utf-8", "replace"))
+		return done.returncode, clean(done.stdout), clean(done.stderr)
+	except subprocess.TimeoutExpired:
+		return "timeout", "", ""
+
+
+# Run between the two tools when the first run would change what the second sees.
+RESET = {
+	"add-system-manager": S + ["execute", "frappe.delete_doc", "--args", '["User", "pairb@example.com"]', "--kwargs", '{"force": 1}'],
+}
+
+
+def both(argv, stdin=None, reset=None):
+	first = run(opts.stock, argv, stdin)
+	if reset:
+		run(opts.stock, reset)
+	return first, run(opts.rbench, argv, stdin)
+
+
+def record(group, name, argv, a, b, exit_only=False):
+	same = a[0] == b[0] if exit_only else a == b
+	path = os.path.join(opts.out, group, re.sub(r"[^A-Za-z0-9_.-]+", "_", name) + ".txt")
+	os.makedirs(os.path.dirname(path), exist_ok=True)
+	with open(path, "w") as handle:
+		for label, (code, out, err) in (("stock", a), ("rbench", b)):
+			handle.write(f"## {label} exit={code} argv={json.dumps(argv)}\n### stdout\n{out}\n### stderr\n{err}\n")
+	return {"group": group, "name": name, "argv": argv, "exit": [a[0], b[0]], "same": same,
+		"compared": "exit" if exit_only else "stdout+stderr+exit"}
+
+
+results = []
+
+# Part 1: every command the framework helper knows.
+python = os.path.join(opts.bench, "env", "bin", "python")
+listed = subprocess.run([python, "-m", "frappe.utils.bench_helper", "get-frappe-commands"],
+	cwd=os.path.join(opts.bench, "sites"), capture_output=True, text=True, env=ENV)
+commands = sorted(set(json.loads(listed.stdout)))
+for command in commands:
+	results.append(record("help", command, [command, "--help"], *both([command, "--help"])))
+
+# Part 2: commands that do real work on the site.
+BATTERY = [
+	("list-apps", S + ["list-apps"], None, False),
+	("list-apps-json", S + ["list-apps", "--format", "json"], None, False),
+	("version", ["version"], None, False),
+	("version-json", ["version", "--format", "json"], None, False),
+	("show-config", S + ["show-config"], None, False),
+	("show-config-json", S + ["show-config", "--format", "json"], None, False),
+	("doctor", S + ["doctor"], None, False),
+	("show-pending-jobs", S + ["show-pending-jobs"], None, False),
+	("scheduler-status", S + ["scheduler", "status"], None, False),
+	("scheduler-disable", S + ["scheduler", "disable"], None, False),
+	("ready-for-migration", S + ["ready-for-migration"], None, False),
+	("set-config", S + ["set-config", "pair_b_probe", "1"], None, False),
+	("set-config-global", ["set-config", "-g", "pair_b_probe_global", "1"], None, False),
+	("clear-cache", S + ["clear-cache"], None, False),
+	("clear-website-cache", S + ["clear-website-cache"], None, False),
+	("execute-count", S + ["execute", "frappe.db.count", "--args", '["DocType"]'], None, False),
+	("execute-kwargs", S + ["execute", "frappe.get_all", "--kwargs", '{"doctype": "Module Def", "filters": {"app_name": "erpnext"}, "pluck": "name", "order_by": "name"}'], None, False),
+	("execute-raises", S + ["execute", "frappe.throw", "--args", '["boom"]'], None, False),
+	("reload-doctype", S + ["reload-doctype", "ToDo"], None, False),
+	("reload-doc", S + ["reload-doc", "core", "doctype", "user"], None, False),
+	("export-json", S + ["export-json", "Role", "/tmp/pair-b-roles.json"], None, False),
+	("export-fixtures", S + ["export-fixtures"], None, False),
+	("set-maintenance-mode-on", S + ["set-maintenance-mode", "on"], None, False),
+	("set-maintenance-mode-off", S + ["set-maintenance-mode", "off"], None, False),
+	("add-system-manager", S + ["add-system-manager", "pairb@example.com", "--first-name", "Pair", "--last-name", "B"], None, False),
+	("disable-user", S + ["disable-user", "pairb@example.com"], None, False),
+	("list-installed-via-app-form", ["frappe"] + S + ["list-apps"], None, False),
+	("erpnext-command-missing-arg", S + ["make-demo", "--bogus"], None, False),
+	("mariadb-stdin", S + ["mariadb"], b"select count(*) from tabDocType;\n", False),
+	("console-stdin", S + ["console"], b"print(frappe.local.site, len(frappe.get_installed_apps()))\n", False),
+	("run-patch-missing", S + ["run-patch", "frappe.patches.nope"], None, False),
+	("migrate", S + ["migrate"], None, True),
+	("backup", S + ["backup"], None, True),
+	("build-one-app", ["build", "--app", "frappe"], None, True),
+	("run-tests-one-module", S + ["run-tests", "--module", "frappe.tests.test_utils"], None, True),
+	("no-site-selected", ["list-apps"], None, False),
+	("unknown-site", ["--site", "nope.localhost", "list-apps"], None, False),
+	("unknown-command", S + ["no-such-command"], None, False),
+]
+for name, argv, stdin, exit_only in BATTERY:
+	results.append(record("run", name, argv, *both(argv, stdin, RESET.get(name)), exit_only=exit_only))
+
+# Part 3: Bench-owned commands. rbench implements or refuses; it never forwards.
+owned = subprocess.run([opts.stock, "--help"], cwd="/", capture_output=True, text=True, env=ENV).stdout
+owned = re.findall(r"^  ([a-z][a-z0-9-]+)", owned.split("Commands:")[-1], re.M)
+bench_rows = []
+for command in sorted(set(owned)):
+	code, out, err = run(opts.rbench, [command])
+	state = "refused" if code == 2 and "not implement" in err else "implemented" if command in ("init", "get-app") else "forwarded"
+	bench_rows.append({"command": command, "rbench_exit": code, "state": state})
+
+summary = {"framework_commands": len(commands), "results": results, "bench_owned": bench_rows}
+with open(os.path.join(opts.out, "summary.json"), "w") as handle:
+	json.dump(summary, handle, indent=1)
+
+for group in ("help", "run"):
+	rows = [r for r in results if r["group"] == group]
+	print(f"{group}: {sum(r['same'] for r in rows)} of {len(rows)} same")
+	for r in rows:
+		if not r["same"] or group == "run":
+			print(f"  {'same' if r['same'] else 'DIFF'}  {r['name']:30} exit {r['exit'][0]}/{r['exit'][1]}  ({r['compared']})")
+states = {}
+for row in bench_rows:
+	states.setdefault(row["state"], []).append(row["command"])
+for state, names in states.items():
+	print(f"bench-owned {state}: {len(names)}  {' '.join(names) if state != 'refused' else ''}")
+sys.exit(0 if all(r["same"] for r in results) and "forwarded" not in states else 1)

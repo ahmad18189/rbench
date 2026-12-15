@@ -1,0 +1,22 @@
+## stock exit=0 argv=["jupyter", "--help"]
+### stdout
+Usage: bench  jupyter [OPTIONS]
+
+  Start an interactive jupyter notebook
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["jupyter", "--help"]
+### stdout
+Usage: bench  jupyter [OPTIONS]
+
+  Start an interactive jupyter notebook
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

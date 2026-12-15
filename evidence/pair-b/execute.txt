@@ -1,0 +1,12 @@
+## stock exit=0
+### stdout
+pong
+
+### stderr
+
+## rbench exit=0
+### stdout
+pong
+
+### stderr
+

@@ -1,0 +1,9 @@
+[package]
+name = "bench-workspace"
+description = "Bench workspace discovery, config reads and site selection (SRS ENV-01, CLI-01, CLI-04)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true

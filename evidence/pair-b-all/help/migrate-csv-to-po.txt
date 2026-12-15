@@ -1,0 +1,26 @@
+## stock exit=0 argv=["migrate-csv-to-po", "--help"]
+### stdout
+Usage: bench  migrate-csv-to-po [OPTIONS]
+
+  Translation: migrate from CSV files (old) to PO files (new)
+
+Options:
+  --app TEXT     Only migrate for this app. eg: frappe
+  --locale TEXT  Compile translations only for this locale. eg: de
+  --help         Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["migrate-csv-to-po", "--help"]
+### stdout
+Usage: bench  migrate-csv-to-po [OPTIONS]
+
+  Translation: migrate from CSV files (old) to PO files (new)
+
+Options:
+  --app TEXT     Only migrate for this app. eg: frappe
+  --locale TEXT  Compile translations only for this locale. eg: de
+  --help         Show this message and exit.
+
+### stderr
+

@@ -1,0 +1,36 @@
+## stock exit=0 argv=["clear-log-table", "--help"]
+### stdout
+Usage: bench  clear-log-table [OPTIONS]
+
+  If any logtype table grows too large then clearing it with DELETE query is
+  not feasible in reasonable time. This command copies recent data to new
+  table and replaces current table with new smaller table.
+
+  ref: https://mariadb.com/kb/en/big-deletes/#deleting-more-than-half-a-table
+
+Options:
+  --doctype TEXT  Log DocType  [required]
+  --days INTEGER  Keep records for days
+  --no-backup     Do not backup the table
+  --help          Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["clear-log-table", "--help"]
+### stdout
+Usage: bench  clear-log-table [OPTIONS]
+
+  If any logtype table grows too large then clearing it with DELETE query is
+  not feasible in reasonable time. This command copies recent data to new
+  table and replaces current table with new smaller table.
+
+  ref: https://mariadb.com/kb/en/big-deletes/#deleting-more-than-half-a-table
+
+Options:
+  --doctype TEXT  Log DocType  [required]
+  --days INTEGER  Keep records for days
+  --no-backup     Do not backup the table
+  --help          Show this message and exit.
+
+### stderr
+

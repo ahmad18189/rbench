@@ -1,0 +1,36 @@
+## stock exit=0 argv=["run-parallel-tests", "--help"]
+### stdout
+Usage: bench  run-parallel-tests [OPTIONS]
+
+  Refer to https://frappeframework.com/docs
+
+Options:
+  --app TEXT              For App
+  --build-number INTEGER  Build number
+  --total-builds INTEGER  Total number of builds
+  --with-coverage         Build coverage file
+  --use-orchestrator      Use orchestrator to run parallel tests
+  --dry-run               Dont actually run tests
+  --lightmode             Skips all before test setup
+  --help                  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["run-parallel-tests", "--help"]
+### stdout
+Usage: bench  run-parallel-tests [OPTIONS]
+
+  Refer to https://frappeframework.com/docs
+
+Options:
+  --app TEXT              For App
+  --build-number INTEGER  Build number
+  --total-builds INTEGER  Total number of builds
+  --with-coverage         Build coverage file
+  --use-orchestrator      Use orchestrator to run parallel tests
+  --dry-run               Dont actually run tests
+  --lightmode             Skips all before test setup
+  --help                  Show this message and exit.
+
+### stderr
+

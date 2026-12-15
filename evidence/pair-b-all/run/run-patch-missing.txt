@@ -1,0 +1,86 @@
+## stock exit=1 argv=["--site", "erp.localhost", "run-patch", "frappe.patches.nope"]
+### stdout
+Traceback (most recent call last):
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "/benches/cmp/rbench/b/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/benches/cmp/rbench/b/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/cmp/rbench/b/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
+    return callback(*args, **kwargs)
+  File "/benches/cmp/rbench/b/env/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/commands/__init__.py", line 28, in _func
+    ret = f(ctx.obj, *args, **kwargs)
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/commands/site.py", line 780, in run_patch
+    frappe.modules.patch_handler.run_single(module, force=force or context.force)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/modules/patch_handler.py", line 169, in run_single
+    return execute_patch(patchmodule, method, methodargs)
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/modules/patch_handler.py", line 185, in execute_patch
+    _patch = frappe.get_attr(patch)
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/__init__.py", line 1159, in get_attr
+    return getattr(get_module(modulename), methodname)
+                   ~~~~~~~~~~^^^^^^^^^^^^
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/__init__.py", line 858, in get_module
+    return importlib.import_module(modulename)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1411, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1376, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1340, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'frappe.patches.nope'
+
+No module named 'frappe.patches.nope'
+
+### stderr
+
+## rbench exit=1 argv=["--site", "erp.localhost", "run-patch", "frappe.patches.nope"]
+### stdout
+Traceback (most recent call last):
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "/benches/cmp/rbench/b/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/benches/cmp/rbench/b/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/cmp/rbench/b/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
+    return callback(*args, **kwargs)
+  File "/benches/cmp/rbench/b/env/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/commands/__init__.py", line 28, in _func
+    ret = f(ctx.obj, *args, **kwargs)
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/commands/site.py", line 780, in run_patch
+    frappe.modules.patch_handler.run_single(module, force=force or context.force)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/modules/patch_handler.py", line 169, in run_single
+    return execute_patch(patchmodule, method, methodargs)
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/modules/patch_handler.py", line 185, in execute_patch
+    _patch = frappe.get_attr(patch)
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/__init__.py", line 1159, in get_attr
+    return getattr(get_module(modulename), methodname)
+                   ~~~~~~~~~~^^^^^^^^^^^^
+  File "/benches/cmp/rbench/b/apps/frappe/frappe/__init__.py", line 858, in get_module
+    return importlib.import_module(modulename)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1411, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1376, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1340, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'frappe.patches.nope'
+
+No module named 'frappe.patches.nope'
+
+### stderr
+

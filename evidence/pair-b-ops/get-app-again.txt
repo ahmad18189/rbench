@@ -1,0 +1,12 @@
+## stock exit=1 argv=["get-app", "--branch", "version-16", "/benches/mirrors/erpnext", "--skip-assets"]
+### stdout
+A directory for the application 'erpnext' already exists. Do you want to continue and overwrite it? [y/N]: 
+### stderr
+Aborted!
+
+## rbench exit=1 argv=["get-app", "--branch", "version-16", "/benches/mirrors/erpnext", "--skip-assets"]
+### stdout
+
+### stderr
+rbench: A directory for the application 'erpnext' already exists; rbench does not overwrite it.
+

@@ -1,0 +1,22 @@
+## stock exit=0 argv=["migrate-to", "--help"]
+### stdout
+Usage: bench  migrate-to [OPTIONS]
+
+  Migrates site to the specified provider
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["migrate-to", "--help"]
+### stdout
+Usage: bench  migrate-to [OPTIONS]
+
+  Migrates site to the specified provider
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

@@ -1,0 +1,397 @@
+//! `rbench`: the Rust Bench CLI (SRS p.5, CLI-01..06).
+//!
+//! Current scope is the first engineering milestone (SRS p.31): resolve the
+//! workspace, classify the command, and hand framework and app commands to
+//! `python -m frappe.utils.bench_helper frappe <argv>` exactly as given.
+
+mod admin;
+mod dispatch;
+mod ops;
+mod supervise;
+
+use bench_protocol::{baseline_version, OperationRecord, Outcome, Stage};
+use bench_workspace::{select_sites, SiteSelection, Workspace};
+use serde_json::json;
+use std::ffi::OsString;
+use std::fs::OpenOptions;
+use std::io::Write;
+use std::process::{Command, ExitCode};
+
+/// Counts handoffs between this executable and the helper so a
+/// PATH-dependent loop stops instead of recursing forever (CLI-02).
+const DEPTH_ENV: &str = "RBENCH_DISPATCH_DEPTH";
+const MAX_DEPTH: u32 = 8;
+/// Lets the helper side correlate its work with the CLI's record (NFR-06).
+const OPERATION_ENV: &str = "RBENCH_OPERATION_ID";
+const HELPER_MODULE: &str = "frappe.utils.bench_helper";
+const OPERATIONS_LOG: &str = "rbench.operations.jsonl";
+
+const USAGE: &str = "\
+Usage: rbench [--site SITE] [--verbose] [--profile] [--force] COMMAND [ARGS]...
+
+  Rust replacement for the Bench CLI. Framework and app commands are passed
+  to the workspace's frappe helper unchanged.
+
+Options:
+  --version  Show the implementation version and the compatibility target.
+  --help     Show this message.
+
+Commands owned by rbench:
+  init PATH     Create a bench: environment, config, Procfile and the frappe app.
+  get-app SRC   Clone an app into this bench and install it into the environment.
+  start         Run this bench's Procfile (web, socketio, watch, schedule, worker).
+  restart       Restart the processes of a running `rbench start`, or supervisor groups.
+  self inspect  Print the resolved workspace, apps, sites and site selection as JSON.
+  self doctor   Check this bench's tools, services, apps, sites, disk and permissions.
+  self completion bash|zsh
+                Print a tab-completion script; load it with eval in your shell profile.";
+
+fn main() -> ExitCode {
+    let raw: Vec<OsString> = std::env::args_os().skip(1).collect();
+    let args: Vec<String> = raw
+        .iter()
+        .map(|arg| arg.to_string_lossy().into_owned())
+        .collect();
+    match run(&raw, &args) {
+        Ok(code) => code,
+        Err(message) => {
+            eprintln!("rbench: {message}");
+            ExitCode::from(1)
+        }
+    }
+}
+
+fn run(raw: &[OsString], args: &[String]) -> Result<ExitCode, String> {
+    match args.first().map(String::as_str) {
+        None | Some("--help") => return help(),
+        Some("--version") => {
+            println!("rbench {}", env!("CARGO_PKG_VERSION"));
+            println!(
+                "compatibility target: bench {}",
+                baseline_version("bench").unwrap_or_else(|| "unknown".to_owned())
+            );
+            return Ok(ExitCode::SUCCESS);
+        }
+        Some("self") => return self_command(&args[1..]),
+        _ => {}
+    }
+
+    let workspace = current_workspace();
+    let apps = match &workspace {
+        Ok(workspace) => workspace.apps().unwrap_or_default(),
+        Err(_) => Vec::new(),
+    };
+    let scan = dispatch::scan_args(args, &apps);
+
+    if let Some(command) = scan.command.as_deref() {
+        if matches!(command, "start" | "restart" | "socketio") {
+            let rest = args
+                .iter()
+                .position(|arg| arg == command)
+                .map_or(&[][..], |index| &args[index + 1..]);
+            let workspace = workspace?;
+            let result = match command {
+                "start" => supervise::start(&workspace, rest),
+                "restart" => supervise::restart(&workspace, rest).map(|()| 0),
+                _ => Err(supervise::socketio(&workspace)),
+            };
+            return Ok(match result {
+                Ok(code) => ExitCode::from(code),
+                Err(err) => {
+                    eprintln!("rbench: {err}");
+                    ExitCode::from(err.exit_code())
+                }
+            });
+        }
+        if matches!(command, "init" | "get-app") {
+            let rest = args
+                .iter()
+                .position(|arg| arg == command)
+                .map_or(&[][..], |index| &args[index + 1..]);
+            return Ok(native_operation(command, rest, args, workspace.ok()));
+        }
+        if dispatch::is_bench_operation(command) {
+            eprintln!(
+                "rbench: `{command}` is a Bench operation that rbench does not implement yet; \
+                 nothing was run."
+            );
+            return Ok(ExitCode::from(2));
+        }
+    }
+
+    forward_to_framework(&workspace?, raw, args, scan.site.as_deref())
+}
+
+/// Run an operation rbench implements itself and record how it ended.
+fn native_operation(
+    command: &str,
+    rest: &[String],
+    args: &[String],
+    workspace: Option<Workspace>,
+) -> ExitCode {
+    let result = match (command, &workspace) {
+        ("init", _) => ops::init(rest).map(Some),
+        (_, Some(workspace)) => ops::get_app(workspace.root(), rest).map(|()| None),
+        (_, None) => Err(ops::OpError::Failed(format!(
+            "{} is not a valid bench directory.",
+            std::env::current_dir().unwrap_or_default().display()
+        ))),
+    };
+    let created = result.as_ref().ok().cloned().flatten();
+    let target = created
+        .and_then(|root| Workspace::discover(&root).ok())
+        .or(workspace);
+    let mut record = OperationRecord::new("rbench", None, args);
+    record.stage = Stage::Finished;
+    record.provider = bench_protocol::Provider::Replacement;
+    let code = match &result {
+        Ok(_) => {
+            record.outcome = Outcome::Succeeded;
+            ExitCode::SUCCESS
+        }
+        Err(err) => {
+            eprintln!("rbench: {err}");
+            record.outcome = Outcome::Failed;
+            record.error_class = Some(format!("exit-{}", err.exit_code()));
+            ExitCode::from(err.exit_code())
+        }
+    };
+    // A usage error changed nothing, so there is nothing to record.
+    if let (Some(workspace), false) = (&target, matches!(result, Err(ops::OpError::Usage(_)))) {
+        log_operation(workspace, &record);
+    }
+    code
+}
+
+/// Extra guidance for a person at a terminal; the framework still reports the error itself.
+fn hint_unknown_site(workspace: &Workspace, site_flag: Option<&str>) {
+    let (Some(site), true) = (site_flag, dispatch::hints_enabled()) else {
+        return;
+    };
+    let sites = workspace.sites().unwrap_or_default();
+    if site == "all" || sites.iter().any(|known| known == site) {
+        return;
+    }
+    match dispatch::suggest(site, sites.iter().map(String::as_str)) {
+        Some(close) => eprintln!("rbench: hint: no site named {site} here. Did you mean {close}?"),
+        None if sites.is_empty() => eprintln!(
+            "rbench: hint: this bench has no sites yet. Create one with: rbench new-site <name>"
+        ),
+        None => eprintln!(
+            "rbench: hint: no site named {site} here. Sites in this bench: {}",
+            sites.join(", ")
+        ),
+    }
+}
+
+fn current_workspace() -> Result<Workspace, String> {
+    let cwd = std::env::current_dir()
+        .map_err(|err| format!("cannot read the working directory: {err}"))?;
+    Workspace::discover(&cwd).map_err(|err| {
+        if dispatch::hints_enabled() {
+            format!("{err}\nrbench: hint: cd into a bench folder, or create one with: rbench init <folder>")
+        } else {
+            err.to_string()
+        }
+    })
+}
+
+fn selection_for(workspace: &Workspace, site_flag: Option<&str>) -> Result<SiteSelection, String> {
+    let env_site = std::env::var("FRAPPE_SITE").ok();
+    select_sites(workspace, site_flag, env_site.as_deref()).map_err(|err| err.to_string())
+}
+
+fn forward_to_framework(
+    workspace: &Workspace,
+    raw: &[OsString],
+    args: &[String],
+    site_flag: Option<&str>,
+) -> Result<ExitCode, String> {
+    let depth = std::env::var(DEPTH_ENV)
+        .ok()
+        .and_then(|value| value.parse::<u32>().ok())
+        .unwrap_or(0);
+    if depth >= MAX_DEPTH {
+        return Err(format!(
+            "refusing to dispatch: {depth} nested handoffs between rbench and the frappe helper \
+             (is `bench` on PATH pointing back at rbench?)"
+        ));
+    }
+
+    let python = workspace.python();
+    if !python.exists() {
+        return Err(format!(
+            "workspace interpreter {} does not exist",
+            python.display()
+        ));
+    }
+
+    hint_unknown_site(workspace, site_flag);
+    let selection = selection_for(workspace, site_flag)?;
+    let site = match (site_flag, selection.sites.as_slice()) {
+        (Some("all"), _) => Some("all".to_owned()),
+        (_, [site]) => Some(site.clone()),
+        _ => None,
+    };
+    let mut record = OperationRecord::new("rbench", site, args);
+    record.stage = Stage::Dispatched;
+    log_operation(workspace, &record);
+
+    let mut command = Command::new(&python);
+    command
+        .arg("-m")
+        .arg(HELPER_MODULE)
+        .arg("frappe")
+        .args(raw)
+        .current_dir(workspace.sites_dir())
+        .env(DEPTH_ENV, (depth + 1).to_string())
+        .env(OPERATION_ENV, &record.operation_id);
+    hand_over(command)
+}
+
+/// Replace this process with the helper, as the reference does with
+/// `os.execv`. Streams, signals and the exit status then belong to the helper
+/// alone, so the record written above stays at `dispatched`: recording the
+/// outcome needs a supervising parent, which arrives with the CMD work.
+#[cfg(unix)]
+fn hand_over(mut command: Command) -> Result<ExitCode, String> {
+    use std::os::unix::process::CommandExt;
+    let err = command.exec();
+    Err(format!(
+        "cannot start {}: {err}",
+        command.get_program().to_string_lossy()
+    ))
+}
+
+#[cfg(not(unix))]
+fn hand_over(mut command: Command) -> Result<ExitCode, String> {
+    let status = command
+        .status()
+        .map_err(|err| format!("cannot start the frappe helper: {err}"))?;
+    Ok(ExitCode::from(
+        status.code().unwrap_or(1).clamp(0, 255) as u8
+    ))
+}
+
+fn log_operation(workspace: &Workspace, record: &OperationRecord) {
+    let path = workspace.logs_dir().join(OPERATIONS_LOG);
+    let written = serde_json::to_string(record)
+        .map_err(std::io::Error::other)
+        .and_then(|line| {
+            let mut file = OpenOptions::new().create(true).append(true).open(&path)?;
+            writeln!(file, "{line}")
+        });
+    if let Err(err) = written {
+        eprintln!("rbench: warning: cannot write {}: {err}", path.display());
+    }
+}
+
+fn help() -> Result<ExitCode, String> {
+    println!("{USAGE}");
+    if let Ok(workspace) = current_workspace() {
+        let output = Command::new(workspace.python())
+            .arg("-m")
+            .arg(HELPER_MODULE)
+            .arg("get-frappe-help")
+            .current_dir(workspace.sites_dir())
+            .output();
+        if let Ok(output) = output {
+            let text = String::from_utf8_lossy(&output.stdout);
+            if let Some((_, commands)) = text.split_once("Commands:") {
+                println!("\n\nFramework commands:\n{commands}");
+            }
+        }
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn self_command(args: &[String]) -> Result<ExitCode, String> {
+    let rest = args.get(1..).unwrap_or_default();
+    match args.first().map(String::as_str) {
+        Some("inspect") => inspect(rest),
+        Some("doctor") => {
+            let workspace = current_workspace()?;
+            let checks = admin::doctor(&workspace);
+            if rest.iter().any(|arg| arg == "--json") {
+                let report = admin::doctor_json(&workspace, &checks);
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(|err| err.to_string())?
+                );
+            } else {
+                print!("{}", admin::doctor_text(&workspace, &checks));
+            }
+            let failed = checks.iter().any(|c| c.level == admin::Level::Fail);
+            Ok(ExitCode::from(u8::from(failed)))
+        }
+        Some("completion") => match rest
+            .first()
+            .and_then(|shell| admin::completion_script(shell))
+        {
+            Some(script) => {
+                print!("{script}");
+                Ok(ExitCode::SUCCESS)
+            }
+            None => {
+                eprintln!("usage: rbench self completion bash|zsh");
+                Ok(ExitCode::from(2))
+            }
+        },
+        // Called by the shell on every Tab: print candidates, never an error.
+        Some("complete") => {
+            let index = rest.first().and_then(|n| n.parse().ok()).unwrap_or(0);
+            let words = rest.get(1..).unwrap_or_default();
+            let (sites, apps, framework) = match current_workspace() {
+                Ok(workspace) => (
+                    workspace.sites().unwrap_or_default(),
+                    workspace.apps().unwrap_or_default(),
+                    admin::framework_commands(&workspace),
+                ),
+                Err(_) => Default::default(),
+            };
+            for candidate in admin::complete(index, words, &sites, &apps, &framework) {
+                println!("{candidate}");
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Some("refresh-commands") => {
+            let workspace = current_workspace()?;
+            let _ = std::fs::remove_file(workspace.root().join("config/rbench-commands.json"));
+            let count = admin::framework_commands(&workspace).len();
+            println!("{count} framework and app commands cached");
+            Ok(ExitCode::from(u8::from(count == 0)))
+        }
+        _ => {
+            eprintln!(
+                "usage: rbench self inspect|doctor [--json]|completion bash|zsh|refresh-commands"
+            );
+            Ok(ExitCode::from(2))
+        }
+    }
+}
+
+/// Read-only inspection (first slice of ENV-02): writes nothing, not even the operations log.
+fn inspect(args: &[String]) -> Result<ExitCode, String> {
+    let workspace = current_workspace()?;
+    let site_flag = dispatch::scan_args(args, &[]).site;
+    let selection = selection_for(&workspace, site_flag.as_deref())?;
+    let python = workspace.python();
+    let report = json!({
+        "workspace": workspace.root().display().to_string(),
+        "python": python.display().to_string(),
+        "python_exists": python.exists(),
+        "apps": workspace.apps().map_err(|err| err.to_string())?,
+        "sites": workspace.sites().map_err(|err| err.to_string())?,
+        "default_site": workspace.default_site().map_err(|err| err.to_string())?,
+        "selection": {
+            "sites": selection.sites,
+            "source": selection.source.as_str(),
+            "warning": selection.warning,
+        },
+    });
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&report).map_err(|err| err.to_string())?
+    );
+    Ok(ExitCode::SUCCESS)
+}

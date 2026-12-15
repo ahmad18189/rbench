@@ -1,0 +1,263 @@
+[
+ {
+  "case": "root-list-apps",
+  "requirement": "CLI-01",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "--site",
+   "trial.localhost",
+   "list-apps"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ },
+ {
+  "case": "sites-dir-list-apps",
+  "requirement": "CLI-01",
+  "cwd": "sites",
+  "env": {},
+  "argv": [
+   "--site",
+   "trial.localhost",
+   "list-apps"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ },
+ {
+  "case": "app-dir-list-apps",
+  "requirement": "CLI-01",
+  "cwd": "apps/frappe/frappe",
+  "env": {},
+  "argv": [
+   "--site",
+   "trial.localhost",
+   "list-apps"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ },
+ {
+  "case": "version",
+  "requirement": "CLI-03",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "version"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ },
+ {
+  "case": "site-all",
+  "requirement": "CLI-04",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "--site",
+   "all",
+   "list-apps"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ },
+ {
+  "case": "env-site",
+  "requirement": "CLI-04",
+  "cwd": ".",
+  "env": {
+   "FRAPPE_SITE": "trial.localhost"
+  },
+  "argv": [
+   "list-apps"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ },
+ {
+  "case": "flag-beats-env",
+  "requirement": "CLI-04",
+  "cwd": ".",
+  "env": {
+   "FRAPPE_SITE": "nope.localhost"
+  },
+  "argv": [
+   "--site",
+   "trial.localhost",
+   "list-apps"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ },
+ {
+  "case": "no-site-selected",
+  "requirement": "CLI-04",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "list-apps"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ },
+ {
+  "case": "unknown-site",
+  "requirement": "CLI-04",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "--site",
+   "nope.localhost",
+   "list-apps"
+  ],
+  "exit": {
+   "stock": 2,
+   "rbench": 2
+  },
+  "differs": []
+ },
+ {
+  "case": "unknown-command",
+  "requirement": "CLI-02",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "no-such-command"
+  ],
+  "exit": {
+   "stock": 2,
+   "rbench": 2
+  },
+  "differs": []
+ },
+ {
+  "case": "app-group-form",
+  "requirement": "CLI-05",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "frappe",
+   "--site",
+   "trial.localhost",
+   "list-apps"
+  ],
+  "exit": {
+   "stock": 2,
+   "rbench": 2
+  },
+  "differs": []
+ },
+ {
+  "case": "verbose-flag",
+  "requirement": "CLI-06",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "--verbose",
+   "--site",
+   "trial.localhost",
+   "list-apps"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ },
+ {
+  "case": "execute",
+  "requirement": "CLI-06",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "--site",
+   "trial.localhost",
+   "execute",
+   "frappe.ping"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ },
+ {
+  "case": "execute-utf8-spaces",
+  "requirement": "CLI-06",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "--site",
+   "trial.localhost",
+   "execute",
+   "frappe.utils.cstr",
+   "--args",
+   "[\"two words \\u0634\\u0631\\u0643\\u0629 \\u0130stanbul\"]"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ },
+ {
+  "case": "execute-raises",
+  "requirement": "CLI-06",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "--site",
+   "trial.localhost",
+   "execute",
+   "frappe.throw",
+   "--args",
+   "[\"boom\"]"
+  ],
+  "exit": {
+   "stock": 1,
+   "rbench": 1
+  },
+  "differs": []
+ },
+ {
+  "case": "migrate",
+  "requirement": "CLI-02",
+  "cwd": ".",
+  "env": {},
+  "argv": [
+   "--site",
+   "trial.localhost",
+   "migrate"
+  ],
+  "exit": {
+   "stock": 0,
+   "rbench": 0
+  },
+  "differs": []
+ }
+]

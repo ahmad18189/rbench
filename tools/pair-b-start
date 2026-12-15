@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""CMD/OPS: run a bench with stock `bench start` and with `rbench start` and
+compare what a client and an operator can observe.
+
+Usage: tools/pair-b-start --bench <dir> --site <site> --stock <exe> --rbench <exe> --out <dir>
+
+Stock runs with its own bin directory on PATH (honcho and `bench` live there).
+rbench runs with that directory removed from PATH, so nothing can fall back to
+the stock tool.
+"""
+
+import argparse
+import http.client
+import json
+import os
+import re
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+parser = argparse.ArgumentParser()
+for name in ("bench", "site", "stock", "rbench", "out"):
+	parser.add_argument(f"--{name}", required=True)
+opts = parser.parse_args()
+os.makedirs(opts.out, exist_ok=True)
+stock_bin = os.path.dirname(opts.stock)
+config = json.load(open(os.path.join(opts.bench, "sites", "common_site_config.json")))
+WEB, SOCKETIO = config["webserver_port"], config["socketio_port"]
+
+
+def http_get(path):
+	try:
+		conn = http.client.HTTPConnection("127.0.0.1", WEB, timeout=20)
+		conn.request("GET", path, headers={"Host": opts.site})
+		response = conn.getresponse()
+		return response.status, response.read()[:200].decode("utf-8", "replace")
+	except OSError as error:
+		return None, type(error).__name__
+
+
+def port_open(port):
+	with socket.socket() as probe:
+		probe.settimeout(1)
+		return probe.connect_ex(("127.0.0.1", port)) == 0
+
+
+def wait_for(check, seconds):
+	deadline = time.monotonic() + seconds
+	while time.monotonic() < deadline:
+		if check():
+			return True
+		time.sleep(1)
+	return False
+
+
+def bench_processes():
+	found = []
+	for pid in filter(str.isdigit, os.listdir("/proc")):
+		try:
+			if os.readlink(f"/proc/{pid}/cwd").startswith(opts.bench):
+				found.append(open(f"/proc/{pid}/cmdline").read().replace("\0", " ").strip()[:80])
+		except OSError:
+			pass
+	return found
+
+
+def trial(label, exe):
+	paths = [p for p in os.environ["PATH"].split(":") if p != stock_bin]
+	env = {**os.environ, "PATH": ":".join(([stock_bin] if label == "stock" else []) + paths), "RBENCH_HINTS": "0"}
+	log_path = os.path.join(opts.out, f"{label}.log")
+	result = {"leftover_before": len(bench_processes())}
+	with open(log_path, "wb") as log:
+		manager = subprocess.Popen([exe, "start"], cwd=opts.bench, env=env, stdout=log, stderr=subprocess.STDOUT,
+			stdin=subprocess.DEVNULL, start_new_session=True)
+		result["web_up"] = wait_for(lambda: http_get("/api/method/ping")[0] == 200, 120)
+		result["ping"] = http_get("/api/method/ping")
+		result["login_page_status"] = http_get("/login")[0]
+		result["missing_method_status"] = http_get("/api/method/no.such.method")[0]
+		result["socketio_port_open"] = wait_for(lambda: port_open(SOCKETIO), 30)
+		doctor = lambda: subprocess.run([exe, "--site", opts.site, "doctor"], cwd=opts.bench, env=env,
+			capture_output=True, text=True).stdout
+		result["worker_online"] = wait_for(lambda: "Workers online: 1" in doctor(), 60)
+		result["still_running_after_checks"] = manager.poll() is None
+
+		if label == "rbench":
+			subprocess.run([exe, "restart", "--web"], cwd=opts.bench, env=env, capture_output=True)
+			time.sleep(2)
+			result["web_up_after_restart"] = wait_for(lambda: http_get("/api/method/ping")[0] == 200, 120)
+
+		started = time.monotonic()
+		os.killpg(manager.pid, signal.SIGINT)
+		try:
+			result["exit_after_sigint"] = manager.wait(60)
+		except subprocess.TimeoutExpired:
+			os.killpg(manager.pid, signal.SIGKILL)
+			result["exit_after_sigint"] = "timeout"
+		result["seconds_to_stop"] = round(time.monotonic() - started, 1)
+	time.sleep(2)
+	result["web_port_closed"] = not port_open(WEB)
+	result["leftover_processes"] = bench_processes()
+	text = open(log_path, errors="replace").read()
+	result["processes_started"] = sorted(set(re.findall(r"\b([a-z_]+\.\d+) started", text)))
+	result["web_pids"] = re.findall(r"web\.1 started \(pid=(\d+)\)", text)
+	return result
+
+
+results = {"stock": trial("stock", opts.stock), "rbench": trial("rbench", opts.rbench)}
+with open(os.path.join(opts.out, "summary.json"), "w") as handle:
+	json.dump(results, handle, indent=1)
+COMPARED = ["web_up", "ping", "login_page_status", "missing_method_status", "socketio_port_open", "worker_online",
+	"still_running_after_checks", "exit_after_sigint", "web_port_closed", "leftover_processes", "processes_started"]
+same = True
+for key in COMPARED:
+	a, b = results["stock"][key], results["rbench"][key]
+	same &= a == b
+	print(f"{'same' if a == b else 'DIFF'}  {key:28} stock={a!r}  rbench={b!r}")
+for key in ("seconds_to_stop", "web_up_after_restart", "web_pids"):
+	print(f"info  {key:28} stock={results['stock'].get(key)!r}  rbench={results['rbench'].get(key)!r}")
+sys.exit(0 if same else 1)

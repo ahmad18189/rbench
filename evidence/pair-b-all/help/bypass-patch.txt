@@ -1,0 +1,26 @@
+## stock exit=0 argv=["bypass-patch", "--help"]
+### stdout
+Usage: bench  bypass-patch [OPTIONS] PATCH_NAME
+
+  Bypass a patch permanently instead of migrating using the --skip-failing
+  flag.
+
+Options:
+  -y, --yes  Pass --yes to skip confirmation
+  --help     Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["bypass-patch", "--help"]
+### stdout
+Usage: bench  bypass-patch [OPTIONS] PATCH_NAME
+
+  Bypass a patch permanently instead of migrating using the --skip-failing
+  flag.
+
+Options:
+  -y, --yes  Pass --yes to skip confirmation
+  --help     Show this message and exit.
+
+### stderr
+

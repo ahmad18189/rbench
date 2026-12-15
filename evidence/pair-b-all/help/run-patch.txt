@@ -1,0 +1,24 @@
+## stock exit=0 argv=["run-patch", "--help"]
+### stdout
+Usage: bench  run-patch [OPTIONS] MODULE
+
+  Run a particular patch
+
+Options:
+  --force
+  --help   Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["run-patch", "--help"]
+### stdout
+Usage: bench  run-patch [OPTIONS] MODULE
+
+  Run a particular patch
+
+Options:
+  --force
+  --help   Show this message and exit.
+
+### stderr
+

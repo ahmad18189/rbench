@@ -1,0 +1,26 @@
+## stock exit=0 argv=["update-translations", "--help"]
+### stdout
+Usage: bench  update-translations [OPTIONS] LANG UNTRANSLATED_FILE
+                                  TRANSLATED_FILE
+
+  Update translated strings
+
+Options:
+  --app TEXT
+  --help      Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["update-translations", "--help"]
+### stdout
+Usage: bench  update-translations [OPTIONS] LANG UNTRANSLATED_FILE
+                                  TRANSLATED_FILE
+
+  Update translated strings
+
+Options:
+  --app TEXT
+  --help      Show this message and exit.
+
+### stderr
+

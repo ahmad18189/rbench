@@ -1,0 +1,22 @@
+## stock exit=0 argv=["export-doc", "--help"]
+### stdout
+Usage: bench  export-doc [OPTIONS] DOCTYPE DOCNAME
+
+  Export a single document to csv
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["export-doc", "--help"]
+### stdout
+Usage: bench  export-doc [OPTIONS] DOCTYPE DOCNAME
+
+  Export a single document to csv
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

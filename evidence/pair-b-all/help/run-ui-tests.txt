@@ -1,0 +1,34 @@
+## stock exit=0 argv=["run-ui-tests", "--help"]
+### stdout
+Usage: bench  run-ui-tests [OPTIONS] APP [RUNNERARGS]...
+
+  Run UI tests with Playwright, or with Cypress for apps that still have a
+  cypress config
+
+Options:
+  --headless            Run UI Test in headless mode
+  --browser TEXT        Browser to run tests in: chromium, firefox or webkit
+  --parallel-site TEXT  Additional site to run tests on in parallel. Each site
+                        gets its own worker
+  --spec FILE           Spec file to run
+  --help                Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["run-ui-tests", "--help"]
+### stdout
+Usage: bench  run-ui-tests [OPTIONS] APP [RUNNERARGS]...
+
+  Run UI tests with Playwright, or with Cypress for apps that still have a
+  cypress config
+
+Options:
+  --headless            Run UI Test in headless mode
+  --browser TEXT        Browser to run tests in: chromium, firefox or webkit
+  --parallel-site TEXT  Additional site to run tests on in parallel. Each site
+                        gets its own worker
+  --spec FILE           Spec file to run
+  --help                Show this message and exit.
+
+### stderr
+

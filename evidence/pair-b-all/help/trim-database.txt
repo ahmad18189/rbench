@@ -1,0 +1,30 @@
+## stock exit=0 argv=["trim-database", "--help"]
+### stdout
+Usage: bench  trim-database [OPTIONS]
+
+  Remove database tables for deleted DocTypes.
+
+Options:
+  --dry-run                 Show what would be deleted
+  -f, --format [json|text]  Output format
+  --no-backup               Do not backup the site
+  -y, --yes                 To bypass confirmation prompt.
+  --help                    Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["trim-database", "--help"]
+### stdout
+Usage: bench  trim-database [OPTIONS]
+
+  Remove database tables for deleted DocTypes.
+
+Options:
+  --dry-run                 Show what would be deleted
+  -f, --format [json|text]  Output format
+  --no-backup               Do not backup the site
+  -y, --yes                 To bypass confirmation prompt.
+  --help                    Show this message and exit.
+
+### stderr
+

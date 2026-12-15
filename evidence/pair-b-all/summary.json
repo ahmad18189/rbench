@@ -1,0 +1,2206 @@
+{
+ "framework_commands": 99,
+ "results": [
+  {
+   "group": "help",
+   "name": "add-database-index",
+   "argv": [
+    "add-database-index",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "add-system-manager",
+   "argv": [
+    "add-system-manager",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "add-to-email-queue",
+   "argv": [
+    "add-to-email-queue",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "add-to-hosts",
+   "argv": [
+    "add-to-hosts",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "add-user",
+   "argv": [
+    "add-user",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "backup",
+   "argv": [
+    "backup",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "browse",
+   "argv": [
+    "browse",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "build",
+   "argv": [
+    "build",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "build-message-files",
+   "argv": [
+    "build-message-files",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "build-search-index",
+   "argv": [
+    "build-search-index",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "build-studio-app",
+   "argv": [
+    "build-studio-app",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "bulk-rename",
+   "argv": [
+    "bulk-rename",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "bypass-patch",
+   "argv": [
+    "bypass-patch",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "clear-cache",
+   "argv": [
+    "clear-cache",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "clear-log-table",
+   "argv": [
+    "clear-log-table",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "clear-website-cache",
+   "argv": [
+    "clear-website-cache",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "compile-po-to-mo",
+   "argv": [
+    "compile-po-to-mo",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "console",
+   "argv": [
+    "console",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "convert-sidebar-fixtures",
+   "argv": [
+    "convert-sidebar-fixtures",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "create-patch",
+   "argv": [
+    "create-patch",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "create-po-file",
+   "argv": [
+    "create-po-file",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "create-rq-users",
+   "argv": [
+    "create-rq-users",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "data-import",
+   "argv": [
+    "data-import",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "db-console",
+   "argv": [
+    "db-console",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "describe-database-table",
+   "argv": [
+    "describe-database-table",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "destroy-all-sessions",
+   "argv": [
+    "destroy-all-sessions",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "disable-scheduler",
+   "argv": [
+    "disable-scheduler",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "disable-user",
+   "argv": [
+    "disable-user",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "doctor",
+   "argv": [
+    "doctor",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "drop-site",
+   "argv": [
+    "drop-site",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "enable-scheduler",
+   "argv": [
+    "enable-scheduler",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "execute",
+   "argv": [
+    "execute",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "export-csv",
+   "argv": [
+    "export-csv",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "export-doc",
+   "argv": [
+    "export-doc",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "export-fixtures",
+   "argv": [
+    "export-fixtures",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "export-json",
+   "argv": [
+    "export-json",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "flow-server",
+   "argv": [
+    "flow-server",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "generate-pot-file",
+   "argv": [
+    "generate-pot-file",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "get-untranslated",
+   "argv": [
+    "get-untranslated",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "import-doc",
+   "argv": [
+    "import-doc",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "import-translations",
+   "argv": [
+    "import-translations",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "install-app",
+   "argv": [
+    "install-app",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "jupyter",
+   "argv": [
+    "jupyter",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "list-apps",
+   "argv": [
+    "list-apps",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "list-sites",
+   "argv": [
+    "list-sites",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "make-app",
+   "argv": [
+    "make-app",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "mariadb",
+   "argv": [
+    "mariadb",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "migrate",
+   "argv": [
+    "migrate",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "migrate-csv-to-po",
+   "argv": [
+    "migrate-csv-to-po",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "migrate-to",
+   "argv": [
+    "migrate-to",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "migrate-translations",
+   "argv": [
+    "migrate-translations",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "new-language",
+   "argv": [
+    "new-language",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "new-site",
+   "argv": [
+    "new-site",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "ngrok",
+   "argv": [
+    "ngrok",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "partial-restore",
+   "argv": [
+    "partial-restore",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "postgres",
+   "argv": [
+    "postgres",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "publish-realtime",
+   "argv": [
+    "publish-realtime",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "purge-jobs",
+   "argv": [
+    "purge-jobs",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "ready-for-migration",
+   "argv": [
+    "ready-for-migration",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "rebuild-global-search",
+   "argv": [
+    "rebuild-global-search",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "reinstall",
+   "argv": [
+    "reinstall",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "reload-doc",
+   "argv": [
+    "reload-doc",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "reload-doctype",
+   "argv": [
+    "reload-doctype",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "remove-from-installed-apps",
+   "argv": [
+    "remove-from-installed-apps",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "request",
+   "argv": [
+    "request",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "reset-perms",
+   "argv": [
+    "reset-perms",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "restore",
+   "argv": [
+    "restore",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "run-parallel-tests",
+   "argv": [
+    "run-parallel-tests",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "run-patch",
+   "argv": [
+    "run-patch",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "run-tests",
+   "argv": [
+    "run-tests",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "run-ui-tests",
+   "argv": [
+    "run-ui-tests",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "schedule",
+   "argv": [
+    "schedule",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "scheduler",
+   "argv": [
+    "scheduler",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "serve",
+   "argv": [
+    "serve",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "set-admin-password",
+   "argv": [
+    "set-admin-password",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "set-config",
+   "argv": [
+    "set-config",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "set-last-active-for-user",
+   "argv": [
+    "set-last-active-for-user",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "set-maintenance-mode",
+   "argv": [
+    "set-maintenance-mode",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "set-password",
+   "argv": [
+    "set-password",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "setup-chrome",
+   "argv": [
+    "setup-chrome",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "show-config",
+   "argv": [
+    "show-config",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "show-pending-jobs",
+   "argv": [
+    "show-pending-jobs",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "sqlite",
+   "argv": [
+    "sqlite",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "start-recording",
+   "argv": [
+    "start-recording",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "stop-recording",
+   "argv": [
+    "stop-recording",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "sync-desktop-icons",
+   "argv": [
+    "sync-desktop-icons",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "transform-database",
+   "argv": [
+    "transform-database",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "trigger-scheduler-event",
+   "argv": [
+    "trigger-scheduler-event",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "trim-database",
+   "argv": [
+    "trim-database",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "trim-tables",
+   "argv": [
+    "trim-tables",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "uninstall-app",
+   "argv": [
+    "uninstall-app",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "update-po-files",
+   "argv": [
+    "update-po-files",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "update-translations",
+   "argv": [
+    "update-translations",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "use",
+   "argv": [
+    "use",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "version",
+   "argv": [
+    "version",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "watch",
+   "argv": [
+    "watch",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "watch-studio",
+   "argv": [
+    "watch-studio",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "worker",
+   "argv": [
+    "worker",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "help",
+   "name": "worker-pool",
+   "argv": [
+    "worker-pool",
+    "--help"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "list-apps",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "list-apps"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "list-apps-json",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "list-apps",
+    "--format",
+    "json"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "version",
+   "argv": [
+    "version"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "version-json",
+   "argv": [
+    "version",
+    "--format",
+    "json"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "show-config",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "show-config"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "show-config-json",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "show-config",
+    "--format",
+    "json"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "doctor",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "doctor"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": false,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "show-pending-jobs",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "show-pending-jobs"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": false,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "scheduler-status",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "scheduler",
+    "status"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "scheduler-disable",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "scheduler",
+    "disable"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "ready-for-migration",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "ready-for-migration"
+   ],
+   "exit": [
+    1,
+    1
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "set-config",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "set-config",
+    "pair_b_probe",
+    "1"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "set-config-global",
+   "argv": [
+    "set-config",
+    "-g",
+    "pair_b_probe_global",
+    "1"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "clear-cache",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "clear-cache"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "clear-website-cache",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "clear-website-cache"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "execute-count",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "execute",
+    "frappe.db.count",
+    "--args",
+    "[\"DocType\"]"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "execute-kwargs",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "execute",
+    "frappe.get_all",
+    "--kwargs",
+    "{\"doctype\": \"Module Def\", \"filters\": {\"app_name\": \"erpnext\"}, \"pluck\": \"name\", \"order_by\": \"name\"}"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "execute-raises",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "execute",
+    "frappe.throw",
+    "--args",
+    "[\"boom\"]"
+   ],
+   "exit": [
+    1,
+    1
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "reload-doctype",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "reload-doctype",
+    "ToDo"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "reload-doc",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "reload-doc",
+    "core",
+    "doctype",
+    "user"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "export-json",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "export-json",
+    "Role",
+    "/tmp/pair-b-roles.json"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "export-fixtures",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "export-fixtures"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "set-maintenance-mode-on",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "set-maintenance-mode",
+    "on"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "set-maintenance-mode-off",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "set-maintenance-mode",
+    "off"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "add-system-manager",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "add-system-manager",
+    "pairb@example.com",
+    "--first-name",
+    "Pair",
+    "--last-name",
+    "B"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "disable-user",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "disable-user",
+    "pairb@example.com"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "list-installed-via-app-form",
+   "argv": [
+    "frappe",
+    "--site",
+    "erp.localhost",
+    "list-apps"
+   ],
+   "exit": [
+    2,
+    2
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "erpnext-command-missing-arg",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "make-demo",
+    "--bogus"
+   ],
+   "exit": [
+    2,
+    2
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "mariadb-stdin",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "mariadb"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "console-stdin",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "console"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "run-patch-missing",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "run-patch",
+    "frappe.patches.nope"
+   ],
+   "exit": [
+    1,
+    1
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "migrate",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "migrate"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "exit"
+  },
+  {
+   "group": "run",
+   "name": "backup",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "backup"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "exit"
+  },
+  {
+   "group": "run",
+   "name": "build-one-app",
+   "argv": [
+    "build",
+    "--app",
+    "frappe"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "exit"
+  },
+  {
+   "group": "run",
+   "name": "run-tests-one-module",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "run-tests",
+    "--module",
+    "frappe.tests.test_utils"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "exit"
+  },
+  {
+   "group": "run",
+   "name": "no-site-selected",
+   "argv": [
+    "list-apps"
+   ],
+   "exit": [
+    0,
+    0
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "unknown-site",
+   "argv": [
+    "--site",
+    "nope.localhost",
+    "list-apps"
+   ],
+   "exit": [
+    2,
+    2
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  },
+  {
+   "group": "run",
+   "name": "unknown-command",
+   "argv": [
+    "--site",
+    "erp.localhost",
+    "no-such-command"
+   ],
+   "exit": [
+    2,
+    2
+   ],
+   "same": true,
+   "compared": "stdout+stderr+exit"
+  }
+ ],
+ "bench_owned": [
+  {
+   "command": "app-cache",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "backup-all-sites",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "completions",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "config",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "disable-production",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "download-translations",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "drop",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "exclude-app",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "find",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "get",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "get-app",
+   "rbench_exit": 2,
+   "state": "implemented"
+  },
+  {
+   "command": "include-app",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "init",
+   "rbench_exit": 2,
+   "state": "implemented"
+  },
+  {
+   "command": "install",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "migrate-env",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "new-app",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "pip",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "remote-reset-url",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "remote-set-url",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "remote-urls",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "remove",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "remove-app",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "renew-lets-encrypt",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "restart",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "retry-upgrade",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "rm",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "set-mariadb-host",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "set-nginx-port",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "set-redis-cache-host",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "set-redis-queue-host",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "set-redis-socketio-host",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "set-ssl-certificate",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "set-ssl-key",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "set-url-root",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "setup",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "socketio",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "src",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "start",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "switch-to-branch",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "switch-to-develop",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "update",
+   "rbench_exit": 2,
+   "state": "refused"
+  },
+  {
+   "command": "validate-dependencies",
+   "rbench_exit": 2,
+   "state": "refused"
+  }
+ ]
+}

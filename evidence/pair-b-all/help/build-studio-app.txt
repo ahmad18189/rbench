@@ -1,0 +1,24 @@
+## stock exit=0 argv=["build-studio-app", "--help"]
+### stdout
+Usage: bench  build-studio-app [OPTIONS] APP_NAME
+
+  Build the studio app
+
+Options:
+  --site TEXT  site name
+  --help       Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["build-studio-app", "--help"]
+### stdout
+Usage: bench  build-studio-app [OPTIONS] APP_NAME
+
+  Build the studio app
+
+Options:
+  --site TEXT  site name
+  --help       Show this message and exit.
+
+### stderr
+

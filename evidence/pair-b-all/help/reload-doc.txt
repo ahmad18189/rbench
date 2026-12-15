@@ -1,0 +1,22 @@
+## stock exit=0 argv=["reload-doc", "--help"]
+### stdout
+Usage: bench  reload-doc [OPTIONS] MODULE DOCTYPE DOCNAME
+
+  Reload schema for a DocType
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["reload-doc", "--help"]
+### stdout
+Usage: bench  reload-doc [OPTIONS] MODULE DOCTYPE DOCNAME
+
+  Reload schema for a DocType
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

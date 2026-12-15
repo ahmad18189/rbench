@@ -1,0 +1,41 @@
+13:19:28 system     | socketio.1 started (pid=267)
+13:19:28 system     | web.1 started (pid=268)
+13:19:28 system     | watch.1 started (pid=273)
+13:19:28 system     | worker.1 started (pid=276)
+13:19:28 system     | schedule.1 started (pid=279)
+13:19:29 socketio.1 | Realtime service listening on: ws://0.0.0.0:9000
+13:19:30 watch.1    | 
+13:19:30 web.1      | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+13:19:30 web.1      |  * Running on all addresses (0.0.0.0)
+13:19:30 web.1      |  * Running on http://127.0.0.1:8000
+13:19:30 web.1      |  * Running on http://172.26.0.5:8000
+13:19:30 web.1      | [33mPress CTRL+C to quit[0m
+13:19:30 web.1      |  * Restarting with stat
+13:19:30 watch.1    | yarn run v1.22.22
+13:19:30 watch.1    | $ node esbuild --watch --live-reload
+13:19:31 web.1      |  * Debugger is active!
+13:19:31 web.1      |  * Debugger PIN: 136-407-248
+13:19:31 watch.1    | [island] building 1 island(s) for frappe [mode=development, watch]
+13:19:31 watch.1    | [island] building 3 island(s) for frappe [mode=development, watch]
+13:19:32 web.1      | 127.0.0.1 - - [15/Dec/2026 13:19:32] "GET /api/method/ping HTTP/1.1" 200 -
+13:19:32 web.1      | 127.0.0.1 - - [15/Dec/2026 13:19:32] "GET /api/method/ping HTTP/1.1" 200 -
+13:19:33 web.1      | 127.0.0.1 - - [15/Dec/2026 13:19:33] "GET /login HTTP/1.1" 200 -
+13:19:33 web.1      | 127.0.0.1 - - [15/Dec/2026 13:19:33] "[31m[1mGET /api/method/no.such.method HTTP/1.1[0m" 417 -
+13:19:34 watch.1    | The `envFile` option is deprecated, please use `envDir: false` instead.
+13:19:35 watch.1    | The `envFile` option is deprecated, please use `envDir: false` instead.
+13:19:35 watch.1    | Browserslist: caniuse-lite is outdated. Please run:
+13:19:35 watch.1    |   npx update-browserslist-db@latest
+13:19:35 watch.1    |   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+13:19:36 system     | SIGINT received
+13:19:36 system     | sending SIGTERM to web.1 (pid 268)
+13:19:36 system     | sending SIGTERM to socketio.1 (pid 267)
+13:19:36 system     | sending SIGTERM to watch.1 (pid 273)
+13:19:36 system     | sending SIGTERM to schedule.1 (pid 279)
+13:19:36 system     | sending SIGTERM to worker.1 (pid 276)
+13:19:36 system     | worker.1 stopped (rc=-15)
+13:19:36 system     | schedule.1 stopped (rc=-15)
+13:19:36 system     | socketio.1 stopped (rc=-15)
+13:19:36 web.1      | /usr/local/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-agc34i33'}
+13:19:36 web.1      |   warnings.warn(
+13:19:36 system     | web.1 stopped (rc=-15)
+13:19:38 system     | watch.1 stopped (rc=-15)

@@ -1,0 +1,24 @@
+## stock exit=0 argv=["show-pending-jobs", "--help"]
+### stdout
+Usage: bench  show-pending-jobs [OPTIONS]
+
+  Get diagnostic info about background jobs
+
+Options:
+  --site TEXT  site name
+  --help       Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["show-pending-jobs", "--help"]
+### stdout
+Usage: bench  show-pending-jobs [OPTIONS]
+
+  Get diagnostic info about background jobs
+
+Options:
+  --site TEXT  site name
+  --help       Show this message and exit.
+
+### stderr
+

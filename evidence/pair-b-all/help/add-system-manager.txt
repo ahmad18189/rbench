@@ -1,0 +1,30 @@
+## stock exit=0 argv=["add-system-manager", "--help"]
+### stdout
+Usage: bench  add-system-manager [OPTIONS] EMAIL
+
+  Add a new system manager to a site
+
+Options:
+  --first-name TEXT
+  --last-name TEXT
+  --password TEXT
+  --send-welcome-email
+  --help                Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["add-system-manager", "--help"]
+### stdout
+Usage: bench  add-system-manager [OPTIONS] EMAIL
+
+  Add a new system manager to a site
+
+Options:
+  --first-name TEXT
+  --last-name TEXT
+  --password TEXT
+  --send-welcome-email
+  --help                Show this message and exit.
+
+### stderr
+

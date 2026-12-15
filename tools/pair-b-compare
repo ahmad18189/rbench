@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Pair B (SRS p.3): run the same commands through stock Bench and rbench on one
+stock-Frappe workspace and compare stdout, stderr and exit status byte for byte.
+
+Usage, inside the dev container:
+    tools/pair-b-compare --bench /benches/ref --site trial.localhost \
+        --stock /benches/.bench-cli/bin/bench --rbench /target/debug/rbench --out evidence/pair-b
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+
+def cases(site):
+	s = ["--site", site]
+	return [
+		# (id, requirement, cwd relative to bench, extra env, argv)
+		("root-list-apps", "CLI-01", ".", {}, [*s, "list-apps"]),
+		("sites-dir-list-apps", "CLI-01", "sites", {}, [*s, "list-apps"]),
+		("app-dir-list-apps", "CLI-01", "apps/frappe/frappe", {}, [*s, "list-apps"]),
+		("version", "CLI-03", ".", {}, ["version"]),
+		("site-all", "CLI-04", ".", {}, ["--site", "all", "list-apps"]),
+		("env-site", "CLI-04", ".", {"FRAPPE_SITE": site}, ["list-apps"]),
+		("flag-beats-env", "CLI-04", ".", {"FRAPPE_SITE": "nope.localhost"}, [*s, "list-apps"]),
+		("no-site-selected", "CLI-04", ".", {}, ["list-apps"]),
+		("unknown-site", "CLI-04", ".", {}, ["--site", "nope.localhost", "list-apps"]),
+		("unknown-command", "CLI-02", ".", {}, ["no-such-command"]),
+		("app-group-form", "CLI-05", ".", {}, ["frappe", *s, "list-apps"]),
+		("verbose-flag", "CLI-06", ".", {}, ["--verbose", *s, "list-apps"]),
+		("execute", "CLI-06", ".", {}, [*s, "execute", "frappe.ping"]),
+		(
+			"execute-utf8-spaces",
+			"CLI-06",
+			".",
+			{},
+			[*s, "execute", "frappe.utils.cstr", "--args", json.dumps(["two words شركة İstanbul"])],
+		),
+		("execute-raises", "CLI-06", ".", {}, [*s, "execute", "frappe.throw", "--args", '["boom"]']),
+		("migrate", "CLI-02", ".", {}, [*s, "migrate"]),
+	]
+
+
+def run(executable, bench, cwd, extra_env, argv):
+	env = {k: v for k, v in os.environ.items() if k not in ("FRAPPE_SITE", "RBENCH_DISPATCH_DEPTH")}
+	env.update(extra_env)
+	done = subprocess.run(
+		[executable, *argv], cwd=bench / cwd, env=env, capture_output=True, stdin=subprocess.DEVNULL
+	)
+	return {"exit": done.returncode, "stdout": done.stdout, "stderr": done.stderr}
+
+
+def main():
+	parser = argparse.ArgumentParser()
+	parser.add_argument("--bench", required=True, type=Path)
+	parser.add_argument("--site", required=True)
+	parser.add_argument("--stock", required=True)
+	parser.add_argument("--rbench", required=True)
+	parser.add_argument("--out", required=True, type=Path)
+	args = parser.parse_args()
+	args.out.mkdir(parents=True, exist_ok=True)
+
+	summary = []
+	for case_id, requirement, cwd, extra_env, argv in cases(args.site):
+		stock = run(args.stock, args.bench, cwd, extra_env, argv)
+		candidate = run(args.rbench, args.bench, cwd, extra_env, argv)
+		differing = [key for key in ("exit", "stdout", "stderr") if stock[key] != candidate[key]]
+		summary.append(
+			{
+				"case": case_id,
+				"requirement": requirement,
+				"cwd": cwd,
+				"env": extra_env,
+				"argv": argv,
+				"exit": {"stock": stock["exit"], "rbench": candidate["exit"]},
+				"differs": differing,
+			}
+		)
+		with open(args.out / f"{case_id}.txt", "wb") as transcript:
+			for label, result in (("stock", stock), ("rbench", candidate)):
+				transcript.write(f"## {label} exit={result['exit']}\n### stdout\n".encode())
+				transcript.write(result["stdout"])
+				transcript.write(b"\n### stderr\n")
+				transcript.write(result["stderr"])
+				transcript.write(b"\n")
+		verdict = "same" if not differing else "DIFFERS in " + ", ".join(differing)
+		print(f"{case_id:24} {requirement:7} exit {stock['exit']}/{candidate['exit']}  {verdict}")
+
+	(args.out / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n")
+	return 1 if any(row["differs"] for row in summary) else 0
+
+
+if __name__ == "__main__":
+	sys.exit(main())

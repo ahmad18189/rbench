@@ -1,0 +1,22 @@
+## stock exit=0 argv=["bulk-rename", "--help"]
+### stdout
+Usage: bench  bulk-rename [OPTIONS] DOCTYPE PATH
+
+  Rename multiple records via CSV file
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["bulk-rename", "--help"]
+### stdout
+Usage: bench  bulk-rename [OPTIONS] DOCTYPE PATH
+
+  Rename multiple records via CSV file
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

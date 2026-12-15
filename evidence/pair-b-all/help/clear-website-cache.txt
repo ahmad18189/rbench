@@ -1,0 +1,22 @@
+## stock exit=0 argv=["clear-website-cache", "--help"]
+### stdout
+Usage: bench  clear-website-cache [OPTIONS]
+
+  Clear website cache
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["clear-website-cache", "--help"]
+### stdout
+Usage: bench  clear-website-cache [OPTIONS]
+
+  Clear website cache
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

@@ -1,0 +1,34 @@
+## stock exit=0 argv=["add-user", "--help"]
+### stdout
+Usage: bench  add-user [OPTIONS] EMAIL
+
+  Add user to a site
+
+Options:
+  --first-name TEXT
+  --last-name TEXT
+  --password TEXT
+  --user-type TEXT
+  --add-role TEXT
+  --send-welcome-email
+  --help                Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["add-user", "--help"]
+### stdout
+Usage: bench  add-user [OPTIONS] EMAIL
+
+  Add user to a site
+
+Options:
+  --first-name TEXT
+  --last-name TEXT
+  --password TEXT
+  --user-type TEXT
+  --add-role TEXT
+  --send-welcome-email
+  --help                Show this message and exit.
+
+### stderr
+

@@ -1,0 +1,38 @@
+## stock exit=0 argv=["flow-server", "--help"]
+### stdout
+Usage: bench  flow-server [OPTIONS] COMMAND [ARGS]...
+
+  Manage the bench-local Flow server daemon.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  restart  Restart the daemon.
+  serve    Run the daemon in the foreground, for supervisor.
+  setup    Provision every site that has Flow and start the daemon.
+  start    Start the daemon unless it already answers.
+  status   Show whether the daemon answers and which sites it serves.
+  stop     Stop the daemon.
+
+### stderr
+
+## rbench exit=0 argv=["flow-server", "--help"]
+### stdout
+Usage: bench  flow-server [OPTIONS] COMMAND [ARGS]...
+
+  Manage the bench-local Flow server daemon.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  restart  Restart the daemon.
+  serve    Run the daemon in the foreground, for supervisor.
+  setup    Provision every site that has Flow and start the daemon.
+  start    Start the daemon unless it already answers.
+  status   Show whether the daemon answers and which sites it serves.
+  stop     Stop the daemon.
+
+### stderr
+

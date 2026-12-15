@@ -1,0 +1,12 @@
+## stock exit=2 argv=["--site", "erp.localhost", "make-demo", "--bogus"]
+### stdout
+
+### stderr
+Error: No such command: make-demo.
+
+## rbench exit=2 argv=["--site", "erp.localhost", "make-demo", "--bogus"]
+### stdout
+
+### stderr
+Error: No such command: make-demo.
+

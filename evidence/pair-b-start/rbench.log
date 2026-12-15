@@ -1,0 +1,57 @@
+13:19:40 system     | web.1 started (pid=490)
+13:19:40 system     | socketio.1 started (pid=492)
+13:19:40 system     | watch.1 started (pid=495)
+13:19:40 system     | schedule.1 started (pid=498)
+13:19:40 system     | worker.1 started (pid=501)
+13:19:40 socketio.1 | Realtime service listening on: ws://0.0.0.0:9000
+13:19:41 watch.1    | 
+13:19:41 watch.1    | yarn run v1.22.22
+13:19:41 watch.1    | $ node esbuild --watch --live-reload
+13:19:41 web.1      | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+13:19:41 web.1      |  * Running on all addresses (0.0.0.0)
+13:19:41 web.1      |  * Running on http://127.0.0.1:8000
+13:19:41 web.1      |  * Running on http://172.26.0.5:8000
+13:19:41 web.1      | [33mPress CTRL+C to quit[0m
+13:19:41 web.1      |  * Restarting with stat
+13:19:42 watch.1    | [island] building 3 island(s) for frappe [mode=development, watch]
+13:19:42 watch.1    | [island] building 1 island(s) for frappe [mode=development, watch]
+13:19:42 web.1      |  * Debugger is active!
+13:19:42 web.1      |  * Debugger PIN: 216-047-446
+13:19:43 web.1      | 127.0.0.1 - - [15/Dec/2026 13:19:43] "GET /api/method/ping HTTP/1.1" 200 -
+13:19:43 web.1      | 127.0.0.1 - - [15/Dec/2026 13:19:43] "GET /api/method/ping HTTP/1.1" 200 -
+13:19:43 web.1      | 127.0.0.1 - - [15/Dec/2026 13:19:43] "GET /login HTTP/1.1" 200 -
+13:19:43 web.1      | 127.0.0.1 - - [15/Dec/2026 13:19:43] "[31m[1mGET /api/method/no.such.method HTTP/1.1[0m" 417 -
+13:19:44 watch.1    | The `envFile` option is deprecated, please use `envDir: false` instead.
+13:19:45 system     | restart requested for web processes
+13:19:45 system     | sending SIGTERM to web.1 (pid 490)
+13:19:45 system     | web.1 started (pid=707)
+13:19:45 web.1      | /usr/local/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-gqz968yh'}
+13:19:45 web.1      |   warnings.warn(
+13:19:45 watch.1    | The `envFile` option is deprecated, please use `envDir: false` instead.
+13:19:46 watch.1    | Browserslist: caniuse-lite is outdated. Please run:
+13:19:46 watch.1    |   npx update-browserslist-db@latest
+13:19:46 watch.1    |   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+13:19:46 web.1      | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+13:19:46 web.1      |  * Running on all addresses (0.0.0.0)
+13:19:46 web.1      |  * Running on http://127.0.0.1:8000
+13:19:46 web.1      |  * Running on http://172.26.0.5:8000
+13:19:46 web.1      | [33mPress CTRL+C to quit[0m
+13:19:46 web.1      |  * Restarting with stat
+13:19:47 watch.1    | [island] frappe.page.notifications: 577.3 kB raw / 142.5 kB gzip JS, 213.0 kB raw / 28.8 kB gzip CSS
+13:19:47 watch.1    | [island] frappe.page.profile: 543.8 kB raw / 133.7 kB gzip JS, 213.0 kB raw / 28.8 kB gzip CSS
+13:19:47 watch.1    | [island] frappe.page.search: 385.2 kB raw / 98.5 kB gzip JS, 213.0 kB raw / 28.8 kB gzip CSS
+13:19:47 watch.1    | [island] frappe.page.notifications.island.js → /assets/frappe/dist/page-island/frappe.page.notifications.island.C_d4TYmi.js
+13:19:47 watch.1    | [island] frappe.page.notifications.island.css → /assets/frappe/dist/page-island/frappe.island.gTdGIsiu.css
+13:19:47 watch.1    | [island] frappe.page.profile.island.js → /assets/frappe/dist/page-island/frappe.page.profile.island.DP0oq3Ac.js
+13:19:47 watch.1    | [island] frappe.page.profile.island.css → /assets/frappe/dist/page-island/frappe.island.gTdGIsiu.css
+13:19:47 watch.1    | [island] frappe.page.search.island.js → /assets/frappe/dist/page-island/frappe.page.search.island.DI8dWaLD.js
+13:19:47 watch.1    | [island] frappe.page.search.island.css → /assets/frappe/dist/page-island/frappe.island.gTdGIsiu.css
+13:19:47 web.1      |  * Debugger is active!
+13:19:47 web.1      |  * Debugger PIN: 839-064-423
+13:19:48 web.1      | 127.0.0.1 - - [15/Dec/2026 13:19:48] "GET /api/method/ping HTTP/1.1" 200 -
+13:19:48 system     | SIGINT received
+13:19:48 system     | sending SIGTERM to web.1 (pid 707)
+13:19:48 system     | sending SIGTERM to socketio.1 (pid 492)
+13:19:48 system     | sending SIGTERM to watch.1 (pid 495)
+13:19:48 system     | sending SIGTERM to schedule.1 (pid 498)
+13:19:48 system     | sending SIGTERM to worker.1 (pid 501)

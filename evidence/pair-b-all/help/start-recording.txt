@@ -1,0 +1,22 @@
+## stock exit=0 argv=["start-recording", "--help"]
+### stdout
+Usage: bench  start-recording [OPTIONS]
+
+  Start Frappe Recorder.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["start-recording", "--help"]
+### stdout
+Usage: bench  start-recording [OPTIONS]
+
+  Start Frappe Recorder.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

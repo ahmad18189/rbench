@@ -1,0 +1,22 @@
+## stock exit=0 argv=["remove-from-installed-apps", "--help"]
+### stdout
+Usage: bench  remove-from-installed-apps [OPTIONS] APP
+
+  Remove app from site's installed-apps list
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["remove-from-installed-apps", "--help"]
+### stdout
+Usage: bench  remove-from-installed-apps [OPTIONS] APP
+
+  Remove app from site's installed-apps list
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

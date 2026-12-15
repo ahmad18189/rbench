@@ -1,0 +1,12 @@
+## stock exit=0 argv=["--site", "erp.localhost", "execute", "frappe.get_all", "--kwargs", "{\"doctype\": \"Module Def\", \"filters\": {\"app_name\": \"erpnext\"}, \"pluck\": \"name\", \"order_by\": \"name\"}"]
+### stdout
+["Accounts", "Assets", "Bulk Transaction", "Buying", "Communication", "CRM", "EDI", "ERPNext Integrations", "Maintenance", "Manufacturing", "Portal", "Projects", "Quality Management", "Regional", "Selling", "Setup", "Stock", "Subcontracting", "Support", "Telephony", "Utilities"]
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "execute", "frappe.get_all", "--kwargs", "{\"doctype\": \"Module Def\", \"filters\": {\"app_name\": \"erpnext\"}, \"pluck\": \"name\", \"order_by\": \"name\"}"]
+### stdout
+["Accounts", "Assets", "Bulk Transaction", "Buying", "Communication", "CRM", "EDI", "ERPNext Integrations", "Maintenance", "Manufacturing", "Portal", "Projects", "Quality Management", "Regional", "Selling", "Setup", "Stock", "Subcontracting", "Support", "Telephony", "Utilities"]
+
+### stderr
+

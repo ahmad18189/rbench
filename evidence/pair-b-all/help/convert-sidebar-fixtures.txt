@@ -1,0 +1,28 @@
+## stock exit=0 argv=["convert-sidebar-fixtures", "--help"]
+### stdout
+Usage: bench  convert-sidebar-fixtures [OPTIONS]
+
+  Convert an app's old workspace_sidebar fixtures into per-module Sidebar
+  exports
+
+Options:
+  --app TEXT  Convert one app's fixtures; omit for every installed app
+  --dry-run   Report what would be written
+  --help      Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["convert-sidebar-fixtures", "--help"]
+### stdout
+Usage: bench  convert-sidebar-fixtures [OPTIONS]
+
+  Convert an app's old workspace_sidebar fixtures into per-module Sidebar
+  exports
+
+Options:
+  --app TEXT  Convert one app's fixtures; omit for every installed app
+  --dry-run   Report what would be written
+  --help      Show this message and exit.
+
+### stderr
+

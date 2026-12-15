@@ -1,0 +1,18 @@
+## stock exit=2
+### stdout
+
+### stderr
+Usage: bench  list-apps [OPTIONS]
+Try 'bench  list-apps --help' for help.
+
+Error: 404 Not Found: nope.localhost does not exist.
+
+## rbench exit=2
+### stdout
+
+### stderr
+Usage: bench  list-apps [OPTIONS]
+Try 'bench  list-apps --help' for help.
+
+Error: 404 Not Found: nope.localhost does not exist.
+

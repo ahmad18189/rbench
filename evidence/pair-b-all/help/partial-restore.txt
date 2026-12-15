@@ -1,0 +1,32 @@
+## stock exit=0 argv=["partial-restore", "--help"]
+### stdout
+Usage: bench  partial-restore [OPTIONS] SQL_FILE_PATH
+
+  Refer to https://frappeframework.com/docs
+
+Options:
+  -v, --verbose
+  --encryption-key TEXT  Backup encryption key  [env var:
+                         FRAPPE_BACKUP_ENCRYPTION_KEY]
+  --non-interactive      Fail instead of prompting for a missing encryption
+                         key
+  --help                 Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["partial-restore", "--help"]
+### stdout
+Usage: bench  partial-restore [OPTIONS] SQL_FILE_PATH
+
+  Refer to https://frappeframework.com/docs
+
+Options:
+  -v, --verbose
+  --encryption-key TEXT  Backup encryption key  [env var:
+                         FRAPPE_BACKUP_ENCRYPTION_KEY]
+  --non-interactive      Fail instead of prompting for a missing encryption
+                         key
+  --help                 Show this message and exit.
+
+### stderr
+

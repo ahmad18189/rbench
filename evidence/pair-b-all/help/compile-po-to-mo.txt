@@ -1,0 +1,28 @@
+## stock exit=0 argv=["compile-po-to-mo", "--help"]
+### stdout
+Usage: bench  compile-po-to-mo [OPTIONS]
+
+  Translation: compile PO files to MO files
+
+Options:
+  --app TEXT     Only compile for this app. eg: frappe
+  --force        Force compile even if there are no changes to PO files
+  --locale TEXT  Compile transaltions only for this locale. eg: de
+  --help         Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["compile-po-to-mo", "--help"]
+### stdout
+Usage: bench  compile-po-to-mo [OPTIONS]
+
+  Translation: compile PO files to MO files
+
+Options:
+  --app TEXT     Only compile for this app. eg: frappe
+  --force        Force compile even if there are no changes to PO files
+  --locale TEXT  Compile transaltions only for this locale. eg: de
+  --help         Show this message and exit.
+
+### stderr
+

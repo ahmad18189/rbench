@@ -1,0 +1,22 @@
+## stock exit=0 argv=["setup-chrome", "--help"]
+### stdout
+Usage: bench  setup-chrome [OPTIONS]
+
+  Refer to https://frappeframework.com/docs
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["setup-chrome", "--help"]
+### stdout
+Usage: bench  setup-chrome [OPTIONS]
+
+  Refer to https://frappeframework.com/docs
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

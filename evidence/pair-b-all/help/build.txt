@@ -1,0 +1,44 @@
+## stock exit=0 argv=["build", "--help"]
+### stdout
+Usage: bench  build [OPTIONS]
+
+  Compile JS and CSS source files
+
+Options:
+  --app TEXT        Build assets for app
+  --apps TEXT       Build assets for specific apps
+  --hard-link       Copy the files instead of symlinking
+  --production      Build assets in production mode
+  --verbose         Verbose
+  --force           Force build assets instead of downloading available
+  --save-metafiles  Saves esbuild metafiles for built assets. Useful for
+                    analyzing bundle size. More info:
+                    https://esbuild.github.io/api/#metafile
+  --using-cached    Skips build and uses cached build artifacts (cache is set
+                    by Bench). Ignored if developer_mode enabled.
+  --help            Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["build", "--help"]
+### stdout
+Usage: bench  build [OPTIONS]
+
+  Compile JS and CSS source files
+
+Options:
+  --app TEXT        Build assets for app
+  --apps TEXT       Build assets for specific apps
+  --hard-link       Copy the files instead of symlinking
+  --production      Build assets in production mode
+  --verbose         Verbose
+  --force           Force build assets instead of downloading available
+  --save-metafiles  Saves esbuild metafiles for built assets. Useful for
+                    analyzing bundle size. More info:
+                    https://esbuild.github.io/api/#metafile
+  --using-cached    Skips build and uses cached build artifacts (cache is set
+                    by Bench). Ignored if developer_mode enabled.
+  --help            Show this message and exit.
+
+### stderr
+

@@ -1,0 +1,10 @@
+## stock exit=0 argv=["--site", "erp.localhost", "export-json", "Role", "/tmp/pair-b-roles.json"]
+### stdout
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "export-json", "Role", "/tmp/pair-b-roles.json"]
+### stdout
+
+### stderr
+

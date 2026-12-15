@@ -1,0 +1,32 @@
+## stock exit=0 argv=["create-rq-users", "--help"]
+### stdout
+Usage: bench  create-rq-users [OPTIONS]
+
+  Create Redis Queue users and add to acl and app configs.
+
+  acl config file will be used by redis server while starting the server and
+  app config is used by app while connecting to redis server.
+
+Options:
+  --set-admin-password  Set new Redis admin(default user) password
+  --use-rq-auth         Enable Redis authentication for sites
+  --help                Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["create-rq-users", "--help"]
+### stdout
+Usage: bench  create-rq-users [OPTIONS]
+
+  Create Redis Queue users and add to acl and app configs.
+
+  acl config file will be used by redis server while starting the server and
+  app config is used by app while connecting to redis server.
+
+Options:
+  --set-admin-password  Set new Redis admin(default user) password
+  --use-rq-auth         Enable Redis authentication for sites
+  --help                Show this message and exit.
+
+### stderr
+

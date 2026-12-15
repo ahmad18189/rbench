@@ -1,0 +1,28 @@
+## stock exit=0 argv=["scheduler", "--help"]
+### stdout
+Usage: bench  scheduler [OPTIONS] {pause|resume|disable|enable|status}
+
+  Control scheduler state.
+
+Options:
+  --site TEXT               site name
+  -f, --format [json|text]  Output format
+  -v, --verbose             Verbose output
+  --help                    Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["scheduler", "--help"]
+### stdout
+Usage: bench  scheduler [OPTIONS] {pause|resume|disable|enable|status}
+
+  Control scheduler state.
+
+Options:
+  --site TEXT               site name
+  -f, --format [json|text]  Output format
+  -v, --verbose             Verbose output
+  --help                    Show this message and exit.
+
+### stderr
+

@@ -1,0 +1,92 @@
+## stock exit=0 argv=["run-tests", "--help"]
+### stdout
+Usage: bench  run-tests [OPTIONS]
+
+  Run python unit-tests
+
+Options:
+  --app TEXT                      For App
+  --doctype TEXT                  For DocType
+  --module-def TEXT               For all Doctypes in Module Def
+  --case TEXT                     Select particular TestCase
+  --doctype-list-path TEXT        Path to .txt file for list of doctypes.
+                                  Example erpnext/tests/server/agriculture.txt
+  --module-list-path TEXT         Path to .txt file for list of test modules
+                                  or app-relative .py file paths
+  --test TEXT                     Specific test
+  --module TEXT                   Run tests in a module
+  --debug                         Disable buffer and attach to pdb on
+                                  breakpoint or exception
+  --profile
+  --coverage
+  --skip-test-records             DEPRECATED
+  --skip-before-tests             Don't run before tests hook
+  --junit-xml-output TEXT         Destination file path for junit xml report
+  --failfast                      Stop the test run on the first error or
+                                  failure
+  --test-category [unit|integration|all]
+                                  Select test category to run
+  --test-service SERVICE          Run only tests that declare a required
+                                  service (for example, web-server).
+  --lightmode
+  --workers N|auto                Number of local worker processes to run
+                                  tests in parallel (positive integer or
+                                  'auto').
+  --shard INDEX/TOTAL             Run only shard INDEX of TOTAL (1-indexed,
+                                  for example 1/2).
+  --retries INTEGER RANGE         Number of times to rerun failed tests before
+                                  reporting failure.  [x>=0]
+  --timings-path TEXT             Path to a JSON file with historical module
+                                  durations for balanced sharding.
+  --write-timings TEXT            Write per-module durations from a parallel
+                                  test run to a JSON file.
+  --help                          Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["run-tests", "--help"]
+### stdout
+Usage: bench  run-tests [OPTIONS]
+
+  Run python unit-tests
+
+Options:
+  --app TEXT                      For App
+  --doctype TEXT                  For DocType
+  --module-def TEXT               For all Doctypes in Module Def
+  --case TEXT                     Select particular TestCase
+  --doctype-list-path TEXT        Path to .txt file for list of doctypes.
+                                  Example erpnext/tests/server/agriculture.txt
+  --module-list-path TEXT         Path to .txt file for list of test modules
+                                  or app-relative .py file paths
+  --test TEXT                     Specific test
+  --module TEXT                   Run tests in a module
+  --debug                         Disable buffer and attach to pdb on
+                                  breakpoint or exception
+  --profile
+  --coverage
+  --skip-test-records             DEPRECATED
+  --skip-before-tests             Don't run before tests hook
+  --junit-xml-output TEXT         Destination file path for junit xml report
+  --failfast                      Stop the test run on the first error or
+                                  failure
+  --test-category [unit|integration|all]
+                                  Select test category to run
+  --test-service SERVICE          Run only tests that declare a required
+                                  service (for example, web-server).
+  --lightmode
+  --workers N|auto                Number of local worker processes to run
+                                  tests in parallel (positive integer or
+                                  'auto').
+  --shard INDEX/TOTAL             Run only shard INDEX of TOTAL (1-indexed,
+                                  for example 1/2).
+  --retries INTEGER RANGE         Number of times to rerun failed tests before
+                                  reporting failure.  [x>=0]
+  --timings-path TEXT             Path to a JSON file with historical module
+                                  durations for balanced sharding.
+  --write-timings TEXT            Write per-module durations from a parallel
+                                  test run to a JSON file.
+  --help                          Show this message and exit.
+
+### stderr
+

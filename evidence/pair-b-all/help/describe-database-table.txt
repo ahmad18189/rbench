@@ -1,0 +1,34 @@
+## stock exit=0 argv=["describe-database-table", "--help"]
+### stdout
+Usage: bench  describe-database-table [OPTIONS]
+
+  Describes various statistics about the table. This is useful to build
+  integration like This includes: 1. Schema 2. Indexes 3. stats - total count
+  of records 4. if column is specified then extra stats are generated for
+  column:         Distinct values count in column
+
+Options:
+  --doctype TEXT  DocType to describe
+  --column TEXT   Explicitly fetch accurate cardinality from table data. This
+                  can be quite slow on large tables.
+  --help          Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["describe-database-table", "--help"]
+### stdout
+Usage: bench  describe-database-table [OPTIONS]
+
+  Describes various statistics about the table. This is useful to build
+  integration like This includes: 1. Schema 2. Indexes 3. stats - total count
+  of records 4. if column is specified then extra stats are generated for
+  column:         Distinct values count in column
+
+Options:
+  --doctype TEXT  DocType to describe
+  --column TEXT   Explicitly fetch accurate cardinality from table data. This
+                  can be quite slow on large tables.
+  --help          Show this message and exit.
+
+### stderr
+

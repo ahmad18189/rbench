@@ -1,0 +1,26 @@
+## stock exit=0 argv=["version", "--help"]
+### stdout
+Usage: bench  version [OPTIONS]
+
+  Show the versions of all the installed apps.
+
+Options:
+  -f, --format [plain|table|json|legacy]
+                                  Output format
+  --help                          Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["version", "--help"]
+### stdout
+Usage: bench  version [OPTIONS]
+
+  Show the versions of all the installed apps.
+
+Options:
+  -f, --format [plain|table|json|legacy]
+                                  Output format
+  --help                          Show this message and exit.
+
+### stderr
+

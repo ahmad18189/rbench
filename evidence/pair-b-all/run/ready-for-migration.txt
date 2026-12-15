@@ -1,0 +1,12 @@
+## stock exit=1 argv=["--site", "erp.localhost", "ready-for-migration"]
+### stdout
+NOT READY for migration: site erp.localhost has pending background jobs
+
+### stderr
+
+## rbench exit=1 argv=["--site", "erp.localhost", "ready-for-migration"]
+### stdout
+NOT READY for migration: site erp.localhost has pending background jobs
+
+### stderr
+

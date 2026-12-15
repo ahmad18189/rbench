@@ -1,0 +1,28 @@
+## stock exit=0 argv=["execute", "--help"]
+### stdout
+Usage: bench  execute [OPTIONS] METHOD
+
+  Execute a function
+
+Options:
+  --args TEXT
+  --kwargs TEXT
+  --profile
+  --help         Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["execute", "--help"]
+### stdout
+Usage: bench  execute [OPTIONS] METHOD
+
+  Execute a function
+
+Options:
+  --args TEXT
+  --kwargs TEXT
+  --profile
+  --help         Show this message and exit.
+
+### stderr
+

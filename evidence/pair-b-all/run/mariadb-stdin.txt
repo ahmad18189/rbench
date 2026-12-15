@@ -1,0 +1,14 @@
+## stock exit=0 argv=["--site", "erp.localhost", "mariadb"]
+### stdout
+count(*)
+868
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "mariadb"]
+### stdout
+count(*)
+868
+
+### stderr
+

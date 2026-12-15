@@ -1,0 +1,22 @@
+## stock exit=0 argv=["--site", "erp.localhost", "list-apps", "--format", "json"]
+### stdout
+{
+ "erp.localhost": [
+  "frappe",
+  "erpnext"
+ ]
+}
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "list-apps", "--format", "json"]
+### stdout
+{
+ "erp.localhost": [
+  "frappe",
+  "erpnext"
+ ]
+}
+
+### stderr
+

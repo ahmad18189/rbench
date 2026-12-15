@@ -1,0 +1,38 @@
+## stock exit=0 argv=["data-import", "--help"]
+### stdout
+Usage: bench  data-import [OPTIONS]
+
+  Import documents in bulk from CSV or XLSX using data import
+
+Options:
+  --file FILE                    Path to import file (.csv, .xlsx). Consider
+                                 that relative paths will resolve from 'sites'
+                                 directory  [required]
+  --doctype TEXT                 [required]
+  --type [insert|update|upsert]  Insert New Records, Update Existing Records,
+                                 or Insert or Update Records
+  --submit-after-import          Submit document after importing it
+  --mute-emails                  Mute emails during import
+  --help                         Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["data-import", "--help"]
+### stdout
+Usage: bench  data-import [OPTIONS]
+
+  Import documents in bulk from CSV or XLSX using data import
+
+Options:
+  --file FILE                    Path to import file (.csv, .xlsx). Consider
+                                 that relative paths will resolve from 'sites'
+                                 directory  [required]
+  --doctype TEXT                 [required]
+  --type [insert|update|upsert]  Insert New Records, Update Existing Records,
+                                 or Insert or Update Records
+  --submit-after-import          Submit document after importing it
+  --mute-emails                  Mute emails during import
+  --help                         Show this message and exit.
+
+### stderr
+

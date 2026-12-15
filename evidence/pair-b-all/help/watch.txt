@@ -1,0 +1,24 @@
+## stock exit=0 argv=["watch", "--help"]
+### stdout
+Usage: bench  watch [OPTIONS]
+
+  Watch and compile JS and CSS files as and when they change
+
+Options:
+  --apps TEXT  Watch assets for specific apps
+  --help       Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["watch", "--help"]
+### stdout
+Usage: bench  watch [OPTIONS]
+
+  Watch and compile JS and CSS files as and when they change
+
+Options:
+  --apps TEXT  Watch assets for specific apps
+  --help       Show this message and exit.
+
+### stderr
+

@@ -1,0 +1,28 @@
+## stock exit=0 argv=["trim-tables", "--help"]
+### stdout
+Usage: bench  trim-tables [OPTIONS]
+
+  Remove columns from tables where fields are deleted from doctypes.
+
+Options:
+  --dry-run                  Show what would be deleted
+  -f, --format [json|table]  Output format
+  --no-backup                Do not backup the site
+  --help                     Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["trim-tables", "--help"]
+### stdout
+Usage: bench  trim-tables [OPTIONS]
+
+  Remove columns from tables where fields are deleted from doctypes.
+
+Options:
+  --dry-run                  Show what would be deleted
+  -f, --format [json|table]  Output format
+  --no-backup                Do not backup the site
+  --help                     Show this message and exit.
+
+### stderr
+

@@ -1,0 +1,42 @@
+## stock exit=0 argv=["--site", "erp.localhost", "doctor"]
+### stdout
+-----Checking scheduler status-----
+Scheduler disabled for erp.localhost
+Scheduler inactive for erp.localhost
+Workers online: 0
+-----erp.localhost Jobs-----
+Queue: default
+Number of Jobs:  10
+Methods:
+frappe.core.doctype.user.user.create_contact : 6
+frappe.model.delete_doc.delete_dynamic_links : 4
+------------
+Queue: long
+Number of Jobs:  2
+Methods:
+<function build_index_for_all_routes at 0xffff94278bf0> : 2
+------------
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "doctor"]
+### stdout
+-----Checking scheduler status-----
+Scheduler disabled for erp.localhost
+Scheduler inactive for erp.localhost
+Workers online: 0
+-----erp.localhost Jobs-----
+Queue: default
+Number of Jobs:  10
+Methods:
+frappe.core.doctype.user.user.create_contact : 6
+frappe.model.delete_doc.delete_dynamic_links : 4
+------------
+Queue: long
+Number of Jobs:  2
+Methods:
+<function build_index_for_all_routes at 0xffffa1678bf0> : 2
+------------
+
+### stderr
+

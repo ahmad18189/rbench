@@ -1,0 +1,10 @@
+## stock exit=0 argv=["--site", "erp.localhost", "add-system-manager", "pairb@example.com", "--first-name", "Pair", "--last-name", "B"]
+### stdout
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "add-system-manager", "pairb@example.com", "--first-name", "Pair", "--last-name", "B"]
+### stdout
+
+### stderr
+

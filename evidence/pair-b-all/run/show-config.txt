@@ -1,0 +1,74 @@
+## stock exit=0 argv=["--site", "erp.localhost", "show-config"]
+### stdout
++------------------------------+--------------------------------------------------+
+| Config                       | Value                                            |
++------------------------------+--------------------------------------------------+
+| background_workers           | 1                                                |
+| db_host                      | mariadb                                          |
+| file_watcher_port            | 6787                                             |
+| frappe_user                  | frappe                                           |
+| gunicorn_workers             | 21                                               |
+| live_reload                  | True                                             |
+| pair_b_probe_global          | 1                                                |
+| rebase_on_pull               | False                                            |
+| redis_cache                  | redis://redis-cache:6379                         |
+| redis_queue                  | redis://redis-queue:6379                         |
+| redis_socketio               | redis://redis-cache:6379                         |
+| restart_supervisor_on_update | False                                            |
+| restart_systemd_on_update    | False                                            |
+| serve_default_site           | True                                             |
+| shallow_clone                | True                                             |
+| socketio_port                | 9000                                             |
+| use_redis_auth               | False                                            |
+| webserver_port               | 8000                                             |
+| db_name                      | rb_erp                                           |
+| db_password                  | <REDACTED>                                 |
+| db_type                      | mariadb                                          |
+| db_user                      | rb_erp                                           |
+| flow_server_secret           | bf18e56abe8c22f47c3fb1538bf515390c19eb52407fda6d |
+| installed_apps               | ["frappe", "erpnext"]                            |
+| maintenance_mode             | 0                                                |
+| pair_b_probe                 | 1                                                |
+| db_socket                    | None                                             |
+| db_port                      | 3306                                             |
++------------------------------+--------------------------------------------------+
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "show-config"]
+### stdout
++------------------------------+--------------------------------------------------+
+| Config                       | Value                                            |
++------------------------------+--------------------------------------------------+
+| background_workers           | 1                                                |
+| db_host                      | mariadb                                          |
+| file_watcher_port            | 6787                                             |
+| frappe_user                  | frappe                                           |
+| gunicorn_workers             | 21                                               |
+| live_reload                  | True                                             |
+| pair_b_probe_global          | 1                                                |
+| rebase_on_pull               | False                                            |
+| redis_cache                  | redis://redis-cache:6379                         |
+| redis_queue                  | redis://redis-queue:6379                         |
+| redis_socketio               | redis://redis-cache:6379                         |
+| restart_supervisor_on_update | False                                            |
+| restart_systemd_on_update    | False                                            |
+| serve_default_site           | True                                             |
+| shallow_clone                | True                                             |
+| socketio_port                | 9000                                             |
+| use_redis_auth               | False                                            |
+| webserver_port               | 8000                                             |
+| db_name                      | rb_erp                                           |
+| db_password                  | <REDACTED>                                 |
+| db_type                      | mariadb                                          |
+| db_user                      | rb_erp                                           |
+| flow_server_secret           | bf18e56abe8c22f47c3fb1538bf515390c19eb52407fda6d |
+| installed_apps               | ["frappe", "erpnext"]                            |
+| maintenance_mode             | 0                                                |
+| pair_b_probe                 | 1                                                |
+| db_socket                    | None                                             |
+| db_port                      | 3306                                             |
++------------------------------+--------------------------------------------------+
+
+### stderr
+

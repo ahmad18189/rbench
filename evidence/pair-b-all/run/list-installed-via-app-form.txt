@@ -1,0 +1,12 @@
+## stock exit=2 argv=["frappe", "--site", "erp.localhost", "list-apps"]
+### stdout
+
+### stderr
+Error: No such command: frappe.
+
+## rbench exit=2 argv=["frappe", "--site", "erp.localhost", "list-apps"]
+### stdout
+
+### stderr
+Error: No such command: frappe.
+

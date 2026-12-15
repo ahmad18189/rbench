@@ -1,0 +1,40 @@
+## stock exit=0 argv=["worker", "--help"]
+### stdout
+Usage: bench  worker [OPTIONS]
+
+  Start a background worker
+
+Options:
+  --queue TEXT                    Queue to consume from. Multiple queues can
+                                  be specified using comma-separated string.
+                                  If not specified all queues are consumed.
+  --quiet                         Hide Log Outputs
+  -u, --rq-username TEXT          Redis ACL user
+  -p, --rq-password TEXT          Redis ACL user password
+  --burst                         Run Worker in Burst mode.
+  --strategy [round_robin|random]
+                                  Dequeuing strategy to use
+  --help                          Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["worker", "--help"]
+### stdout
+Usage: bench  worker [OPTIONS]
+
+  Start a background worker
+
+Options:
+  --queue TEXT                    Queue to consume from. Multiple queues can
+                                  be specified using comma-separated string.
+                                  If not specified all queues are consumed.
+  --quiet                         Hide Log Outputs
+  -u, --rq-username TEXT          Redis ACL user
+  -p, --rq-password TEXT          Redis ACL user password
+  --burst                         Run Worker in Burst mode.
+  --strategy [round_robin|random]
+                                  Dequeuing strategy to use
+  --help                          Show this message and exit.
+
+### stderr
+

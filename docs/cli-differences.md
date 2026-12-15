@@ -1,0 +1,34 @@
+# Deliberate differences between `rbench` and Bench 5.31.1
+
+Everything not listed here is meant to behave as the reference does. Each entry is observable in
+`evidence/`.
+
+| Situation | Bench 5.31.1 | `rbench` | Why |
+| --- | --- | --- | --- |
+| `init` on a path that exists | prints `ERROR: Bench instance already exists`, exit 0 | same message on stderr, exit 1 | A failed operation must not report success to scripts |
+| `get-app` for an app whose folder exists | asks whether to overwrite; aborts without a terminal | refuses, exit 1, changes nothing | Overwrite and reinstall are not implemented; no prompt is offered for something it cannot do |
+| `init` step fails | asks whether to delete the partial bench | leaves it in place and says so, exit 1 | Rollback belongs with the journaled operations (UPD); nothing is deleted implicitly |
+| `init` without `--skip-redis-config-generation` or `--no-backups` | writes redis configs, adds a crontab entry | refuses, exit 2 | Not implemented; refused before anything is created |
+| `init`/`get-app` options `--dev`, `--apps_path`, `--clone-from`, `--install-app`, `--ignore-exist`, `--overwrite`, `--soft-link`, `--resolve-deps`, `--init-bench`, `--cache-key`, `--compress-artifacts` | implemented | refused, exit 2 | Not implemented |
+| Invalid `--frappe-branch` | detected after the skeleton is written | detected before anything is created | Fail before changing the disk |
+| Package name of an app | pyproject.toml, then setup.cfg, then setup.py | pyproject.toml only | The three v16 apps use pyproject.toml |
+| Supervisor reload after `get-app` | runs `supervisorctl restart` if present, possibly with sudo | not done | Service control is not implemented; rbench never calls sudo |
+| PyPI update check at exit | contacts pypi.org | not done | No network access outside the requested operation |
+| `start` | execs honcho with the Procfile | runs the Procfile itself; a leading `bench` in each Procfile command is pointed at the running `rbench` executable | No Python process manager, and no dependency on a `bench` on PATH |
+| `start` while the bench is already started | starts a second set, which fails on the ports | refuses, exit 1 | One manager per bench, tracked in `config/pids/rbench-start.pid` |
+| `restart` on a development bench | does nothing unless overmind is running, exit 0 | restarts the processes of the running `rbench start` (`--web`: web only) | Useful restart without supervisor |
+| `restart` with nothing to restart | silent, exit 0 | says so, exit 1 | A restart that restarted nothing is a failure |
+| `restart` needing privileges | re-runs `supervisorctl` and `systemctl` under `sudo` | never calls sudo; prints the exact command to run | Privilege escalation stays with the operator |
+| Hints | none | extra `rbench: hint:` lines on stderr when stderr is a terminal (`RBENCH_HINTS=1`/`0` forces it) | Guidance for operators; piped and scripted output is unchanged |
+| `--help`, `--version` | Bench's own text | rbench's own text | Identifies the implementation |
+
+## Commands with no counterpart in Bench
+
+Kept under `self` so they cannot shadow a framework or app command (Frappe has its own `doctor`).
+
+| Command | What it does |
+| --- | --- |
+| `rbench self inspect [--site S]` | Prints the resolved bench, apps, sites and site selection as JSON. Read-only. |
+| `rbench self doctor [--json]` | Checks interpreter, git/node/yarn/uv/pkg-config, config syntax, database and Redis reachability, apps against apps.txt, site configs, default site, disk space, write permissions, root. Each problem comes with a fix. Read-only; exit 1 if anything failed. |
+| `rbench self completion bash\|zsh` | Prints a tab-completion script. Completes commands, site names after `--site`, and options of `init`/`get-app`. |
+| `rbench self refresh-commands` | Rebuilds the command list completion uses (`config/rbench-commands.json`). It refreshes by itself when apps.txt changes. |

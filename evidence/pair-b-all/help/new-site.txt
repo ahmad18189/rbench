@@ -1,0 +1,96 @@
+## stock exit=0 argv=["new-site", "--help"]
+### stdout
+Usage: bench  new-site [OPTIONS] SITE
+
+  Create a new site
+
+Options:
+  --db-name TEXT                  Database name
+  --db-password TEXT              Database password
+  --db-type [mariadb|postgres|sqlite]
+                                  Optional "sqlite", "postgres" or "mariadb".
+                                  Default is "mariadb"
+  --db-host TEXT                  Database Host
+  --db-port INTEGER               Database Port
+  --db-root-username, --mariadb-root-username TEXT
+                                  Root username for MariaDB or PostgreSQL,
+                                  Default is "root"
+  --db-root-password, --mariadb-root-password TEXT
+                                  Root password for MariaDB or PostgreSQL
+  --db-socket, --mariadb-db-socket TEXT
+                                  Database socket for MariaDB or folder
+                                  containing database socket for PostgreSQL
+  --no-mariadb-socket             DEPRECATED: Set MariaDB host to % and use
+                                  TCP/IP Socket instead of using the UNIX
+                                  Socket
+  --mariadb-user-host-login-scope TEXT
+                                  Set the mariadb host for the user login
+                                  scope if you don't want to use the current
+                                  host as login scope which typically is
+                                  ''@'localhost' - may be used when
+                                  initializing a user on a remote host. See
+                                  the mariadb docs on account names for more
+                                  info.
+  --admin-password TEXT           Administrator password for new site
+  --verbose                       Verbose
+  --force                         Force restore if site/database already
+                                  exists
+  --source-sql, --source_sql TEXT
+                                  Initiate database with a SQL file
+  --install-app TEXT              Install app after installation
+  --set-default                   Set the new site as default site
+  --setup-db / --no-setup-db      Create user and database in
+                                  mariadb/postgres; only bootstrap if false
+  --db-user TEXT                  Database user if you already have one
+  --help                          Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["new-site", "--help"]
+### stdout
+Usage: bench  new-site [OPTIONS] SITE
+
+  Create a new site
+
+Options:
+  --db-name TEXT                  Database name
+  --db-password TEXT              Database password
+  --db-type [mariadb|postgres|sqlite]
+                                  Optional "sqlite", "postgres" or "mariadb".
+                                  Default is "mariadb"
+  --db-host TEXT                  Database Host
+  --db-port INTEGER               Database Port
+  --db-root-username, --mariadb-root-username TEXT
+                                  Root username for MariaDB or PostgreSQL,
+                                  Default is "root"
+  --db-root-password, --mariadb-root-password TEXT
+                                  Root password for MariaDB or PostgreSQL
+  --db-socket, --mariadb-db-socket TEXT
+                                  Database socket for MariaDB or folder
+                                  containing database socket for PostgreSQL
+  --no-mariadb-socket             DEPRECATED: Set MariaDB host to % and use
+                                  TCP/IP Socket instead of using the UNIX
+                                  Socket
+  --mariadb-user-host-login-scope TEXT
+                                  Set the mariadb host for the user login
+                                  scope if you don't want to use the current
+                                  host as login scope which typically is
+                                  ''@'localhost' - may be used when
+                                  initializing a user on a remote host. See
+                                  the mariadb docs on account names for more
+                                  info.
+  --admin-password TEXT           Administrator password for new site
+  --verbose                       Verbose
+  --force                         Force restore if site/database already
+                                  exists
+  --source-sql, --source_sql TEXT
+                                  Initiate database with a SQL file
+  --install-app TEXT              Install app after installation
+  --set-default                   Set the new site as default site
+  --setup-db / --no-setup-db      Create user and database in
+                                  mariadb/postgres; only bootstrap if false
+  --db-user TEXT                  Database user if you already have one
+  --help                          Show this message and exit.
+
+### stderr
+

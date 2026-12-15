@@ -1,0 +1,22 @@
+## stock exit=0 argv=["new-language", "--help"]
+### stdout
+Usage: bench  new-language [OPTIONS] LANG_CODE APP
+
+  Create lang-code.csv for given app
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["new-language", "--help"]
+### stdout
+Usage: bench  new-language [OPTIONS] LANG_CODE APP
+
+  Create lang-code.csv for given app
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

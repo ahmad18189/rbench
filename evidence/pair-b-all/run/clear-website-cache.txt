@@ -1,0 +1,10 @@
+## stock exit=0 argv=["--site", "erp.localhost", "clear-website-cache"]
+### stdout
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "clear-website-cache"]
+### stdout
+
+### stderr
+

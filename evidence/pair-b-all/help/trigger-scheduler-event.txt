@@ -1,0 +1,22 @@
+## stock exit=0 argv=["trigger-scheduler-event", "--help"]
+### stdout
+Usage: bench  trigger-scheduler-event [OPTIONS] EVENT
+
+  Trigger a scheduler event
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["trigger-scheduler-event", "--help"]
+### stdout
+Usage: bench  trigger-scheduler-event [OPTIONS] EVENT
+
+  Trigger a scheduler event
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

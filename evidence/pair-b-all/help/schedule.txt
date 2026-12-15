@@ -1,0 +1,24 @@
+## stock exit=0 argv=["schedule", "--help"]
+### stdout
+Usage: bench  schedule [OPTIONS]
+
+  Start scheduler process which is responsible for enqueueing the scheduled
+  job types.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["schedule", "--help"]
+### stdout
+Usage: bench  schedule [OPTIONS]
+
+  Start scheduler process which is responsible for enqueueing the scheduled
+  job types.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

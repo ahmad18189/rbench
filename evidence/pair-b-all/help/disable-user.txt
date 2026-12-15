@@ -1,0 +1,22 @@
+## stock exit=0 argv=["disable-user", "--help"]
+### stdout
+Usage: bench  disable-user [OPTIONS] EMAIL
+
+  Disable a user account on site.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["disable-user", "--help"]
+### stdout
+Usage: bench  disable-user [OPTIONS] EMAIL
+
+  Disable a user account on site.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

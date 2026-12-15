@@ -1,0 +1,58 @@
+{
+ "stock": {
+  "leftover_before": 0,
+  "web_up": true,
+  "ping": [
+   200,
+   "{\"message\":\"pong\"}"
+  ],
+  "login_page_status": 200,
+  "missing_method_status": 417,
+  "socketio_port_open": true,
+  "worker_online": true,
+  "still_running_after_checks": true,
+  "exit_after_sigint": 130,
+  "seconds_to_stop": 2.0,
+  "web_port_closed": true,
+  "leftover_processes": [],
+  "processes_started": [
+   "schedule.1",
+   "socketio.1",
+   "watch.1",
+   "web.1",
+   "worker.1"
+  ],
+  "web_pids": [
+   "268"
+  ]
+ },
+ "rbench": {
+  "leftover_before": 0,
+  "web_up": true,
+  "ping": [
+   200,
+   "{\"message\":\"pong\"}"
+  ],
+  "login_page_status": 200,
+  "missing_method_status": 417,
+  "socketio_port_open": true,
+  "worker_online": true,
+  "still_running_after_checks": true,
+  "web_up_after_restart": true,
+  "exit_after_sigint": 130,
+  "seconds_to_stop": 0.2,
+  "web_port_closed": true,
+  "leftover_processes": [],
+  "processes_started": [
+   "schedule.1",
+   "socketio.1",
+   "watch.1",
+   "web.1",
+   "worker.1"
+  ],
+  "web_pids": [
+   "490",
+   "707"
+  ]
+ }
+}

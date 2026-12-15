@@ -1,0 +1,32 @@
+## stock exit=0 argv=["purge-jobs", "--help"]
+### stdout
+Usage: bench  purge-jobs [OPTIONS]
+
+  Purge any pending periodic tasks, if event option is not given, it will
+  purge everything for the site
+
+Options:
+  --site TEXT   site name
+  --queue TEXT  one of "low", "default", "high
+  --event TEXT  one of "all", "weekly", "monthly", "hourly", "daily",
+                "weekly_long", "daily_long"
+  --help        Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["purge-jobs", "--help"]
+### stdout
+Usage: bench  purge-jobs [OPTIONS]
+
+  Purge any pending periodic tasks, if event option is not given, it will
+  purge everything for the site
+
+Options:
+  --site TEXT   site name
+  --queue TEXT  one of "low", "default", "high
+  --event TEXT  one of "all", "weekly", "monthly", "hourly", "daily",
+                "weekly_long", "daily_long"
+  --help        Show this message and exit.
+
+### stderr
+

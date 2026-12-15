@@ -1,0 +1,36 @@
+## stock exit=0 argv=["transform-database", "--help"]
+### stdout
+Usage: bench  transform-database [OPTIONS]
+
+  Change tables' internal settings changing engine and row formats
+
+Options:
+  --table TEXT                    Comma separated name of tables to convert.
+                                  To convert all tables, pass 'all'
+                                  [required]
+  --engine [InnoDB|MyISAM]        Choice of storage engine for said table(s)
+  --row_format [DYNAMIC|COMPACT|REDUNDANT|COMPRESSED]
+                                  Set ROW_FORMAT parameter for said table(s)
+  --failfast                      Exit on first failure occurred
+  --help                          Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["transform-database", "--help"]
+### stdout
+Usage: bench  transform-database [OPTIONS]
+
+  Change tables' internal settings changing engine and row formats
+
+Options:
+  --table TEXT                    Comma separated name of tables to convert.
+                                  To convert all tables, pass 'all'
+                                  [required]
+  --engine [InnoDB|MyISAM]        Choice of storage engine for said table(s)
+  --row_format [DYNAMIC|COMPACT|REDUNDANT|COMPRESSED]
+                                  Set ROW_FORMAT parameter for said table(s)
+  --failfast                      Exit on first failure occurred
+  --help                          Show this message and exit.
+
+### stderr
+

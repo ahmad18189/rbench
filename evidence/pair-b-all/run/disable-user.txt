@@ -1,0 +1,10 @@
+## stock exit=0 argv=["--site", "erp.localhost", "disable-user", "pairb@example.com"]
+### stdout
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "disable-user", "pairb@example.com"]
+### stdout
+
+### stderr
+

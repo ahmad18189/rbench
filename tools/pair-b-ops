@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""ENV-01/03/04: build one bench with stock Bench and one with rbench, using the
+same commands, then compare what each printed and what each left on disk.
+
+Usage: tools/pair-b-ops --stock <bench exe> --rbench <rbench exe> --frappe <repo>
+                        --app <repo> --branch <branch> --work <dir> --out <dir>
+
+Each tool works in <work>/<label>/b so neither sees the other as a sibling.
+Output is compared after two stated normalisations: the work directory becomes
+<ROOT>, and yarn's "Done in N.NNs" timing becomes "Done in <T>s".
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+parser = argparse.ArgumentParser()
+for name in ("stock", "rbench", "frappe", "app", "branch", "work", "out"):
+	parser.add_argument(f"--{name}", required=True)
+opts = parser.parse_args()
+os.makedirs(opts.out, exist_ok=True)
+
+STEPS = [
+	("init", "..", ["init", "b", "--frappe-path", opts.frappe, "--frappe-branch", opts.branch,
+		"--python", "python3", "--skip-redis-config-generation", "--skip-assets", "--no-backups"]),
+	("get-app", ".", ["get-app", "--branch", opts.branch, opts.app, "--skip-assets"]),
+	("get-app-again", ".", ["get-app", "--branch", opts.branch, opts.app, "--skip-assets"]),
+	("init-existing", "..", ["init", "b", "--skip-redis-config-generation", "--no-backups"]),
+	("list-apps", ".", ["list-apps"]),
+]
+GENERATED = ["Procfile", "patches.txt", "sites/apps.txt", "sites/apps.json", "sites/common_site_config.json"]
+
+
+def normalise(text, root):
+	text = text.replace(root, "<ROOT>")
+	return re.sub(r"Done in [0-9.]+s", "Done in <T>s", text)
+
+
+def run(exe, label):
+	root = os.path.join(opts.work, label)
+	shutil.rmtree(root, ignore_errors=True)
+	os.makedirs(root)
+	bench = os.path.join(root, "b")
+	results = {}
+	for name, where, argv in STEPS:
+		cwd = bench if where == "." else root
+		done = subprocess.run([exe, *argv], cwd=cwd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+		results[name] = {
+			"argv": argv,
+			"exit": done.returncode,
+			"stdout": normalise(done.stdout, root),
+			"stderr": normalise(done.stderr, root),
+		}
+	return bench, root, results
+
+
+def sh(cwd, *argv):
+	return subprocess.run(argv, cwd=cwd, capture_output=True, text=True).stdout.strip()
+
+
+def snapshot(bench, root):
+	state = {"files": {}, "apps": {}}
+	for relative in GENERATED:
+		with open(os.path.join(bench, relative), "rb") as handle:
+			state["files"][relative] = normalise(handle.read().decode(), root)
+	skip = {"env", "node_modules", ".git", "logs", "__pycache__"}
+	layout = []
+	for current, dirs, files in os.walk(bench):
+		dirs[:] = sorted(d for d in dirs if d not in skip and not d.endswith(".egg-info"))
+		depth = os.path.relpath(current, bench).count(os.sep)
+		if depth >= 2:
+			dirs[:] = []
+		layout += [os.path.relpath(os.path.join(current, n), bench) for n in dirs + sorted(files) if depth < 2]
+	state["layout"] = sorted(layout)
+	for app in sorted(os.listdir(os.path.join(bench, "apps"))):
+		path = os.path.join(bench, "apps", app)
+		tree = sh(path, "git", "ls-files", "-s")
+		state["apps"][app] = {
+			"head": sh(path, "git", "rev-parse", "HEAD"),
+			"branch": sh(path, "git", "rev-parse", "--abbrev-ref", "HEAD"),
+			"remotes": normalise(sh(path, "git", "remote", "-v"), root),
+			"shallow": sh(path, "git", "rev-parse", "--is-shallow-repository"),
+			"dirty": sh(path, "git", "status", "--porcelain"),
+			"tracked_files_sha256": hashlib.sha256(tree.encode()).hexdigest(),
+			"node_modules": os.path.isdir(os.path.join(path, "node_modules")),
+		}
+	python = os.path.join(bench, "env", "bin", "python")
+	freeze = sh(bench, "uv", "pip", "freeze", "--python", python)
+	state["python_packages"] = sorted(normalise(freeze, root).splitlines())
+	state["python_version"] = sh(bench, python, "--version")
+	return state
+
+
+stock_bench, stock_root, stock = run(opts.stock, "stock")
+rbench_bench, rbench_root, rbench = run(opts.rbench, "rbench")
+stock_state, rbench_state = snapshot(stock_bench, stock_root), snapshot(rbench_bench, rbench_root)
+
+rows, same_everywhere = [], True
+for name, _, _ in STEPS:
+	a, b = stock[name], rbench[name]
+	row = {"step": name, "exit": [a["exit"], b["exit"]]}
+	for key in ("exit", "stdout", "stderr"):
+		row[f"{key}_same"] = a[key] == b[key]
+	rows.append(row)
+	with open(os.path.join(opts.out, f"{name}.txt"), "w") as handle:
+		for label, result in (("stock", a), ("rbench", b)):
+			handle.write(f"## {label} exit={result['exit']} argv={json.dumps(result['argv'])}\n")
+			handle.write(f"### stdout\n{result['stdout']}\n### stderr\n{result['stderr']}\n")
+
+state_rows = {}
+for key in ("layout", "python_packages", "python_version"):
+	state_rows[key] = stock_state[key] == rbench_state[key]
+for relative in GENERATED:
+	state_rows[relative] = stock_state["files"][relative] == rbench_state["files"][relative]
+for app in sorted(set(stock_state["apps"]) | set(rbench_state["apps"])):
+	state_rows[f"apps/{app}"] = stock_state["apps"].get(app) == rbench_state["apps"].get(app)
+
+summary = {"steps": rows, "state_same": state_rows, "stock_state": stock_state, "rbench_state": rbench_state}
+with open(os.path.join(opts.out, "summary.json"), "w") as handle:
+	json.dump(summary, handle, indent=1)
+
+for row in rows:
+	print(f"{row['step']:14} exit {row['exit'][0]}/{row['exit'][1]}  stdout={'same' if row['stdout_same'] else 'DIFF'}"
+		f"  stderr={'same' if row['stderr_same'] else 'DIFF'}")
+for key, same in state_rows.items():
+	print(f"state {key:32} {'same' if same else 'DIFF'}")
+	same_everywhere &= same
+sys.exit(0 if same_everywhere else 1)

@@ -1,0 +1,22 @@
+## stock exit=0 argv=["migrate-translations", "--help"]
+### stdout
+Usage: bench  migrate-translations [OPTIONS] SOURCE_APP TARGET_APP
+
+  Migrate target-app-specific translations from source-app to target-app
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["migrate-translations", "--help"]
+### stdout
+Usage: bench  migrate-translations [OPTIONS] SOURCE_APP TARGET_APP
+
+  Migrate target-app-specific translations from source-app to target-app
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

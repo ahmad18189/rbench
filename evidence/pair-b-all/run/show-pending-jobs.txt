@@ -1,0 +1,40 @@
+## stock exit=0 argv=["--site", "erp.localhost", "show-pending-jobs"]
+### stdout
+-----Pending Jobs-----
+-----Queue :default-----
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User pairb@example.com>, 'ignore_mandatory': True}
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User pairb@example.com>, 'ignore_mandatory': True}
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User pairb@example.com>, 'ignore_mandatory': True}
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User pairb@example.com>, 'ignore_mandatory': True}
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User first-rb@example.com>, 'ignore_mandatory': True}
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User first-rb@example.com>, 'ignore_mandatory': True}
+frappe.model.delete_doc.delete_dynamic_links {'doctype': 'Notification Settings', 'name': 'pairb@example.com'}
+frappe.model.delete_doc.delete_dynamic_links {'doctype': 'User', 'name': 'pairb@example.com'}
+frappe.model.delete_doc.delete_dynamic_links {'doctype': 'Notification Settings', 'name': 'first-rb@example.com'}
+frappe.model.delete_doc.delete_dynamic_links {'doctype': 'User', 'name': 'first-rb@example.com'}
+-----Queue :long-----
+<function build_index_for_all_routes at 0xffff94b70d50> 
+<function build_index_for_all_routes at 0xffff94b70d50> 
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "show-pending-jobs"]
+### stdout
+-----Pending Jobs-----
+-----Queue :default-----
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User pairb@example.com>, 'ignore_mandatory': True}
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User pairb@example.com>, 'ignore_mandatory': True}
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User pairb@example.com>, 'ignore_mandatory': True}
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User pairb@example.com>, 'ignore_mandatory': True}
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User first-rb@example.com>, 'ignore_mandatory': True}
+frappe.core.doctype.user.user.create_contact {'user': <User: doctype=User first-rb@example.com>, 'ignore_mandatory': True}
+frappe.model.delete_doc.delete_dynamic_links {'doctype': 'Notification Settings', 'name': 'pairb@example.com'}
+frappe.model.delete_doc.delete_dynamic_links {'doctype': 'User', 'name': 'pairb@example.com'}
+frappe.model.delete_doc.delete_dynamic_links {'doctype': 'Notification Settings', 'name': 'first-rb@example.com'}
+frappe.model.delete_doc.delete_dynamic_links {'doctype': 'User', 'name': 'first-rb@example.com'}
+-----Queue :long-----
+<function build_index_for_all_routes at 0xffff95a7cd50> 
+<function build_index_for_all_routes at 0xffff95a7cd50> 
+
+### stderr
+

@@ -1,0 +1,26 @@
+## stock exit=0 argv=["set-config", "--help"]
+### stdout
+Usage: bench  set-config [OPTIONS] KEY VALUE
+
+  Insert/Update a value in site_config.json
+
+Options:
+  -g, --global  Set value in bench config
+  -p, --parse   Evaluate as Python Object
+  --help        Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["set-config", "--help"]
+### stdout
+Usage: bench  set-config [OPTIONS] KEY VALUE
+
+  Insert/Update a value in site_config.json
+
+Options:
+  -g, --global  Set value in bench config
+  -p, --parse   Evaluate as Python Object
+  --help        Show this message and exit.
+
+### stderr
+

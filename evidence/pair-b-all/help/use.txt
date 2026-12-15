@@ -1,0 +1,22 @@
+## stock exit=0 argv=["use", "--help"]
+### stdout
+Usage: bench  use [OPTIONS] SITE
+
+  Set a default site
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["use", "--help"]
+### stdout
+Usage: bench  use [OPTIONS] SITE
+
+  Set a default site
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

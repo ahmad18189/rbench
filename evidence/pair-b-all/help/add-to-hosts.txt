@@ -1,0 +1,22 @@
+## stock exit=0 argv=["add-to-hosts", "--help"]
+### stdout
+Usage: bench  add-to-hosts [OPTIONS]
+
+  Add site to hosts
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["add-to-hosts", "--help"]
+### stdout
+Usage: bench  add-to-hosts [OPTIONS]
+
+  Add site to hosts
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

@@ -1,0 +1,30 @@
+## stock exit=0 argv=["add-database-index", "--help"]
+### stdout
+Usage: bench  add-database-index [OPTIONS]
+
+  Adds a new DB index and creates a property setter to persist it.
+
+Options:
+  --doctype TEXT  DocType on which index needs to be added
+  --column TEXT   Column to index. Multiple columns will create multi-column
+                  index in given order. To create a multiple, single column
+                  index, execute the command multiple times.
+  --help          Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["add-database-index", "--help"]
+### stdout
+Usage: bench  add-database-index [OPTIONS]
+
+  Adds a new DB index and creates a property setter to persist it.
+
+Options:
+  --doctype TEXT  DocType on which index needs to be added
+  --column TEXT   Column to index. Multiple columns will create multi-column
+                  index in given order. To create a multiple, single column
+                  index, execute the command multiple times.
+  --help          Show this message and exit.
+
+### stderr
+

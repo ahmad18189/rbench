@@ -1,0 +1,40 @@
+## stock exit=0 argv=["drop-site", "--help"]
+### stdout
+Usage: bench  drop-site [OPTIONS] SITE
+
+  Remove a site from database and filesystem.
+
+Options:
+  --db-root-username, --mariadb-root-username, --root-login TEXT
+                                  Root username for MariaDB or PostgreSQL,
+                                  Default is "root"
+  --db-root-password, --mariadb-root-password, --root-password TEXT
+                                  Root password for MariaDB or PostgreSQL
+  --archived-sites-path TEXT
+  --no-backup
+  --force                         Force drop-site even if an error is
+                                  encountered
+  --help                          Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["drop-site", "--help"]
+### stdout
+Usage: bench  drop-site [OPTIONS] SITE
+
+  Remove a site from database and filesystem.
+
+Options:
+  --db-root-username, --mariadb-root-username, --root-login TEXT
+                                  Root username for MariaDB or PostgreSQL,
+                                  Default is "root"
+  --db-root-password, --mariadb-root-password, --root-password TEXT
+                                  Root password for MariaDB or PostgreSQL
+  --archived-sites-path TEXT
+  --no-backup
+  --force                         Force drop-site even if an error is
+                                  encountered
+  --help                          Show this message and exit.
+
+### stderr
+

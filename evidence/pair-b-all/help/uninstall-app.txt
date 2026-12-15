@@ -1,0 +1,30 @@
+## stock exit=0 argv=["uninstall-app", "--help"]
+### stdout
+Usage: bench  uninstall-app [OPTIONS] APP
+
+  Remove app and linked modules from site
+
+Options:
+  -y, --yes    To bypass confirmation prompt for uninstalling the app
+  --dry-run    List all doctypes that will be deleted
+  --no-backup  Do not backup the site
+  --force      Force remove app from site
+  --help       Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["uninstall-app", "--help"]
+### stdout
+Usage: bench  uninstall-app [OPTIONS] APP
+
+  Remove app and linked modules from site
+
+Options:
+  -y, --yes    To bypass confirmation prompt for uninstalling the app
+  --dry-run    List all doctypes that will be deleted
+  --no-backup  Do not backup the site
+  --force      Force remove app from site
+  --help       Show this message and exit.
+
+### stderr
+

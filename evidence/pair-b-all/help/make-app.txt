@@ -1,0 +1,24 @@
+## stock exit=0 argv=["make-app", "--help"]
+### stdout
+Usage: bench  make-app [OPTIONS] DESTINATION APP_NAME
+
+  Creates a boilerplate app
+
+Options:
+  --no-git  Do not initialize git repository for the app
+  --help    Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["make-app", "--help"]
+### stdout
+Usage: bench  make-app [OPTIONS] DESTINATION APP_NAME
+
+  Creates a boilerplate app
+
+Options:
+  --no-git  Do not initialize git repository for the app
+  --help    Show this message and exit.
+
+### stderr
+

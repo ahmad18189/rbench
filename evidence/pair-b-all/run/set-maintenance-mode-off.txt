@@ -1,0 +1,10 @@
+## stock exit=0 argv=["--site", "erp.localhost", "set-maintenance-mode", "off"]
+### stdout
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "set-maintenance-mode", "off"]
+### stdout
+
+### stderr
+

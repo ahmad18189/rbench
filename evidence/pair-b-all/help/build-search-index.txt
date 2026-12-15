@@ -1,0 +1,22 @@
+## stock exit=0 argv=["build-search-index", "--help"]
+### stdout
+Usage: bench  build-search-index [OPTIONS]
+
+  Rebuild search index used by global search.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["build-search-index", "--help"]
+### stdout
+Usage: bench  build-search-index [OPTIONS]
+
+  Rebuild search index used by global search.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

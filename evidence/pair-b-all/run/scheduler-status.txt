@@ -1,0 +1,12 @@
+## stock exit=0 argv=["--site", "erp.localhost", "scheduler", "status"]
+### stdout
+Scheduler is disabled for site erp.localhost
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "scheduler", "status"]
+### stdout
+Scheduler is disabled for site erp.localhost
+
+### stderr
+

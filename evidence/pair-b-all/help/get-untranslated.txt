@@ -1,0 +1,26 @@
+## stock exit=0 argv=["get-untranslated", "--help"]
+### stdout
+Usage: bench  get-untranslated [OPTIONS] LANG UNTRANSLATED_FILE
+
+  Get untranslated strings for language
+
+Options:
+  --app TEXT
+  --all       Get all message strings
+  --help      Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["get-untranslated", "--help"]
+### stdout
+Usage: bench  get-untranslated [OPTIONS] LANG UNTRANSLATED_FILE
+
+  Get untranslated strings for language
+
+Options:
+  --app TEXT
+  --all       Get all message strings
+  --help      Show this message and exit.
+
+### stderr
+

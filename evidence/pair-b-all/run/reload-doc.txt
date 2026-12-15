@@ -1,0 +1,10 @@
+## stock exit=0 argv=["--site", "erp.localhost", "reload-doc", "core", "doctype", "user"]
+### stdout
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "reload-doc", "core", "doctype", "user"]
+### stdout
+
+### stderr
+

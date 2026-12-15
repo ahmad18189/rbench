@@ -1,0 +1,28 @@
+## stock exit=0 argv=["update-po-files", "--help"]
+### stdout
+Usage: bench  update-po-files [OPTIONS]
+
+  Translation: sync PO files with POT file. You might want to run generate-
+  pot-file first.
+
+Options:
+  --app TEXT     Only update for this app. eg: frappe
+  --locale TEXT  Update PO files only for this locale. eg: de
+  --help         Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["update-po-files", "--help"]
+### stdout
+Usage: bench  update-po-files [OPTIONS]
+
+  Translation: sync PO files with POT file. You might want to run generate-
+  pot-file first.
+
+Options:
+  --app TEXT     Only update for this app. eg: frappe
+  --locale TEXT  Update PO files only for this locale. eg: de
+  --help         Show this message and exit.
+
+### stderr
+

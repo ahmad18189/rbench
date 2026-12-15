@@ -1,0 +1,28 @@
+## stock exit=0 argv=["request", "--help"]
+### stdout
+Usage: bench  request [OPTIONS]
+
+  Run a request as an admin
+
+Options:
+  --args TEXT  arguments like `?cmd=test&key=value` or
+               `/api/request/method?..`
+  --path TEXT  path to request JSON
+  --help       Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["request", "--help"]
+### stdout
+Usage: bench  request [OPTIONS]
+
+  Run a request as an admin
+
+Options:
+  --args TEXT  arguments like `?cmd=test&key=value` or
+               `/api/request/method?..`
+  --path TEXT  path to request JSON
+  --help       Show this message and exit.
+
+### stderr
+

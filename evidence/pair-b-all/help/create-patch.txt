@@ -1,0 +1,22 @@
+## stock exit=0 argv=["create-patch", "--help"]
+### stdout
+Usage: bench  create-patch [OPTIONS]
+
+  Creates a new patch interactively
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["create-patch", "--help"]
+### stdout
+Usage: bench  create-patch [OPTIONS]
+
+  Creates a new patch interactively
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

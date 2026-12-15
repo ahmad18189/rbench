@@ -1,0 +1,12 @@
+## stock exit=2 argv=["--site", "erp.localhost", "no-such-command"]
+### stdout
+
+### stderr
+Error: No such command: no-such-command.
+
+## rbench exit=2 argv=["--site", "erp.localhost", "no-such-command"]
+### stdout
+
+### stderr
+Error: No such command: no-such-command.
+

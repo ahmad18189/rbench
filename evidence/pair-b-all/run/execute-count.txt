@@ -1,0 +1,12 @@
+## stock exit=0 argv=["--site", "erp.localhost", "execute", "frappe.db.count", "--args", "[\"DocType\"]"]
+### stdout
+868
+
+### stderr
+
+## rbench exit=0 argv=["--site", "erp.localhost", "execute", "frappe.db.count", "--args", "[\"DocType\"]"]
+### stdout
+868
+
+### stderr
+

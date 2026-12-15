@@ -1,0 +1,26 @@
+## stock exit=0 argv=["ngrok", "--help"]
+### stdout
+Usage: bench  ngrok [OPTIONS]
+
+  Start a ngrok tunnel to your local development server.
+
+Options:
+  --bind-tls               Returns a reference to the https tunnel.
+  --use-default-authtoken  Use the auth token present in ngrok's config.
+  --help                   Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["ngrok", "--help"]
+### stdout
+Usage: bench  ngrok [OPTIONS]
+
+  Start a ngrok tunnel to your local development server.
+
+Options:
+  --bind-tls               Returns a reference to the https tunnel.
+  --use-default-authtoken  Use the auth token present in ngrok's config.
+  --help                   Show this message and exit.
+
+### stderr
+

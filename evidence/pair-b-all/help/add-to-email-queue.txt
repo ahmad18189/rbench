@@ -1,0 +1,22 @@
+## stock exit=0 argv=["add-to-email-queue", "--help"]
+### stdout
+Usage: bench  add-to-email-queue [OPTIONS] EMAIL_PATH
+
+  Add an email to the Email Queue
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["add-to-email-queue", "--help"]
+### stdout
+Usage: bench  add-to-email-queue [OPTIONS] EMAIL_PATH
+
+  Add an email to the Email Queue
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

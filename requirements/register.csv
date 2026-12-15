@@ -1,0 +1,157 @@
+id,family,topic,owner,gate,srs_page,case,status
+ARC-01,Runtime architecture and ownership,Core ownership,Platform,G1,4,T-ARC-01,unverified
+ARC-02,Runtime architecture and ownership,Package identity,Platform,G1,4,T-ARC-02,unverified
+ARC-03,Runtime architecture and ownership,Process model,Platform,G1,4,T-ARC-03,unverified
+ARC-04,Runtime architecture and ownership,Re-entry,Platform,G1,4,T-ARC-04,unverified
+ARC-05,Runtime architecture and ownership,Failure mapping,Platform,G1,4,T-ARC-05,unverified
+ARC-06,Runtime architecture and ownership,Independence,Platform,G1,4,T-ARC-06,unverified
+CLI-01,Rust Bench and framework dispatch,Entry point,CLI engineering,G1,5,T-CLI-01,implemented
+CLI-02,Rust Bench and framework dispatch,Command ownership,CLI engineering,G1,5,T-CLI-02,implemented
+CLI-03,Rust Bench and framework dispatch,Bridge protocol,CLI engineering,G1,5,T-CLI-03,implemented
+CLI-04,Rust Bench and framework dispatch,Site selection,CLI engineering,G1,5,T-CLI-04,implemented
+CLI-05,Rust Bench and framework dispatch,Click extensions,CLI engineering,G1,5,T-CLI-05,unverified
+CLI-06,Rust Bench and framework dispatch,Automation,CLI engineering,G1,5,T-CLI-06,implemented
+ENV-01,"Workspace, dependencies and builds",Workspace layout,CLI engineering,G1,6,T-ENV-01,unverified
+ENV-02,"Workspace, dependencies and builds",Existing workspaces,CLI engineering,G1,6,T-ENV-02,unverified
+ENV-03,"Workspace, dependencies and builds",Application sources,CLI engineering,G1,6,T-ENV-03,unverified
+ENV-04,"Workspace, dependencies and builds",Environment,CLI engineering,G1,6,T-ENV-04,unverified
+ENV-05,"Workspace, dependencies and builds",Assets,CLI engineering,G1,6,T-ENV-05,unverified
+ENV-06,"Workspace, dependencies and builds",Config changes,CLI engineering,G1,6,T-ENV-06,unverified
+CMD-01,Site commands and service processes,Site lifecycle,CLI and runtime,G2,7,T-CMD-01,unverified
+CMD-02,Site commands and service processes,Data operations,CLI and runtime,G2,7,T-CMD-02,unverified
+CMD-03,Site commands and service processes,Developer tools,CLI and runtime,G2,7,T-CMD-03,unverified
+CMD-04,Site commands and service processes,Development services,CLI and runtime,G2,7,T-CMD-04,unverified
+CMD-05,Site commands and service processes,Operations,CLI and runtime,G2,7,T-CMD-05,unverified
+CMD-06,Site commands and service processes,Destructive changes,CLI and runtime,G2,7,T-CMD-06,unverified
+UPD-01,Coordinated bench update and recovery,Plan,Release engineering,G4,8,T-UPD-01,unverified
+UPD-02,Coordinated bench update and recovery,Flags,Release engineering,G4,8,T-UPD-02,unverified
+UPD-03,Coordinated bench update and recovery,Quiesce,Release engineering,G4,8,T-UPD-03,unverified
+UPD-04,Coordinated bench update and recovery,Apply,Release engineering,G4,8,T-UPD-04,unverified
+UPD-05,Coordinated bench update and recovery,Failure,Release engineering,G4,8,T-UPD-05,unverified
+UPD-06,Coordinated bench update and recovery,Recovery,Release engineering,G4,8,T-UPD-06,unverified
+BOT-01,Bootstrapping the first site,Site creation,Platform,G1,9,T-BOT-01,unverified
+BOT-02,Bootstrapping the first site,Metadata seed,Platform,G1,9,T-BOT-02,unverified
+BOT-03,Bootstrapping the first site,Core catalog,Platform,G1,9,T-BOT-03,unverified
+BOT-04,Bootstrapping the first site,Initial state,Platform,G1,9,T-BOT-04,unverified
+BOT-05,Bootstrapping the first site,Site context,Platform,G1,9,T-BOT-05,unverified
+BOT-06,Bootstrapping the first site,Recovery,Platform,G1,9,T-BOT-06,unverified
+INS-01,Installing unmodified applications,Acquisition,Release engineering,G2,10,T-INS-01,unverified
+INS-02,Installing unmodified applications,Dependencies,Release engineering,G2,10,T-INS-02,unverified
+INS-03,Installing unmodified applications,Build isolation,Release engineering,G2,10,T-INS-03,unverified
+INS-04,Installing unmodified applications,Installation order,Release engineering,G2,10,T-INS-04,unverified
+INS-05,Installing unmodified applications,Finalization,Release engineering,G2,10,T-INS-05,unverified
+INS-06,Installing unmodified applications,Isolation,Release engineering,G2,10,T-INS-06,unverified
+MIG-01,Upgrades and app lifecycle,Planning,Release engineering,G2,11,T-MIG-01,unverified
+MIG-02,Upgrades and app lifecycle,Migration order,Release engineering,G2,11,T-MIG-02,unverified
+MIG-03,Upgrades and app lifecycle,Post-migration,Release engineering,G2,11,T-MIG-03,unverified
+MIG-04,Upgrades and app lifecycle,Interrupted DDL,Release engineering,G2,11,T-MIG-04,unverified
+MIG-05,Upgrades and app lifecycle,Rolling changes,Release engineering,G2,11,T-MIG-05,unverified
+MIG-06,Upgrades and app lifecycle,Removal,Release engineering,G2,11,T-MIG-06,unverified
+PY-01,Python import and execution contracts,Inventory,Runtime,G2,12,T-PY-01,unverified
+PY-02,Python import and execution contracts,Modules,Runtime,G2,12,T-PY-02,unverified
+PY-03,Python import and execution contracts,Globals,Runtime,G2,12,T-PY-03,unverified
+PY-04,Python import and execution contracts,Callables,Runtime,G2,12,T-PY-04,unverified
+PY-05,Python import and execution contracts,Values,Runtime,G2,12,T-PY-05,unverified
+PY-06,Python import and execution contracts,Utilities,Runtime,G2,12,T-PY-06,unverified
+HOK-01,"Hooks, overrides and controller identity",Resolution,Runtime,G2,13,T-HOK-01,unverified
+HOK-02,"Hooks, overrides and controller identity",Controllers,Runtime,G2,13,T-HOK-02,unverified
+HOK-03,"Hooks, overrides and controller identity",Events,Runtime,G2,13,T-HOK-03,unverified
+HOK-04,"Hooks, overrides and controller identity",Permissions,Runtime,G2,13,T-HOK-04,unverified
+HOK-05,"Hooks, overrides and controller identity",Application startup,Runtime,G2,13,T-HOK-05,unverified
+HOK-06,"Hooks, overrides and controller identity",Reload,Runtime,G2,13,T-HOK-06,unverified
+MET-01,"Metadata, schema and customization",Metadata model,Runtime,G2,14,T-MET-01,unverified
+MET-02,"Metadata, schema and customization",Storage,Runtime,G2,14,T-MET-02,unverified
+MET-03,"Metadata, schema and customization",Special models,Runtime,G2,14,T-MET-03,unverified
+MET-04,"Metadata, schema and customization",Links,Runtime,G2,14,T-MET-04,unverified
+MET-05,"Metadata, schema and customization",Naming,Runtime,G2,14,T-MET-05,unverified
+MET-06,"Metadata, schema and customization",Invalidation,Runtime,G2,14,T-MET-06,unverified
+DOC-01,Document lifecycle and side effects,Document API,Runtime,G2,15,T-DOC-01,unverified
+DOC-02,Document lifecycle and side effects,Insert and save,Runtime,G2,15,T-DOC-02,unverified
+DOC-03,Document lifecycle and side effects,State changes,Runtime,G2,15,T-DOC-03,unverified
+DOC-04,Document lifecycle and side effects,Concurrent edits,Runtime,G2,15,T-DOC-04,unverified
+DOC-05,Document lifecycle and side effects,Low-level writes,Runtime,G2,15,T-DOC-05,unverified
+DOC-06,Document lifecycle and side effects,Delete and rename,Runtime,G2,15,T-DOC-06,unverified
+DBQ-01,Database APIs and query builder,Connection binding,Data engineering,G2,16,T-DBQ-01,unverified
+DBQ-02,Database APIs and query builder,SQL interface,Data engineering,G2,16,T-DBQ-02,unverified
+DBQ-03,Database APIs and query builder,Record queries,Data engineering,G2,16,T-DBQ-03,unverified
+DBQ-04,Database APIs and query builder,Query objects,Data engineering,G2,16,T-DBQ-04,unverified
+DBQ-05,Database APIs and query builder,Bulk operations,Data engineering,G2,16,T-DBQ-05,unverified
+DBQ-06,Database APIs and query builder,Database errors,Data engineering,G2,16,T-DBQ-06,unverified
+TXN-01,Transaction boundaries and retries,Request completion,Data engineering,G3,17,T-TXN-01,unverified
+TXN-02,Transaction boundaries and retries,Callbacks,Data engineering,G3,17,T-TXN-02,unverified
+TXN-03,Transaction boundaries and retries,Savepoints,Data engineering,G3,17,T-TXN-03,unverified
+TXN-04,Transaction boundaries and retries,Jobs and events,Data engineering,G3,17,T-TXN-04,unverified
+TXN-05,Transaction boundaries and retries,Uncertain outcomes,Data engineering,G3,17,T-TXN-05,unverified
+TXN-06,Transaction boundaries and retries,Concurrent updates,Data engineering,G3,17,T-TXN-06,unverified
+SEC-01,Access control and site isolation,Identity,Security,G3,18,T-SEC-01,unverified
+SEC-02,Access control and site isolation,Permissions,Security,G3,18,T-SEC-02,unverified
+SEC-03,Access control and site isolation,Data exposure,Security,G3,18,T-SEC-03,unverified
+SEC-04,Access control and site isolation,Tenant routing,Security,G3,18,T-SEC-04,unverified
+SEC-05,Access control and site isolation,Trusted code,Security,G3,18,T-SEC-05,unverified
+SEC-06,Access control and site isolation,Audit,Security,G3,18,T-SEC-06,unverified
+API-01,"HTTP, REST and Python RPC",Routing,API engineering,G3,19,T-API-01,unverified
+API-02,"HTTP, REST and Python RPC",RPC dispatch,API engineering,G3,19,T-API-02,unverified
+API-03,"HTTP, REST and Python RPC",Request context,API engineering,G3,19,T-API-03,unverified
+API-04,"HTTP, REST and Python RPC",Responses,API engineering,G3,19,T-API-04,unverified
+API-05,"HTTP, REST and Python RPC",Sessions,API engineering,G3,19,T-API-05,unverified
+API-06,"HTTP, REST and Python RPC",Limits,API engineering,G3,19,T-API-06,unverified
+WEB-01,"Desk, app frontends and realtime",Desk shell,Frontend,G3,20,T-WEB-01,unverified
+WEB-02,"Desk, app frontends and realtime",Client API,Frontend,G3,20,T-WEB-02,unverified
+WEB-03,"Desk, app frontends and realtime",Separate apps,Frontend,G3,20,T-WEB-03,unverified
+WEB-04,"Desk, app frontends and realtime",Realtime,Frontend,G3,20,T-WEB-04,unverified
+WEB-05,"Desk, app frontends and realtime",Localization,Frontend,G3,20,T-WEB-05,unverified
+WEB-06,"Desk, app frontends and realtime",Web routes,Frontend,G3,20,T-WEB-06,unverified
+JOB-01,"Workers, scheduler and cache",Enqueue,Runtime operations,G3,21,T-JOB-01,unverified
+JOB-02,"Workers, scheduler and cache",Worker lifecycle,Runtime operations,G3,21,T-JOB-02,unverified
+JOB-03,"Workers, scheduler and cache",Schedule,Runtime operations,G3,21,T-JOB-03,unverified
+JOB-04,"Workers, scheduler and cache",Retries,Runtime operations,G3,21,T-JOB-04,unverified
+JOB-05,"Workers, scheduler and cache",Cache,Runtime operations,G3,21,T-JOB-05,unverified
+JOB-06,"Workers, scheduler and cache",Queue transitions,Runtime operations,G3,21,T-JOB-06,unverified
+AUX-01,"Files, reports, printing and communications",File storage,Application services,G3,22,T-AUX-01,unverified
+AUX-02,"Files, reports, printing and communications",Reports,Application services,G3,22,T-AUX-02,unverified
+AUX-03,"Files, reports, printing and communications",Print,Application services,G3,22,T-AUX-03,unverified
+AUX-04,"Files, reports, printing and communications",Communication,Application services,G3,22,T-AUX-04,unverified
+AUX-05,"Files, reports, printing and communications",Data exchange,Application services,G3,22,T-AUX-05,unverified
+AUX-06,"Files, reports, printing and communications",Integration events,Application services,G3,22,T-AUX-06,unverified
+ERP-01,ERPNext business acceptance,Setup,ERP and finance QA,G3,23,T-ERP-01,unverified
+ERP-02,ERPNext business acceptance,Sales cycle,ERP and finance QA,G3,23,T-ERP-02,unverified
+ERP-03,ERPNext business acceptance,Payment,ERP and finance QA,G3,23,T-ERP-03,unverified
+ERP-04,ERPNext business acceptance,Purchasing,ERP and finance QA,G3,23,T-ERP-04,unverified
+ERP-05,ERPNext business acceptance,Inventory,ERP and finance QA,G3,23,T-ERP-05,unverified
+ERP-06,ERPNext business acceptance,Advanced flows,ERP and finance QA,G3,23,T-ERP-06,unverified
+CRM-01,Frappe CRM business acceptance,Lead handling,CRM QA,G3,24,T-CRM-01,unverified
+CRM-02,Frappe CRM business acceptance,Views,CRM QA,G3,24,T-CRM-02,unverified
+CRM-03,Frappe CRM business acceptance,Activity,CRM QA,G3,24,T-CRM-03,unverified
+CRM-04,Frappe CRM business acceptance,Customer link,CRM QA,G3,24,T-CRM-04,unverified
+CRM-05,Frappe CRM business acceptance,Quotation,CRM QA,G3,24,T-CRM-05,unverified
+CRM-06,Frappe CRM business acceptance,Access,CRM QA,G3,24,T-CRM-06,unverified
+HRM-01,HRMS and payroll acceptance,Employee lifecycle,HR and payroll QA,G3,25,T-HRM-01,unverified
+HRM-02,HRMS and payroll acceptance,Leave,HR and payroll QA,G3,25,T-HRM-02,unverified
+HRM-03,HRMS and payroll acceptance,Attendance,HR and payroll QA,G3,25,T-HRM-03,unverified
+HRM-04,HRMS and payroll acceptance,Salary slip,HR and payroll QA,G3,25,T-HRM-04,unverified
+HRM-05,HRMS and payroll acceptance,Payroll batch,HR and payroll QA,G3,25,T-HRM-05,unverified
+HRM-06,HRMS and payroll acceptance,Expenses,HR and payroll QA,G3,25,T-HRM-06,unverified
+INT-01,Combined-site and migration scenarios,Install orders,Integration QA,G4,26,T-INT-01,unverified
+INT-02,Combined-site and migration scenarios,Shared user,Integration QA,G4,26,T-INT-02,unverified
+INT-03,Combined-site and migration scenarios,Shared records,Integration QA,G4,26,T-INT-03,unverified
+INT-04,Combined-site and migration scenarios,Mixed activity,Integration QA,G4,26,T-INT-04,unverified
+INT-05,Combined-site and migration scenarios,Restored site,Integration QA,G4,26,T-INT-05,unverified
+INT-06,Combined-site and migration scenarios,CLI and server,Integration QA,G4,26,T-INT-06,unverified
+OPS-01,"Cutover, backup and rollback",Inventory,Site reliability,G4,27,T-OPS-01,unverified
+OPS-02,"Cutover, backup and rollback",Restore rehearsal,Site reliability,G4,27,T-OPS-02,unverified
+OPS-03,"Cutover, backup and rollback",Final synchronization,Site reliability,G4,27,T-OPS-03,unverified
+OPS-04,"Cutover, backup and rollback",Acceptance window,Site reliability,G4,27,T-OPS-04,unverified
+OPS-05,"Cutover, backup and rollback",Rollback,Site reliability,G4,27,T-OPS-05,unverified
+OPS-06,"Cutover, backup and rollback",External actions,Site reliability,G4,27,T-OPS-06,unverified
+NFR-01,Performance and operational targets,Test profile,Performance QA,G4,28,T-NFR-01,unverified
+NFR-02,Performance and operational targets,Latency,Performance QA,G4,28,T-NFR-02,unverified
+NFR-03,Performance and operational targets,Capacity,Performance QA,G4,28,T-NFR-03,unverified
+NFR-04,Performance and operational targets,Stability,Performance QA,G4,28,T-NFR-04,unverified
+NFR-05,Performance and operational targets,Recovery,Performance QA,G4,28,T-NFR-05,unverified
+NFR-06,Performance and operational targets,Operability,Performance QA,G4,28,T-NFR-06,unverified
+QA-01,Test evidence and release decisions,Reference run,Quality engineering,G4,29,T-QA-01,unverified
+QA-02,Test evidence and release decisions,Upstream suites,Quality engineering,G4,29,T-QA-02,unverified
+QA-03,Test evidence and release decisions,Differential checks,Quality engineering,G4,29,T-QA-03,unverified
+QA-04,Test evidence and release decisions,Evidence,Quality engineering,G4,29,T-QA-04,unverified
+QA-05,Test evidence and release decisions,Defect policy,Quality engineering,G4,29,T-QA-05,unverified
+QA-06,Test evidence and release decisions,Release approval,Quality engineering,G4,29,T-QA-06,unverified

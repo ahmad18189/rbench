@@ -1,0 +1,34 @@
+## stock exit=0 argv=["worker-pool", "--help"]
+### stdout
+Usage: bench  worker-pool [OPTIONS]
+
+  Start a pool of background workers
+
+Options:
+  --queue TEXT           Queue to consume from. Multiple queues can be
+                         specified using comma-separated string. If not
+                         specified all queues are consumed.
+  --num-workers INTEGER  Number of workers to spawn in pool.
+  --quiet                Hide Log Outputs
+  --burst                Run Worker in Burst mode.
+  --help                 Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["worker-pool", "--help"]
+### stdout
+Usage: bench  worker-pool [OPTIONS]
+
+  Start a pool of background workers
+
+Options:
+  --queue TEXT           Queue to consume from. Multiple queues can be
+                         specified using comma-separated string. If not
+                         specified all queues are consumed.
+  --num-workers INTEGER  Number of workers to spawn in pool.
+  --quiet                Hide Log Outputs
+  --burst                Run Worker in Burst mode.
+  --help                 Show this message and exit.
+
+### stderr
+

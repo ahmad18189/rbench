@@ -1,0 +1,22 @@
+## stock exit=0 argv=["postgres", "--help"]
+### stdout
+Usage: bench  postgres [OPTIONS] [EXTRA_ARGS]...
+
+  Enter into postgres console for a given site.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["postgres", "--help"]
+### stdout
+Usage: bench  postgres [OPTIONS] [EXTRA_ARGS]...
+
+  Enter into postgres console for a given site.
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

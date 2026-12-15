@@ -1,0 +1,22 @@
+## stock exit=0 argv=["enable-scheduler", "--help"]
+### stdout
+Usage: bench  enable-scheduler [OPTIONS]
+
+  Enable scheduler
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["enable-scheduler", "--help"]
+### stdout
+Usage: bench  enable-scheduler [OPTIONS]
+
+  Enable scheduler
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

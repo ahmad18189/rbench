@@ -1,0 +1,22 @@
+## stock exit=0 argv=["export-csv", "--help"]
+### stdout
+Usage: bench  export-csv [OPTIONS] DOCTYPE PATH
+
+  Export data import template with data for DocType
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["export-csv", "--help"]
+### stdout
+Usage: bench  export-csv [OPTIONS] DOCTYPE PATH
+
+  Export data import template with data for DocType
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

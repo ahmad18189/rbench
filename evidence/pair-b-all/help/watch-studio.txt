@@ -1,0 +1,22 @@
+## stock exit=0 argv=["watch-studio", "--help"]
+### stdout
+Usage: bench  watch-studio [OPTIONS]
+
+  Watch studio folders and sync changed JSON into the DB
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["watch-studio", "--help"]
+### stdout
+Usage: bench  watch-studio [OPTIONS]
+
+  Watch studio folders and sync changed JSON into the DB
+
+Options:
+  --help  Show this message and exit.
+
+### stderr
+

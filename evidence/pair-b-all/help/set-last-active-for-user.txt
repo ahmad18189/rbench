@@ -1,0 +1,24 @@
+## stock exit=0 argv=["set-last-active-for-user", "--help"]
+### stdout
+Usage: bench  set-last-active-for-user [OPTIONS]
+
+  Set users last active date to current datetime
+
+Options:
+  --user TEXT  Setup last active date for user
+  --help       Show this message and exit.
+
+### stderr
+
+## rbench exit=0 argv=["set-last-active-for-user", "--help"]
+### stdout
+Usage: bench  set-last-active-for-user [OPTIONS]
+
+  Set users last active date to current datetime
+
+Options:
+  --user TEXT  Setup last active date for user
+  --help       Show this message and exit.
+
+### stderr
+
