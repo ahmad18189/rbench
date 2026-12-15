@@ -336,7 +336,7 @@ pub(crate) fn to_json(value: &impl serde::Serialize, indent: &[u8]) -> String {
 
 /// The reference Procfile, with or without the redis entries
 /// (`bench/config/templates/Procfile`, rendered by `bench/config/procfile.py`).
-fn procfile(webserver_port: Option<u64>, skip_watch: bool, skip_redis: bool) -> String {
+pub(crate) fn procfile(webserver_port: Option<u64>, skip_watch: bool, skip_redis: bool) -> String {
     let port = webserver_port
         .map(|port| format!("--port {port}"))
         .unwrap_or_default();

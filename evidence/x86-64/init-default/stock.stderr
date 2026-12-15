@@ -1,0 +1,8 @@
+Using CPython 3.14.11 interpreter at: /usr/local/bin/python3
+Creating virtual environment with seed packages at: env
+ + pip==26.3.1
+Cloning into 'frappe'...
+warning: --depth is ignored in local clones; use file:// instead.
+warning " > @frappe/esbuild-plugin-postcss2@0.1.3" has unmet peer dependency "less@^4.x".
+warning " > @frappe/esbuild-plugin-postcss2@0.1.3" has unmet peer dependency "stylus@^0.x".
+warning " > @vue/component-compiler@4.2.4" has unmet peer dependency "vue-template-compiler@*".

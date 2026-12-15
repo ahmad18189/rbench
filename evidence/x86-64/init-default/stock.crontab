@@ -1,0 +1,2 @@
+
+0 */6 * * * cd <ROOT>/d && <EXE> --verbose --site all backup >> <ROOT>/d/logs/backup.log 2>&1 # bench auto backups set for every 6 hours

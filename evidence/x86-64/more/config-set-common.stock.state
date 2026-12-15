@@ -1,0 +1,32 @@
+{
+ "background_workers": 1,
+ "count": 7,
+ "file_watcher_port": 6787,
+ "flag": true,
+ "frappe_user": "frappe",
+ "gunicorn_workers": 21,
+ "list": [
+  1,
+  2,
+  "x"
+ ],
+ "live_reload": true,
+ "map": {
+  "k": 1
+ },
+ "name": "hello",
+ "off": false,
+ "quoted": "q",
+ "ratio": 1.5,
+ "rebase_on_pull": false,
+ "redis_cache": "redis://127.0.0.1:13000",
+ "redis_queue": "redis://127.0.0.1:11000",
+ "redis_socketio": "redis://127.0.0.1:13000",
+ "restart_supervisor_on_update": false,
+ "restart_systemd_on_update": false,
+ "serve_default_site": true,
+ "shallow_clone": true,
+ "socketio_port": 9000,
+ "use_redis_auth": false,
+ "webserver_port": 8000
+}

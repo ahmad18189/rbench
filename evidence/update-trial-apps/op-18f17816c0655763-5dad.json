@@ -1,0 +1,131 @@
+{
+ "operation_id": "op-18f17816c0655763-5dad",
+ "command": [
+  "update"
+ ],
+ "state": "finished",
+ "prior_config": {
+  "maintenance_mode": 0,
+  "pause_scheduler": 0
+ },
+ "apps": [
+  {
+   "name": "frappe",
+   "remote": "upstream",
+   "branch": "version-16",
+   "from": "e3c5247fffaa20697c84d6acbda7e3d493c01d21",
+   "to": "e3c5247fffaa20697c84d6acbda7e3d493c01d21",
+   "method": "reset"
+  },
+  {
+   "name": "trialapp",
+   "remote": "upstream",
+   "branch": "main",
+   "from": "265bcc5fb009d86ef13c8cebd4c6ef5f40d09431",
+   "to": "4305a0a85c1c16951506b4bb5327af6a245c2864",
+   "method": "reset"
+  },
+  {
+   "name": "erpnext",
+   "remote": "upstream",
+   "branch": "version-16",
+   "from": "316a03a7b660b672b40f23c75c920128a924669e",
+   "to": "316a03a7b660b672b40f23c75c920128a924669e",
+   "method": "reset"
+  },
+  {
+   "name": "crm",
+   "remote": "upstream",
+   "branch": "version-16",
+   "from": "77a694a4e0c6820781923654da9b48237ec53b96",
+   "to": "77a694a4e0c6820781923654da9b48237ec53b96",
+   "method": "reset"
+  },
+  {
+   "name": "hrms",
+   "remote": "upstream",
+   "branch": "version-16",
+   "from": "5853ecbd9564134305cd8ea47323f2c273f4840a",
+   "to": "5853ecbd9564134305cd8ea47323f2c273f4840a",
+   "method": "reset"
+  }
+ ],
+ "sites": [
+  "demo.localhost"
+ ],
+ "restart_supervisor": false,
+ "steps": [
+  {
+   "kind": "maintenance-on",
+   "target": null,
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "backup",
+   "target": "demo.localhost",
+   "status": "done",
+   "detail": "demo.localhost/private/backups/20261215_211926-demo_localhost-database.sql.gz"
+  },
+  {
+   "kind": "pull",
+   "target": "trialapp",
+   "status": "done",
+   "detail": "265bcc5fb0 -> 4305a0a85c"
+  },
+  {
+   "kind": "requirements",
+   "target": "frappe",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "requirements",
+   "target": "trialapp",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "requirements",
+   "target": "erpnext",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "requirements",
+   "target": "crm",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "requirements",
+   "target": "hrms",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "migrate",
+   "target": "demo.localhost",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "build",
+   "target": null,
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "reload",
+   "target": null,
+   "status": "done",
+   "detail": "no running processes to reload"
+  },
+  {
+   "kind": "maintenance-off",
+   "target": null,
+   "status": "done",
+   "detail": null
+  }
+ ]
+}

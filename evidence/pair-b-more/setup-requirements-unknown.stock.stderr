@@ -1,0 +1,59 @@
+Traceback (most recent call last):
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/__init__.py", line 489, in fetch_details_from_tag
+    org, repo = org_repo
+    ^^^^^^^^^
+ValueError: too many values to unpack (expected 2, got 3)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/benches/.bench-cli/bin/bench", line 6, in <module>
+    sys.exit(cli())
+             ~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/cli.py", line 132, in cli
+    bench_command()
+    ~~~~~~~~~~~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1442, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1363, in main
+    rv = self.invoke(ctx)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1830, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1830, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1226, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 794, in invoke
+    return callback(*args, **kwargs)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/commands/setup.py", line 250, in setup_requirements
+    bench.setup.requirements(apps=apps)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/render.py", line 105, in wrapper_fn
+    return fn(*args, **kwargs)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/bench.py", line 506, in requirements
+    app = App(path_to_app, bench=self.bench, to_clone=False).install(
+          ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/app.py", line 185, in __init__
+    super().__init__(name, branch, *args, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/app.py", line 85, in __init__
+    self.setup_details()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/app.py", line 110, in setup_details
+    self._setup_details_from_name_tag()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/app.py", line 133, in _setup_details_from_name_tag
+    self.org, self.repo, self.tag = fetch_details_from_tag(self.name, using_cached)
+                                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/__init__.py", line 491, in fetch_details_from_tag
+    org, repo = find_org(org_repo, using_cached)
+                ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/__init__.py", line 469, in find_org
+    raise InvalidRemoteException(
+    	f"{org_repo} not found under frappe or erpnext GitHub accounts"
+    )
+bench.exceptions.InvalidRemoteException: . not found under frappe or erpnext GitHub accounts

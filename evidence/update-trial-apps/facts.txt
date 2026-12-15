@@ -1,0 +1,2 @@
+records before: DocType=1084 Customer=1 CRM Lead=15 Employee Grade=1 Company=0 Item=0 Account=0 Salary Component=0 User=5 
+records after: DocType=1084 Customer=1 CRM Lead=15 Employee Grade=1 Company=0 Item=0 Account=0 Salary Component=0 User=5 

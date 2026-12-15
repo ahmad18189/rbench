@@ -1,0 +1,12 @@
+{
+ "db_name": "x",
+ "a": 1,
+ "domains": [
+  {
+   "domain": "new.example.com",
+   "ssl_certificate": "/etc/ssl/n.pem",
+   "ssl_certificate_key": "/etc/ssl/n.key"
+  }
+ ]
+}
+no nginx.conf

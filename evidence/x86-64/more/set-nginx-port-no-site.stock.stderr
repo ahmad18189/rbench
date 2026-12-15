@@ -1,0 +1,33 @@
+Traceback (most recent call last):
+  File "/benches/.bench-cli/bin/bench", line 10, in <module>
+    sys.exit(cli())
+             ~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/cli.py", line 132, in cli
+    bench_command()
+    ~~~~~~~~~~~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1442, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1363, in main
+    rv = self.invoke(ctx)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1830, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1226, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 794, in invoke
+    return callback(*args, **kwargs)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/commands/utils.py", line 50, in set_nginx_port
+    set_nginx_port(site, port)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/config/site_config.py", line 28, in set_nginx_port
+    set_site_config_nginx_property(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+    	site, {"nginx_port": port}, bench_path=bench_path, gen_config=gen_config
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/config/site_config.py", line 56, in set_site_config_nginx_property
+    raise Exception("No such site")
+Exception: No such site

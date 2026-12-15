@@ -1,0 +1,3 @@
+   Compiling rbench v0.1.0 (/workspace/crates/rbench)
+    Finished `release` profile [optimized] target(s) in 20.80s
+Installed rbench 0.1.0 to /home/frappe/.local/bin/rbench

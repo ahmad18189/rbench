@@ -1,0 +1,4 @@
+$ git fetch --depth=1 --no-tags upstream version-16  (frappe)
+rbench: app erpnext has local changes that are not committed; nothing was changed.
+Commit or stash them, or discard them on purpose with: rbench update --reset
+exit=1

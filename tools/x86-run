@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# The checks that need no database, on whatever architecture this container is.
+# Meant for the x86-64 stack in compose.amd64.yaml. Writes evidence/x86-64/.
+#
+# Usage: tools/x86-run   (inside the container, from /workspace)
+set -u
+cd "$(dirname "$0")/.."
+out=$PWD/evidence/x86-64; mkdir -p "$out"
+step() { echo; echo "== $* =="; }
+{
+	echo "machine: $(uname -m)"; echo "kernel: $(uname -sr)"
+	echo "python: $(python3 --version 2>&1)"; echo "node: $(node --version)"; echo "rust: $(rustc --version)"
+	echo "date: $(date -u +%Y-%m-%dT%H:%MZ)"
+} | tee "$out/platform.txt"
+
+step "build and install rbench"
+tools/install > "$out/build.log" 2>&1 || { tail -20 "$out/build.log"; exit 1; }
+tail -1 "$out/build.log"
+file "$HOME/.local/bin/rbench" 2> /dev/null | sed 's/.*: //' | tee -a "$out/platform.txt"
+
+step "cargo test --workspace"
+cargo test --workspace > "$out/tests.log" 2>&1; echo "exit $?" >> "$out/tests.log"
+awk '/^test result/ {p+=$4; f+=$6} END {print p" passed, "f" failed"}' "$out/tests.log" | tee "$out/tests.txt"
+
+step "stock Bench 5.31.1"
+if [ ! -x /benches/.bench-cli/bin/bench ]; then
+	uv venv /benches/.bench-cli --python python3.14 --seed -q && uv pip install -q --python /benches/.bench-cli/bin/python frappe-bench==5.31.1 uv
+fi
+export PATH=/benches/.bench-cli/bin:$PATH
+bench --version | tee "$out/stock-version.txt"
+stock=$(command -v bench) rbench=$HOME/.local/bin/rbench
+
+step "frappe mirror"
+mkdir -p /benches/mirrors
+[ -d /benches/mirrors/frappe ] || cp -r /mirrors-src/mirrors/frappe /benches/mirrors/frappe
+git -C /benches/mirrors/frappe log -1 --format='%H %D'
+
+step "init, default options (ENV-01)"
+tools/pair-b-init-default "$stock" "$rbench" /benches/mirrors/frappe version-16 /benches/dflt "$out/init-default" 2>&1 | tee "$out/init-default.txt"
+
+step "setup supervisor and nginx"
+tools/pair-b-setup "$stock" "$rbench" /benches/dflt/stock/d "$out/setup" 2>&1 | tee "$out/setup.txt"
+
+step "the smaller commands"
+git -C /benches/mirrors/frappe branch -f rbench-trial version-16
+TRIAL_BRANCH=rbench-trial tools/pair-b-more "$stock" "$rbench" /benches/dflt/stock/d "$out/more" 2>&1 | tee "$out/more.txt"
+git -C /benches/dflt/stock/d/apps/frappe checkout -q version-16; git -C /benches/dflt/stock/d/apps/frappe branch -D rbench-trial -q 2> /dev/null
+git -C /benches/mirrors/frappe branch -D rbench-trial -q
+
+step "summary"
+{
+	cat "$out/tests.txt"
+	echo "init-default: $(grep -c '^same' "$out/init-default.txt") same, $(grep -c '^DIFF' "$out/init-default.txt") different"
+	echo "setup: $(grep -c ' same$' "$out/setup.txt") same, $(grep -c 'DIFF' "$out/setup.txt") different"
+	echo "more: $(grep -c ' same$' "$out/more.txt") same, $(grep -c 'DIFF' "$out/more.txt") different"
+} | tee "$out/summary.txt"

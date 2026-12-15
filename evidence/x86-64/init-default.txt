@@ -1,0 +1,14 @@
+same  exit status (0/0)
+same  stdout (without rbench's crontab announcement and stock's supervisor restart)
+note  crontab line announced on stdout: stock 0, rbench 1
+note  supervisor restart lines on stdout: stock 2, rbench 0
+same  stderr (without git's checkout progress)
+same  crontab entry
+same  config folder listing
+same  Procfile
+same  config/redis_cache.conf
+same  config/redis_queue.conf
+same  config/redis_cache.acl
+same  config/redis_queue.acl
+same  sites/common_site_config.json
+same  patches.txt

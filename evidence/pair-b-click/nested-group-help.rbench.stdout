@@ -1,0 +1,9 @@
+Usage: bench  fix-group [OPTIONS] COMMAND [ARGS]...
+
+  A group with a nested command.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  nested  The nested command.

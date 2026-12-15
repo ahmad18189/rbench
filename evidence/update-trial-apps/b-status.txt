@@ -1,0 +1,20 @@
+
+Update op-18f178691e4f6f55-68ca
+  frappe       up to date at e3c5247fff
+  trialapp     2bef36edbd -> eacc062da9  (reset from upstream/main)
+  erpnext      up to date at 316a03a7b6
+  crm          up to date at 77a694a4e0
+  hrms         up to date at 5853ecbd95
+  sites: demo.localhost
+   1. done        maintenance-on  
+   2. done        backup          demo.localhost  [demo.localhost/private/backups/20261215_212520-demo_localhost-database.sql.gz]
+   3. done        pull            trialapp  [2bef36edbd -> eacc062da9]
+   4. done        requirements    frappe
+   5. done        requirements    trialapp
+   6. done        requirements    erpnext
+   7. done        requirements    crm
+   8. done        requirements    hrms
+   9. FAILED      migrate         demo.localhost  [bench --site demo.localhost migrate ended with exit status: 1]
+  10. to do       reload          
+  11. to do       maintenance-off 
+  state: RolledBack

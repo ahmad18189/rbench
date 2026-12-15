@@ -117,6 +117,25 @@ impl Journal {
     }
 }
 
+/// The newest database backup of a site, relative to the bench's `sites` folder
+/// (where the framework's `restore` looks).
+fn newest_backup(root: &Path, site: &str) -> Option<String> {
+    let dir = root
+        .join("sites")
+        .join(site)
+        .join("private")
+        .join("backups");
+    let newest = fs::read_dir(&dir)
+        .ok()?
+        .flatten()
+        .filter(|entry| entry.file_name().to_string_lossy().ends_with(".sql.gz"))
+        .max_by_key(|entry| entry.metadata().and_then(|m| m.modified()).ok())?;
+    Some(format!(
+        "{site}/private/backups/{}",
+        newest.file_name().to_string_lossy()
+    ))
+}
+
 fn fail(context: &str, err: impl std::fmt::Display) -> OpError {
     OpError::Failed(format!("{context}: {err}"))
 }
@@ -433,7 +452,10 @@ fn run_step(
             write_config(root, &journal.prior_config).map_err(|e| e.to_string())?;
             Ok(None)
         }
-        "backup" => helper(workspace, &["--site", target, "backup"]).map(|()| None),
+        // The file is recorded so a rollback can name it.
+        "backup" => {
+            helper(workspace, &["--site", target, "backup"]).map(|()| newest_backup(root, target))
+        }
         "migrate" => helper(workspace, &["--site", target, "migrate"]).map(|()| None),
         "build" => helper(workspace, &["build"]).map(|()| None),
         "pull" => {
@@ -461,11 +483,9 @@ fn run_step(
         }
         "requirements" => install_requirements(workspace, target).map(|()| None),
         "reload" => {
-            let mut args = Vec::new();
-            if journal.restart_supervisor {
-                args.push("--supervisor".to_owned());
-            }
-            match crate::supervise::restart(workspace, &args) {
+            // Supervisor groups are restarted only when the update was asked to, or
+            // the bench is configured for it; `rbench start` is always told to reload.
+            match crate::supervise::reload(workspace, false, false, journal.restart_supervisor) {
                 Ok(()) => Ok(None),
                 // With nothing running there is nothing to reload; that is not a failed update.
                 Err(OpError::Failed(message)) if message.starts_with("nothing to restart") => {
@@ -622,10 +642,23 @@ fn rollback(workspace: &Workspace, journal: &mut Journal) -> Result<(), OpError>
         println!(
             "\nThese sites were migrated and their databases were NOT rolled back: {}\n\
              The old code may not work with the new schema, so the bench stays in maintenance mode.\n\
-             Restore each from the backup taken at the start with:  rbench --site <site> restore <backup file>\n\
-             then switch maintenance off with:  rbench set-config -g maintenance_mode 0",
+             Restore each from the backup taken at the start of this update:",
             migrated.join(", ")
         );
+        for site in &migrated {
+            let backup = journal
+                .steps
+                .iter()
+                .find(|s| s.kind == "backup" && s.target.as_deref() == Some(site))
+                .and_then(|s| s.detail.clone());
+            match backup {
+                Some(file) => println!("  rbench --site {site} restore {file}"),
+                None => println!(
+                    "  rbench --site {site} restore <backup file>   (this update took no backup of it)"
+                ),
+            }
+        }
+        println!("then switch maintenance off with:  rbench set-config -g maintenance_mode 0");
     }
     let _ = ops::sync_states(&root, None);
     journal.state = State::RolledBack;

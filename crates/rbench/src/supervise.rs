@@ -536,6 +536,20 @@ pub fn restart(workspace: &Workspace, args: &[String]) -> Result<(), OpError> {
     let has = |flag: &str| args.iter().any(|arg| arg == flag);
     let (web, systemd) = (has("--web"), has("--systemd"));
     let supervisor = has("--supervisor") || (!systemd && !web);
+    reload(workspace, web, systemd, supervisor)
+}
+
+/// Reload the bench's processes. `supervisor` asks for the supervisor groups
+/// even when `restart_supervisor_on_update` is not set: `rbench restart` does
+/// by default; an update only with `--restart-supervisor`
+/// (`bench:bench/bench.py:149-158`, called from `bench:bench/utils/bench.py`
+/// update with `supervisor=restart_supervisor`).
+pub fn reload(
+    workspace: &Workspace,
+    web: bool,
+    systemd: bool,
+    supervisor: bool,
+) -> Result<(), OpError> {
     let root = workspace.root();
     let config = workspace.common_config().unwrap_or_default();
     let enabled = |key: &str| {
@@ -609,7 +623,7 @@ pub fn restart(workspace: &Workspace, args: &[String]) -> Result<(), OpError> {
         Ok(())
     } else {
         Err(OpError::Failed(
-            "nothing to restart: this bench is not running under rbench start, and supervisorctl was not found.".to_owned(),
+            "nothing to restart: this bench is not running under rbench start, and no supervisor restart applies (supervisorctl missing, or not asked for and restart_supervisor_on_update is off).".to_owned(),
         ))
     }
 }

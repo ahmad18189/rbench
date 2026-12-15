@@ -1,0 +1,8 @@
+config:
+pids
+redis_cache.acl
+redis_cache.conf
+redis_queue.acl
+redis_queue.conf
+
+config/pids:

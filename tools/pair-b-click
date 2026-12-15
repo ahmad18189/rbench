@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# CLI-05: commands that apps add through Click, stock Bench and rbench side by side.
+#
+# Usage: tools/pair-b-click <stock bench exe> <rbench exe> <bench dir> <out dir>
+# Installs four small fixture apps into a throwaway bench (apps/frappe, no sites needed):
+#   fix_a       a plain command, a group with a nested command, a command that prints the
+#               Click context, and a command named `dup`
+#   fix_b       another command named `dup`
+#   fix_none    no commands module at all (an optional module that is missing)
+#   fix_broken  a commands module whose import fails further down (added for the last cases)
+# Each case is run with both tools; exit status, stdout and stderr are compared whole.
+# The fixture apps are removed again at the end.
+set -u
+stock=$1 rbench=$2 bench=$3 out=$(realpath -m "$4")
+mkdir -p "$out"; cd "$bench" || exit 2
+py=$bench/env/bin/python
+apps_txt=$(cat sites/apps.txt)
+fail=0
+
+app() { # app <name> ; then files are written by the caller
+	mkdir -p "apps/$1/$1"
+	printf '[project]\nname = "%s"\nversion = "0.0.1"\ndescription = "CLI-05 fixture"\nrequires-python = ">=3.10"\n[build-system]\nrequires = ["flit_core >=3.4,<4"]\nbuild-backend = "flit_core.buildapi"\n' "$1" > "apps/$1/pyproject.toml"
+	printf '"""%s"""\n__version__ = "0.0.1"\n' "$1" > "apps/$1/$1/__init__.py"
+	printf 'app_name = "%s"\napp_title = "%s"\n' "$1" "$1" > "apps/$1/$1/hooks.py"
+}
+install() { uv pip install -q -e "apps/$1" --python "$py" || exit 2; }
+cleanup() {
+	for name in fix_a fix_b fix_none fix_broken; do uv pip uninstall -q "$name" --python "$py" 2> /dev/null; rm -rf "apps/$name"; done
+	printf '%s' "$apps_txt" > sites/apps.txt
+}
+trap cleanup EXIT
+
+app fix_a; mkdir -p apps/fix_a/fix_a/commands
+cat > apps/fix_a/fix_a/commands/__init__.py <<'PY'
+import json
+import click
+from frappe.commands import pass_context
+
+@click.command("fix-hello")
+@click.argument("name")
+@click.option("--shout", is_flag=True)
+def hello(name, shout):
+	"Say hello."
+	text = f"hello {name}"
+	click.echo(text.upper() if shout else text)
+
+@click.group("fix-group")
+def group():
+	"A group with a nested command."
+
+@group.command("nested")
+@click.option("--times", type=int, default=1)
+def nested(times):
+	"The nested command."
+	click.echo("nested " * times)
+
+@click.command("fix-context")
+@pass_context
+def context(context):
+	"Print what the caller put in the Click context."
+	click.echo(json.dumps({k: getattr(context, k, "<absent>") for k in ("sites", "force", "verbose", "profile")}, sort_keys=True, default=str))
+
+@click.command("dup")
+def dup():
+	"dup from fix_a"
+	click.echo("dup from fix_a")
+
+@click.command("fix-fail")
+def fail():
+	"Exit with status 7."
+	click.echo("failing", err=True)
+	raise SystemExit(7)
+
+commands = [hello, group, context, dup, fail]
+PY
+app fix_b; mkdir -p apps/fix_b/fix_b/commands
+cat > apps/fix_b/fix_b/commands/__init__.py <<'PY'
+import click
+
+@click.command("dup")
+def dup():
+	"dup from fix_b"
+	click.echo("dup from fix_b")
+
+commands = [dup]
+PY
+app fix_none
+app fix_broken; mkdir -p apps/fix_broken/fix_broken/commands
+printf 'from fix_broken.deeper import helper\ncommands = []\n' > apps/fix_broken/fix_broken/commands/__init__.py
+printf 'import a_module_that_is_not_installed\n\ndef helper():\n\tpass\n' > apps/fix_broken/fix_broken/deeper.py
+for name in fix_a fix_b fix_none fix_broken; do install $name; done
+
+case_() { # case_ <name> <args...>
+	local name=$1; shift
+	for label in stock rbench; do
+		local exe=$stock; [ $label = rbench ] && exe=$rbench
+		PATH="$(dirname "$stock"):$PATH" "$exe" "$@" > "$out/$name.$label.stdout" 2> "$out/$name.$label.stderr" < /dev/null
+		echo $? > "$out/$name.$label.exit"
+	done
+	local result=same
+	for part in exit stdout stderr; do
+		diff -q "$out/$name.stock.$part" "$out/$name.rbench.$part" > /dev/null || result="$result DIFF:$part"
+	done
+	[ "$result" = same ] || { result=${result#same }; fail=1; }
+	printf '%-30s exit %s/%s  %s\n' "$name" "$(cat "$out/$name.stock.exit")" "$(cat "$out/$name.rbench.exit")" "$result"
+}
+# The list of framework commands each tool shows: the part of --help after the tool's own top.
+listing() { # listing <name>
+	local name=$1
+	PATH="$(dirname "$stock"):$PATH" "$stock" --help 2> "$out/$name.stock.stderr" | grep -E '^  (dup|fix-[a-z]+) ' > "$out/$name.stock.stdout"
+	"$rbench" --help 2> "$out/$name.rbench.stderr" | grep -E '^  (dup|fix-[a-z]+) ' > "$out/$name.rbench.stdout"
+	local result=same
+	diff -q "$out/$name.stock.stdout" "$out/$name.rbench.stdout" > /dev/null || { result=DIFF:stdout; fail=1; }
+	printf '%-30s lines %s/%s  %s\n' "$name" "$(wc -l < "$out/$name.stock.stdout")" "$(wc -l < "$out/$name.rbench.stdout")" "$result"
+}
+
+printf '%s\nfix_a\nfix_b\nfix_none' "$apps_txt" > sites/apps.txt
+case_ plain fix-hello world
+case_ plain-option fix-hello "two words" --shout
+case_ plain-utf8 fix-hello "مرحبا"
+case_ plain-help fix-hello --help
+case_ plain-missing-argument fix-hello
+case_ plain-bad-option fix-hello world --nope
+case_ nested fix-group nested --times 2
+case_ nested-group-help fix-group --help
+case_ nested-unknown fix-group nope
+case_ context-default fix-context
+case_ context-site --site a.localhost fix-context
+case_ context-force-verbose --site a.localhost --force --verbose fix-context
+# --profile prints timing tables after the command's own line; only that line is compared.
+before=$fail
+case_ context-profile --site a.localhost --profile fix-context > /dev/null
+fail=$before
+for label in stock rbench; do grep '^{' "$out/context-profile.$label.stdout" > "$out/context-profile.$label.line"; done
+if diff -q "$out/context-profile.stock.line" "$out/context-profile.rbench.line" > /dev/null && [ -s "$out/context-profile.stock.line" ]; then
+	printf '%-30s exit %s/%s  %s\n' context-profile "$(cat "$out/context-profile.stock.exit")" "$(cat "$out/context-profile.rbench.exit")" "same (context line)"
+else printf '%-30s %s\n' context-profile "DIFF:context line"; fail=1; fi
+case_ duplicate-name dup
+case_ exit-status fix-fail
+case_ unknown-command fix-nope
+listing listing
+printf '%s\nfix_b\nfix_a\nfix_none' "$apps_txt" > sites/apps.txt
+case_ duplicate-name-other-order dup
+printf '%s\nfix_a\nfix_b\nfix_none\nfix_broken' "$apps_txt" > sites/apps.txt
+case_ broken-import-other-command fix-hello world
+case_ broken-import-unknown fix-nope
+listing broken-import-listing
+exit $fail

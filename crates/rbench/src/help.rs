@@ -155,14 +155,22 @@ Commands:
                       that link them into supervisor and nginx
   redis               Write the Redis config files
   backups             Add the six-hourly backup job to your crontab
+  procfile [--yes]    Write the Procfile that `rbench start` runs
+  config              Fill in the default settings in common_site_config.json
+  requirements [--python] [--node] [APPS...]
+                      Reinstall the apps' Python and JS packages
+  add-domain DOMAIN --site SITE [--ssl-certificate PATH --ssl-certificate-key PATH]
+  remove-domain DOMAIN --site SITE
+  sync-domains --site SITE [--domain DOMAIN ...]
+                      Change the extra domains of a site
 
 Options:
   --yes   Replace an existing file. Without it an existing file is kept.
   --help  Show this message and exit.
 
-Not implemented yet (refused): sudoers, fonts, firewall, ssh-port, fail2ban,
-lets-encrypt, wildcard-ssl, systemd, role, env, requirements, procfile,
-socketio, manager, add-domain, remove-domain, sync-domains, reload-nginx"
+Not implemented (refused): sudoers, fonts, firewall, ssh-port, fail2ban,
+lets-encrypt, wildcard-ssl, systemd, role, reload-nginx (all need root), env,
+socketio, manager, and requirements --dev"
         }
         "self" => {
             "\
@@ -173,6 +181,10 @@ Usage: rbench self COMMAND
 Commands:
   inspect [--site SITE]  Print the resolved bench, apps, sites and site
                          selection as JSON. Changes nothing.
+  adopt [--json]         Look at an existing bench before using rbench on it:
+                         edited apps, branches, the Python environment,
+                         custom Procfile entries, config keys. Changes nothing.
+                         Exit status 1 if something would block rbench.
   doctor [--json]        Check tools, config, database, Redis, apps, sites,
                          disk space and permissions. Exit status 1 if a check
                          failed.

@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# `rbench update`, failure and rollback on a bench whose site has ERPNext, CRM and HRMS.
+#
+# Usage (dev container): tools/update-trial-apps <bench dir> <site> <work dir> <evidence dir>
+# Adds a small app (`trialapp`) whose upstream this script controls, so there is something
+# to pull, then: A a normal update; B an update whose migration fails after committing a
+# change, followed by `update --rollback` and the database restore that rollback names.
+# The business records of the site are counted before and after. `trialapp` is removed at
+# the end. Use a site whose data you can afford to lose.
+set -u
+bench=$1 site=$2 work=$3 out=$4
+export RBENCH_HINTS=0
+mkdir -p "$out"; out=$(cd "$out" && pwd); cd "$bench" || exit 2
+pass=0; failed=0
+check() { local what=$1; shift; if "$@" > /dev/null 2>&1; then echo "PASS  $what"; pass=$((pass + 1)); else echo "FAIL  $what"; failed=$((failed + 1)); fi; }
+maintenance() { python3 -I -c 'import json; print("on" if json.load(open("sites/common_site_config.json")).get("maintenance_mode") else "off")'; }
+# Names are unique per run: the site remembers which patches it has run.
+id=$(date +%s)
+# Files a build rewrote (ERPNext's islands/yarn.lock at this commit), put back as upstream
+# has them. Both Bench and rbench refuse to update over them; this is not an edit of the app.
+pristine() { for app in $(cat sites/apps.txt); do git -C "apps/$app" checkout -q -- . ; done; }
+count() { rbench --site "$site" execute frappe.db.count --args "$1" 2> /dev/null | tail -1 | grep . || echo 0; }
+todos() { count "[\"ToDo\", {\"description\": \"$1\"}]"; }
+facts() { for doctype in DocType Customer "CRM Lead" "Employee Grade" Company Item Account "Salary Component" User; do printf '%s=%s ' "$doctype" "$(count "[\"$doctype\"]")"; done; echo; }
+state() { python3 -I -c 'import json,glob,sys; j=json.load(open(sorted(glob.glob("logs/rbench-update/*.json"))[-1])); print(j["state"] if len(sys.argv)<2 else ",".join(s["status"] for s in j["steps"] if s["kind"]==sys.argv[1]))' "$@"; }
+heads() { for app in $(cat sites/apps.txt); do printf '%s=%s ' "$app" "$(git -C "apps/$app" rev-parse --short HEAD)"; done; echo; }
+run() { local name=$1; shift; rbench update "$@" > "$out/$name.txt" 2>&1; local code=$?; echo "exit=$code" >> "$out/$name.txt"; return $code; }
+
+# --- 0: what a real bench looks like before its first update ----------------------
+for app in $(cat sites/apps.txt); do
+	changed=$(git -C "apps/$app" status --porcelain --untracked-files=no)
+	[ -n "$changed" ] && echo "note  $app has local changes to tracked files before the trial: $(echo "$changed" | tr '\n' ' ')" | tee -a "$out/local-changes.txt"
+done
+if [ -s "$out/local-changes.txt" ]; then
+	run 0-refused-local-changes --dry-run; check "0 update refuses while an app has local changes (as stock Bench does)" test $? = 1
+	pristine
+fi
+
+# --- an upstream we control --------------------------------------------------------
+rm -rf "$work"; mkdir -p "$work/src/trialapp/trialapp/patches" "$work/src/trialapp/trialapp/trialapp"
+cd "$work/src/trialapp"
+printf '[project]\nname = "trialapp"\nauthors = [{ name = "rbench trial", email = "trial@example.com" }]\ndescription = "App used to test rbench update"\nrequires-python = ">=3.10"\ndynamic = ["version"]\ndependencies = []\n\n[build-system]\nrequires = ["flit_core >=3.4,<4"]\nbuild-backend = "flit_core.buildapi"\n' > pyproject.toml
+printf '"""App used to test rbench update."""\n\n__version__ = "0.0.1"\n' > trialapp/__init__.py
+printf 'app_name = "trialapp"\napp_title = "Trialapp"\napp_publisher = "rbench trial"\napp_description = "Update trial"\napp_email = "trial@example.com"\napp_license = "mit"\n' > trialapp/hooks.py
+echo "Trialapp" > trialapp/modules.txt
+printf '[pre_model_sync]\n\n[post_model_sync]\n' > trialapp/patches.txt
+touch trialapp/patches/__init__.py trialapp/trialapp/__init__.py
+git init -q -b main . && git add -A && git -c user.name=trial -c user.email=trial@example.com commit -q -m "v1"
+git clone -q --bare . "$work/upstream.git"
+release() { # release <name> <patch body>
+	cd "$work/src/trialapp"
+	printf 'import frappe\n\n\ndef execute():\n%s\n' "$2" > "trialapp/patches/$1.py"
+	echo "trialapp.patches.$1" >> trialapp/patches.txt
+	git add -A && git -c user.name=trial -c user.email=trial@example.com commit -q -m "$1" && git push -q "$work/upstream.git" main
+	cd "$bench"
+}
+todo() { printf '\tfrappe.get_doc({"doctype": "ToDo", "description": "%s"}).insert(ignore_permissions=True)' "$1"; }
+
+cd "$bench"
+{ rbench get-app --branch main "file://$work/upstream.git" --skip-assets && rbench --site "$site" install-app trialapp; } > "$out/setup.txt" 2>&1
+check "setup: trialapp installed next to erpnext, crm and hrms" test "$(rbench --site "$site" list-apps 2> /dev/null | grep -c -E '^(frappe|erpnext|crm|hrms|trialapp) ')" = 5
+if [ $failed -gt 0 ]; then echo "Setup failed; see $out/setup.txt. Stopping."; exit 2; fi
+facts0=$(facts); echo "records before: $facts0" | tee "$out/facts.txt"
+
+# --- A: a normal update of all five apps ---------------------------------------------
+release "v2_$id" "$(todo "apps-trial-v2-$id")"
+start=$(date +%s); run a-success; code=$?
+check "A update of five apps exits 0 ($(( $(date +%s) - start )) s)" test $code = 0
+check "A trialapp is at the upstream commit" test "$(git -C apps/trialapp rev-parse HEAD)" = "$(git -C "$work/upstream.git" rev-parse main)"
+check "A the new patch ran once"  test "$(todos "apps-trial-v2-$id")" = 1
+check "A business records are unchanged" test "$(facts)" = "$facts0"
+check "A maintenance mode is off and the journal says finished" test "$(maintenance)$(state)" = offfinished
+check "A every step is done: backup, pull of the changed app, requirements x5, migrate, build" test "$(state backup)|$(state pull)|$(state requirements)|$(state migrate)|$(state build)" = "done|done|done,done,done,done,done|done|done"
+after_build=$(for app in $(cat sites/apps.txt); do git -C "apps/$app" status --porcelain --untracked-files=no | sed "s/^/$app:/"; done | tr '\n' ' ')
+echo "note  tracked files the build rewrote: ${after_build:-none}" | tee -a "$out/local-changes.txt"
+pristine
+
+# --- B: the migration fails after committing a change; roll back and restore ----------
+headsb=$(heads)
+release "v3_$id" "$(todo "apps-trial-v3-$id")
+	frappe.db.commit()
+	frappe.db.sql(\"update tabCustomer set customer_name = concat(customer_name, ' (damaged by trial)')\")
+	frappe.db.commit()
+	raise Exception(\"trial failure after a committed change\")"
+run b-fail --pull --requirements --patch; code=$?
+check "B update exits non-zero" test $code = 1
+check "B journal: migrate failed, bench left in maintenance mode" test "$(state migrate)$(maintenance)" = failedon
+check "B the failed migration left committed damage behind" test "$(todos "apps-trial-v3-$id")" = 1
+run b-rollback --rollback; code=$?
+check "B rollback exits 0" test $code = 0
+check "B all five apps are back at their commits from before the update" test "$(heads)" = "$headsb"
+restore=$(grep -E "^  rbench --site $site restore " "$out/b-rollback.txt" | sed 's/^  //')
+check "B rollback names the backup this update took" test -n "$restore" -a -f "sites/${restore##* }"
+check "B bench is still in maintenance mode until the database is restored" test "$(maintenance)" = on
+$restore --db-root-username root --db-root-password "$DB_ROOT_PASSWORD" > "$out/b-restore.txt" 2>&1
+check "B the restore command rollback printed exits 0" test $? = 0
+rbench set-config -g maintenance_mode 0 >> "$out/b-restore.txt" 2>&1; rbench set-config -g pause_scheduler 0 >> "$out/b-restore.txt" 2>&1
+check "B the committed damage is gone" test "$(todos "apps-trial-v3-$id")$(count '["Customer", {"customer_name": ["like", "%damaged by trial%"]}]')" = 00
+check "B the earlier update's change is still there"  test "$(todos "apps-trial-v2-$id")" = 1
+check "B business records are as before the trial" test "$(facts)" = "$facts0"
+check "B the site has all five apps and migrates cleanly on the old code" bash -c "test \"\$(rbench --site $site list-apps 2> /dev/null | grep -c -E '^(frappe|erpnext|crm|hrms|trialapp) ')\" = 5 && rbench --site $site migrate"
+rbench update --status > "$out/b-status.txt" 2>&1
+cp logs/rbench-update/*.json "$out/" 2> /dev/null
+
+# --- clean up -----------------------------------------------------------------------
+{ rbench --site "$site" uninstall-app trialapp --yes --no-backup && rbench remove-app trialapp --no-backup; } > "$out/cleanup.txt" 2>&1
+check "cleanup: trialapp removed, the four apps remain" test "$(xargs < sites/apps.txt)" = "frappe erpnext crm hrms"
+echo "records after: $(facts)" | tee -a "$out/facts.txt"
+echo; echo "$pass passed, $failed failed"
+[ $failed = 0 ]

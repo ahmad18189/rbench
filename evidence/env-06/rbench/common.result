@@ -1,0 +1,6 @@
+  reads: 471 parsed, 0 unparsable; race_a=25 race_b='25'
+  pass  reads parsed
+  pass  writer A's last value kept
+  pass  writer B's last value kept
+  pass  third-party key kept
+  pass  typed value kept

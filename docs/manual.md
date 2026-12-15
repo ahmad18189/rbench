@@ -17,15 +17,16 @@ This manual covers what works today. It is an early build: read [Limits](#limits
 7. [Restart](#restart)
 8. [Update the bench](#update-the-bench)
 9. [Set up production](#set-up-production)
-10. [Check the bench's health](#check-the-benchs-health)
-11. [Inspect what rbench resolved](#inspect-what-rbench-resolved)
-12. [Tab completion](#tab-completion)
-13. [Change how it looks](#change-how-it-looks)
-14. [Hints and errors](#hints-and-errors)
-15. [Command reference](#command-reference)
-16. [Files rbench writes](#files-rbench-writes)
-17. [Limits](#limits)
-18. [Where to read more](#where-to-read-more)
+10. [Use rbench on a bench you already have](#use-rbench-on-a-bench-you-already-have)
+11. [Check the bench's health](#check-the-benchs-health)
+12. [Inspect what rbench resolved](#inspect-what-rbench-resolved)
+13. [Tab completion](#tab-completion)
+14. [Change how it looks](#change-how-it-looks)
+15. [Hints and errors](#hints-and-errors)
+16. [Command reference](#command-reference)
+17. [Files rbench writes](#files-rbench-writes)
+18. [Limits](#limits)
+19. [Where to read more](#where-to-read-more)
 
 All pictures are real output, captured in the project's dev container on a bench with Frappe 16.66.0
 and ERPNext 16.63.0. [How the pictures are made](#how-the-pictures-are-made) is at the end.
@@ -123,10 +124,11 @@ rbench init demo --frappe-branch version-16 --skip-redis-config-generation --ski
 | `--no-procfile` | Do not write a Procfile |
 | `--verbose` | Show the package installer's output |
 
-The result is the same bench stock Bench builds: in a side-by-side run the generated files, both
-apps' git state and the installed Python packages were identical
-([evidence](../evidence/pair-b-ops/README.md)), and so were the Redis configs, Procfile and crontab
-entry of a default `init` ([evidence](../evidence/pair-b-init-default/README.md)).
+In a side-by-side run with stock Bench, everything that was compared matched: the folder layout to
+two levels, five generated files byte for byte, both apps' git state and the list of installed
+Python packages ([evidence](../evidence/pair-b-ops/README.md)), and the Redis configs, Procfile and
+crontab entry of a default `init` ([evidence](../evidence/pair-b-init-default/README.md)). That is
+not a comparison of every file on disk.
 
 ## Add an app
 
@@ -159,8 +161,11 @@ rbench --site demo.localhost migrate
 Site selection follows Bench: `--site NAME` (or `--site all`), then the `FRAPPE_SITE` environment
 variable, then `default_site` in `sites/common_site_config.json`.
 
-All 99 framework and ERPNext commands were compared with stock Bench through `--help`, and 38 were
-run for real ([evidence](../evidence/pair-b-all/README.md)).
+All 99 framework and ERPNext commands were compared with stock Bench through `--help`, which shows
+they are reachable with the same options, not that they work. 38 cases, covering 26 different
+commands, were then executed on an ERPNext site: 32 identical in output and exit status, 2
+differing only in a Python memory address, and 4 compared on exit status alone
+([evidence](../evidence/pair-b-all/README.md)).
 
 ## Run the bench
 
@@ -214,16 +219,18 @@ rbench restart --web
 
 ![rbench restart](images/restart.svg)
 
-On a server managed by supervisor, `restart` runs `supervisorctl restart` for the bench's groups.
-`rbench` never calls `sudo`: when more privileges are needed it prints the exact command for you to
-run. If there is nothing to restart, it says so and exits with status 1.
+On a server managed by supervisor, `restart` runs `supervisorctl restart` for the bench's groups
+(covered by a unit test of group selection; not yet run against a real supervisor).
+`rbench` itself does not call `sudo`: when more privileges are needed it prints the exact command
+for you to run. If there is nothing to restart, it says so and exits with status 1.
 
 ## Update the bench
 
 `rbench update` does what `bench update` does (back up, pull, install requirements, migrate every
 site, build assets, reload), with three additions: every check that can refuse the update runs
 before anything is changed, each step is written to a journal, and an update that fails or is
-interrupted can be continued or undone.
+interrupted can be continued, or have its code and config put back. It does not undo a database
+migration; see [If it fails](#update-the-bench) below.
 
 See the plan first. This changes nothing:
 
@@ -259,9 +266,14 @@ is unfinished.
 
 ![A failed update and its status](images/update-failed.svg)
 
-Rollback returns code, not data: a site that was already migrated keeps its migrated database. Its
-backup from the start of the update is in `sites/SITE/private/backups`, and restoring it is your
-decision (`rbench --site SITE restore FILE`).
+Rollback returns code, not data: a site that was already migrated keeps its migrated database.
+Rollback prints, for each such site, the `restore` command with the backup file this update took
+at its start. Running it is your decision; the bench stays in maintenance mode until you do and
+switch maintenance off.
+
+If an update is refused because an app "has local changes" that you did not make, an asset build
+probably rewrote a tracked file (ERPNext 16.63.0's `islands/yarn.lock` is one). Stock Bench
+refuses too. Put the file back with `git -C apps/APP checkout -- FILE`, or update with `--reset`.
 
 The same applies if the terminal is closed or the machine restarts in the middle: open a new shell
 and run `rbench update --resume`.
@@ -286,7 +298,7 @@ The two files it writes, `config/supervisor.conf` and `config/nginx.conf`, are t
 Bench writes for the same bench ([evidence](../evidence/pair-b-setup/README.md)).
 
 The difference is the last step. `bench setup production` must be run with `sudo`: it installs
-packages and links the files into `/etc` itself. `rbench` never calls `sudo` and installs nothing.
+packages and links the files into `/etc` itself. `rbench` itself does not call `sudo` and installs nothing.
 It prints the handful of commands that need root, and you run them after reading them.
 
 | Command | Writes |
@@ -304,6 +316,25 @@ Each site gets a port unless `dns_multitenant` is set in `common_site_config.jso
 gets 80, the rest 8001 and up, or the `nginx_port` from the site's own config. With
 `dns_multitenant` every site is served on port 80 by its name, and sites with `ssl_certificate` and
 `ssl_certificate_key` in their config on 443.
+
+## Use rbench on a bench you already have
+
+`rbench` works on a bench that Bench created; nothing has to be converted. Before the first
+command, let it look:
+
+```bash
+cd ~/frappe-bench
+rbench self adopt
+```
+
+It reads the bench and changes nothing. A `FAIL` line is something that would make an rbench
+command refuse, most often an app with uncommitted changes or an app that is on no branch, and
+the line under it says how to clear it. A `warn` line is something rbench does differently on this
+bench, for example a supervisor setup (rbench prints the restart command; it never calls sudo) or
+custom Procfile entries (they are run as written). Keys in `common_site_config.json` that are not
+Bench's own are listed and kept as they are.
+
+Your `bench` command keeps working next to `rbench`; both read the same files.
 
 ## Check the bench's health
 
@@ -346,7 +377,9 @@ eval "$(rbench self completion zsh)"
 ```
 
 Then Tab completes command names, site names after `--site`, and the options of `rbench`'s own
-commands. The picture shows what each Tab press offers:
+commands. Stock Bench has completion too (`bench completions --bash` or `--zsh`); `rbench
+completions` is the matching command and writes the script to a file. The picture shows what each
+Tab press offers:
 
 ![What Tab offers](images/completion.svg)
 
@@ -412,8 +445,11 @@ Four Bench commands are not run by rbench. Each one says why, and nothing is cha
 | `rbench start` | Run the Procfile | Implemented |
 | `rbench restart` | Restart running processes or supervisor groups | Supervisor path not tried on a real server |
 | `rbench socketio` | Run the realtime server | Implemented |
-| `rbench update` | Update with a journal; `--dry-run`, `--status`, `--resume`, `--rollback` | Tried on a two-site bench; see [Update the bench](#update-the-bench) |
-| `rbench setup supervisor\|nginx\|production\|redis\|backups` | Write production config files | Files compared with stock Bench; other `setup` commands refused |
+| `rbench update` | Update with a journal; `--dry-run`, `--status`, `--resume`, `--rollback` | Tried on a two-site bench and on a bench with ERPNext, CRM and HRMS; see [Update the bench](#update-the-bench) |
+| `rbench setup supervisor\|nginx\|production\|redis\|backups` | Write production config files | Files compared with stock Bench |
+| `rbench setup procfile [--yes]`, `setup config` | Write the Procfile; fill in default settings | Compared with stock Bench |
+| `rbench setup requirements [--python] [--node] [APPS]` | Reinstall the apps' Python and JS packages | `--python` for one app compared with stock; `--dev` refused |
+| `rbench setup add-domain\|remove-domain\|sync-domains ... --site SITE` | Change a site's extra domains | Compared with stock Bench |
 | `rbench config NAME on\|off`, `config http_timeout N`, `config set-common-config -c KEY VALUE`, `config remove-common-config KEY...` | Change bench settings in `common_site_config.json` | Compared with stock Bench |
 | `rbench set-mariadb-host HOST`, `set-redis-cache-host`, `set-redis-queue-host`, `set-redis-socketio-host` | Set where the database and Redis are | Compared with stock Bench |
 | `rbench set-nginx-port SITE PORT`, `set-ssl-certificate SITE PATH`, `set-ssl-key SITE PATH`, `set-url-root SITE URL` | Set one value in a site's config | Compared with stock Bench; an existing `nginx.conf` is kept |
@@ -434,6 +470,7 @@ Four Bench commands are not run by rbench. Each one says why, and nothing is cha
 | `rbench disable-production` | Print the root commands that undo `setup production` | Prints only; the commands were not run |
 | `rbench retry-upgrade` | Continue the last unfinished update | Same as `update --resume` |
 | `rbench COMMAND --help` | Options of a command | Implemented for every rbench command |
+| `rbench self adopt` | Check an existing bench before using rbench on it | Implemented; changes nothing |
 | `rbench self doctor` | Health check | Implemented |
 | `rbench self inspect` | Show the resolved bench and site | Implemented |
 | `rbench self completion bash\|zsh` | Print a completion script | bash tried, zsh syntax-checked |
@@ -457,14 +494,16 @@ A few of the smaller commands in use:
 | `config/pids/rbench-start.pid` | `start` | Process id of the running manager; removed on exit |
 | `config/rbench-commands.json` | completion | Cached list of framework and app commands |
 
-Everything else in the bench is the same as stock Bench writes it.
+Apart from these, the files that were compared in the recorded runs were the same as stock Bench
+writes them. Not every file in a bench was compared.
 
 ## Limits
 
 - **Not qualified.** The comparisons are single runs on Linux arm64 with no independent review. The
   specification's target is x86-64, and none of its requirements is marked passed.
-- **Update was tried on one small case.** Two sites, one tiny app, one run. Rollback restores code, not
-  site databases. `--restart-systemd` only prints the command.
+- **Update was tried on two cases.** Two sites with one tiny app, and one site with ERPNext, CRM and HRMS
+  (update, a failed migration, rollback, restore). One run each. Rollback restores code; the site
+  database is restored by the command it prints. `--restart-systemd` only prints the command.
 - **Production setup stops at root.** The supervisor and nginx files are written; installing the packages,
   linking the files into `/etc`, systemd units, Let's Encrypt, firewall and fail2ban are not done by `rbench`.
 - **`init` and `get-app` options were compared on small made-up apps.** Where stock Bench prompts or

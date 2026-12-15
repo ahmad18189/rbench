@@ -1,0 +1,3 @@
+$ uv pip install --quiet --upgrade pip --python /benches/dflt/stock/d/env/bin/python
+Installing 1 applications...
+ERROR: . not found under frappe or erpnext GitHub accounts

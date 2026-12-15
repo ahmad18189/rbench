@@ -1,0 +1,23 @@
+name: A command or option rbench refuses
+description: You need a Bench command, subcommand or option that rbench does not run yet.
+labels: [missing]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Command or option
+      placeholder: bench setup lets-encrypt SITE
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: How you use it
+      description: Where it sits in your work (install script, deploy, daily admin) and how often.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: rbench version
+      placeholder: rbench 0.1.0 (v0.1.0-preview)

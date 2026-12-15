@@ -1,0 +1,4 @@
+INFO: Fetching upstream unshallow for frappe
+$ git remote set-branches upstream  '*'
+$ git fetch --all --unshallow --quiet
+ERROR: Command 'git show upstream/no-such-branch:frappe/__init__.py' returned non-zero exit status 128.

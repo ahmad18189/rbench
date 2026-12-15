@@ -1,0 +1,2 @@
+note  erpnext has local changes to tracked files before the trial:  M islands/yarn.lock 
+note  tracked files the build rewrote: erpnext: M islands/yarn.lock 

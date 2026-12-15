@@ -1,0 +1,11 @@
+{
+ "db_name": "x",
+ "domains": [
+  {
+   "domain": "b.example.com",
+   "ssl_certificate": "/c.pem",
+   "ssl_certificate_key": "/c.key"
+  }
+ ]
+}
+no nginx.conf

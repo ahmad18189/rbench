@@ -1,0 +1,6 @@
+{
+ "db_name": "x",
+ "a": 1,
+ "ssl_certificate": "/etc/ssl/one.pem"
+}
+nginx.conf written

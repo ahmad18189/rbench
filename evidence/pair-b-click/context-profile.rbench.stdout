@@ -1,0 +1,46 @@
+{"force": false, "profile": true, "sites": ["a.localhost"], "verbose": false}
+         52 function calls in 0.000 seconds
+
+   Ordered by: cumulative time, internal time, call count
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/apps/fix_a/fix_a/commands/__init__.py:23(context)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/utils.py:246(echo)
+        1    0.000    0.000    0.000    0.000 {method 'flush' of '_io.TextIOWrapper' objects}
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:589(func)
+        1    0.000    0.000    0.000    0.000 /usr/local/lib/python3.14/json/__init__.py:185(dumps)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:344(get_text_stdout)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:300(_force_correct_text_writer)
+        1    0.000    0.000    0.000    0.000 /usr/local/lib/python3.14/json/encoder.py:185(encode)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:238(_force_correct_text_stream)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:499(should_strip_ansi)
+        1    0.000    0.000    0.000    0.000 /usr/local/lib/python3.14/json/encoder.py:207(iterencode)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:209(_stream_is_misconfigured)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:576(isatty)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:40(is_ascii_encoding)
+        1    0.000    0.000    0.000    0.000 {method 'isatty' of '_io.TextIOWrapper' objects}
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:160(_is_binary_writer)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:488(strip_ansi)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/globals.py:54(resolve_color_default)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:227(_is_compatible_text_stream)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:492(_is_jupyter_kernel_output)
+        1    0.000    0.000    0.000    0.000 /usr/local/lib/python3.14/weakref.py:356(get)
+        7    0.000    0.000    0.000    0.000 {built-in method builtins.getattr}
+        1    0.000    0.000    0.000    0.000 {built-in method _codecs.lookup}
+        2    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:218(_is_compat_stream_attr)
+        5    0.000    0.000    0.000    0.000 {built-in method builtins.isinstance}
+        1    0.000    0.000    0.000    0.000 {method 'sub' of 're.Pattern' objects}
+        3    0.000    0.000    0.000    0.000 {method 'write' of '_io.TextIOWrapper' objects}
+        1    0.000    0.000    0.000    0.000 /usr/local/lib/python3.14/weakref.py:334(__setitem__)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/globals.py:20(get_current_context)
+        1    0.000    0.000    0.000    0.000 {built-in method builtins.hasattr}
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:612(<lambda>)
+        1    0.000    0.000    0.000    0.000 {method 'startswith' of 'str' objects}
+        1    0.000    0.000    0.000    0.000 {method 'get' of 'dict' objects}
+        1    0.000    0.000    0.000    0.000 {method 'join' of 'str' objects}
+        1    0.000    0.000    0.000    0.000 /usr/local/lib/python3.14/json/encoder.py:105(__init__)
+        2    0.000    0.000    0.000    0.000 /usr/local/lib/python3.14/typing.py:2308(cast)
+        1    0.000    0.000    0.000    0.000 /benches/dflt/stock/d/env/lib/python3.14/site-packages/click/_compat.py:566(_get_windows_console_stream)
+
+

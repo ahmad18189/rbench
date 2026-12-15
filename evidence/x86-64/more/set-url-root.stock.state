@@ -1,0 +1,6 @@
+{
+ "db_name": "x",
+ "a": 1,
+ "host_name": "https://one.example.com"
+}
+no nginx.conf
