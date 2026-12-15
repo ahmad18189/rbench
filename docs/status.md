@@ -1,0 +1,131 @@
+# Status in detail
+
+What was compared with stock Bench, how, and what was not. The short version is in the
+[README](../README.md#status).
+
+Nothing here is qualified under the specification. Sixteen rows in the register are `implemented`
+(CLI, UPD and four of ENV); every other row is `unverified`, and none is `passed`. The baseline the
+specification asks for first (G0) is frozen for Linux arm64 only: pins, locks and two matching stock
+installs are in [baseline](../baseline/README.md), with what is still open for x86-64.
+
+- Rust: 101 unit and integration tests pass on Linux arm64 (`cargo test --workspace`, Rust
+  1.100.1). The 89 that existed before the `init` and `get-app` options were added also passed on
+  macOS arm64 and emulated Linux x86-64. The x86-64 log is recorded in
+  [evidence/x86-64](../evidence/x86-64/README.md). They run against a stand-in helper, not against
+  Frappe.
+- Linux x86-64, emulated in Docker: rbench builds, the 89 tests pass, and the side-by-side runs
+  that need no database gave the same result as stock Bench in every case (default `init` 12 of 12,
+  `setup supervisor` and `nginx` 10 of 10, the smaller commands 60 of 60). Runs that need a site
+  (framework commands, `start`, `update`) have not been repeated there, and it is not a real x86-64
+  machine. See [evidence/x86-64](../evidence/x86-64/README.md).
+- Commands that apps add through Click (CLI-05): 21 of 21 cases the same as stock Bench with
+  fixture apps that have a nested command, a duplicate name and a broken import. See
+  [evidence/pair-b-click](../evidence/pair-b-click/README.md).
+- Config writes (ENV-06): every rbench setter takes the lock Frappe's `set-config` takes and
+  replaces the file in one step. Two writers and a reader raced for 25 rounds without a lost key or
+  an unreadable file. See [evidence/env-06](../evidence/env-06/README.md).
+- `rbench self adopt` (ENV-02) inspects an existing bench without changing it and lists what would
+  block rbench. Covered by a test that compares every file before and after; tried on the four-app
+  bench. Not yet tried on a bench that stock Bench has run in production.
+- Pair B (Rust CLI on stock Frappe 16.66.0): 16 of 16 cases gave byte-identical stdout, stderr
+  and exit status to stock Bench 5.31.1 on a real site with only Frappe installed. See
+  [evidence/pair-b](../evidence/pair-b/README.md).
+- Native `rbench init` and `rbench get-app` (Frappe plus ERPNext): same output and exit status as
+  stock Bench, and the two benches matched on what was compared: the folder layout to two levels,
+  five generated files byte for byte (`Procfile`, `patches.txt`, `apps.txt`, `apps.json`,
+  `common_site_config.json`), each app's git state, and the list of installed Python packages. That
+  is not a comparison of every file on disk. An ERPNext site was then created on the bench `rbench`
+  built. See [evidence/pair-b-ops](../evidence/pair-b-ops/README.md)
+  and [docs/cli-differences.md](cli-differences.md).
+- Every `init` and `get-app` option of Bench is implemented (`--dev`, `--apps_path`, `--install-app`,
+  `--ignore-exist`, `--clone-from`, `--overwrite`, `--soft-link`, `--resolve-deps`, `--init-bench`,
+  `--cache-key`, `--compress-artifacts`), and `app-cache` lists what `get-app --cache-key` stores.
+  Each was run with stock Bench and with rbench on small made-up apps: where stock Bench finishes,
+  output, exit status and the bench on disk were the same, and each tool could use the other's cache
+  files. Where stock Bench prompts or breaks, rbench differs on purpose. One run on Linux arm64,
+  not repeated on x86-64. See [evidence/pair-b-options](../evidence/pair-b-options/README.md).
+- Framework and ERPNext commands, handed to Frappe: `--help` matched stock Bench for all 99. That
+  shows each command is reachable with the same options, not that it works. 38 cases were then
+  executed on an ERPNext site, covering 26 different commands: 32 were identical in stdout, stderr
+  and exit status, 2 (`doctor`, `show-pending-jobs`) differed only in a Python memory address, and
+  4 (`migrate`, `backup`, `build`, `run-tests`) were compared on exit status alone. Seven of the 38
+  are error cases on purpose, where both tools must fail the same way. `migrate` was a no-op and
+  `run-tests` only reached "Testing is disabled for the site", so no test ran. Bench's own commands
+  were not part of that run. See [evidence/pair-b-all](../evidence/pair-b-all/README.md), which is a
+  snapshot from before most of Bench's own commands were built.
+- The smaller Bench commands (`config`, `set-*-host`, `set-nginx-port`, `set-ssl-*`, `set-url-root`,
+  `exclude-app`, `include-app`, `remote-*`, `switch-to-branch`, `validate-dependencies`, `find`,
+  `app-cache`, `pip`, `drop`, `new-app`, `remove-app`, `backup-all-sites`, `migrate-env`, and `setup
+  procfile`, `config`, `requirements`, `add-domain`, `remove-domain`, `sync-domains`): 60 cases
+  run with stock Bench and with rbench on the same bench left the same files and the same
+  success or failure, and creating and removing a trial app left the same state. rbench differs on
+  purpose in five places where stock crashes or damages the bench. `completions`,
+  `disable-production` and `retry-upgrade` work differently from stock by design and were tried
+  with rbench only. `switch-to-branch --upgrade` across a major version was not tried. See
+  [evidence/pair-b-more](../evidence/pair-b-more/README.md).
+- `rbench start`, `restart` and `socketio`: the ERPNext site ran under `rbench start` with no stock
+  Bench on PATH and gave the same answers as under `bench start` on the probes that were made (ping,
+  the login page, an unknown method, the realtime port, one worker online, a clean stop on Ctrl-C).
+  This is development process management with Frappe's development web server. `restart` against
+  supervisor is covered by a unit test only, and for systemd `rbench` prints the command.
+  See [evidence/pair-b-start](../evidence/pair-b-start/README.md).
+- `rbench update` with a journal, resume and rollback: 29 of 29 checks on a real bench with two
+  sites and one small trial app, covering refusal before any change, a normal update, a failure on
+  the second site followed by `--resume`, a killed CLI followed by `--resume`, and automatic
+  rollback before any migration. One run. These sites had only Frappe and the trial app; the next entry covers a site with ERPNext,
+  CRM and HRMS. Rollback
+  returns code and config; it does not restore a migrated site's database, and a bench with a
+  migrated site stays in maintenance mode until it is resumed or restored by hand. See
+  [evidence/update-trial](../evidence/update-trial/README.md).
+- Update, a failed migration, rollback and restore on a site with ERPNext, CRM and HRMS: 21 of 21
+  checks. Rollback returned five apps to their commits and named the backup; restoring it removed
+  the committed damage. One run, one site, little data. See
+  [evidence/update-trial-apps](../evidence/update-trial-apps/README.md).
+- Plain `rbench init PATH` works: Redis configs, Redis in the Procfile and the six-hourly backup job
+  in the crontab were identical to stock Bench's in a side-by-side run. See
+  [evidence/pair-b-init-default](../evidence/pair-b-init-default/README.md).
+- ERPNext 16.63.0, CRM 16.9.0 and HRMS 16.60.3 installed together with Frappe 16.66.0 on a bench
+  built and run only with `rbench`; each app's pages answered over HTTP and each saved and returned
+  one simple record. The framework under them is stock Python Frappe; the Rust core is not
+  involved. No business flow, app test suite or real browser was run, and nothing here was compared
+  with stock Bench. See [evidence/four-apps](../evidence/four-apps/README.md).
+- `rbench setup supervisor`, `nginx` and `production`: the generated files were identical to stock
+  Bench's in ten cases (after three normalisations), and a site ran under supervisor behind nginx
+  from them in one hand run as the bench user. `rbench` prints the root commands and does not run
+  them; `setup production` was not run end to end on a server. See
+  [evidence/pair-b-setup](../evidence/pair-b-setup/README.md).
+- `--help` for every `rbench` command, and `tools/install` to put `rbench` in `~/.local/bin` the way
+  `pip` does for `bench`.
+- `rbench self doctor` exists and checks the bench itself: the Python interpreter, git, node, yarn,
+  uv, pkg-config and `file` on PATH, JSON syntax of the config files, whether the database and Redis ports
+  accept a connection (no login is attempted), apps against `apps.txt`, the default site, disk
+  space, write permissions, and running as root. It does not check installed Python packages.
+  Frappe's own `doctor`, which reports on background workers, is a different command and still works.
+- Tab completion: stock Bench has `bench completions`. `rbench` has the same command and
+  `rbench self completion`. Completion was tried in bash; the zsh script was only syntax-checked.
+- The SRS profile is Linux x86-64. Only the database-free runs have been repeated there, under
+  emulation.
+
+What exists is the start of the first engineering milestone (SRS p.31), CLI side only:
+
+- workspace discovery from any directory inside a bench (CLI-01)
+- command ownership: Bench operation or framework/app command, one owner per call (CLI-02)
+- handoff to `python -m frappe.utils.bench_helper frappe <argv>` with the absolute workspace
+  interpreter, `sites/` as working directory and the argument vector untouched (CLI-03, CLI-06)
+- site selection order `--site` (including `all`), `FRAPPE_SITE`, `default_site`, never a guess (CLI-04)
+- the shared operation record, with secret option values redacted (SRS p.3)
+
+There is also a prototype of the framework side, built to test decision
+[0001](decisions/0001-http-and-worker-hosting.md): a Rust extension module (`frappe._core`)
+inside a minimal `frappe` Python package. It proves a re-entrant controller save in one Rust-owned
+transaction and 12 related probes against a real MariaDB (13 of 13 recorded as passing in the
+decision record, one run, Linux arm64). Rust decides the order of steps and owns the transaction
+state; a Python database driver still sends the SQL. It is not a usable framework: it knows one
+document operation (insert) and has no metadata, permissions, hooks registry, query layer or HTTP
+layer, and no app runs on it.
+
+Not built: 4 Bench commands (`install`, `renew-lets-encrypt`, `download-translations`, `src`),
+which `rbench` refuses with the reason and exit status 2; the `setup` subcommands that need root
+(`sudoers`, `firewall`, `lets-encrypt`, `systemd` and others) plus `setup env`, `manager` and
+`requirements --dev`; and everything in the framework beyond
+the prototype above.

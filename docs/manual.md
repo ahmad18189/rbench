@@ -43,7 +43,7 @@ and ERPNext 16.63.0. [How the pictures are made](#how-the-pictures-are-made) is 
 | Redis | any current | Cache and job queue |
 | git, [uv](https://docs.astral.sh/uv/), pkg-config | current | Fetching apps and installing their Python packages |
 
-The project's [Docker setup](../README.md#docker) provides all of them:
+The project's [Docker setup](development.md#docker) provides all of them:
 
 ```bash
 docker compose up -d
@@ -514,7 +514,7 @@ writes them. Not every file in a bench was compared.
 
 ## Where to read more
 
-- [Project README](../README.md): status, layout, how to build and test.
+- [Project README](../README.md), [status in detail](status.md), [working on rbench](development.md).
 - [Differences from Bench](cli-differences.md): every place `rbench` behaves differently, and why.
 - [Decision 0001](decisions/0001-http-and-worker-hosting.md): how the Rust core will sit inside Frappe's Python workers.
 - The [requirements register](../requirements/register.csv). The specification it refers to is not
