@@ -454,7 +454,8 @@ Everything else in the bench is the same as stock Bench writes it.
 - [Project README](../README.md): status, layout, how to build and test.
 - [Differences from Bench](cli-differences.md): every place `rbench` behaves differently, and why.
 - [Decision 0001](decisions/0001-http-and-worker-hosting.md): how the Rust core will sit inside Frappe's Python workers.
-- [Specification](SRS.pdf) and the [requirements register](../requirements/register.csv).
+- The [requirements register](../requirements/register.csv). The specification it refers to is not
+  published here.
 - Evidence: [handing commands to Frappe](../evidence/pair-b/README.md),
   [init and get-app](../evidence/pair-b-ops/README.md),
   [all commands](../evidence/pair-b-all/README.md),

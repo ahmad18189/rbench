@@ -195,7 +195,8 @@ prototype above.
 ## For developers
 
 The rest of this page is for people working on `rbench` itself. The project implements
-[docs/SRS.pdf](docs/SRS.pdf) (review draft 1.0, 15 December 2026): a Rust Bench CLI plus a Rust
+a software requirements specification (review draft 1.0, 15 December 2026; the document itself is
+not published in this repository, the requirement IDs and page numbers refer to it): a Rust Bench CLI plus a Rust
 framework core that install and run the unmodified ERPNext, Frappe CRM and HRMS v16 trees on one
 site. CPython stays for the applications, JavaScript for the clients, MariaDB for the database.
 
