@@ -3,6 +3,7 @@ name = "rbench"
 description = "Rust Bench CLI. Installed under a distinct name; alias it to `bench` only in an isolated test environment (SRS p.6)"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [dependencies]
