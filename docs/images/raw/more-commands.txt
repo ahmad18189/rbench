@@ -1,0 +1,16 @@
+$ rbench config dns_multitenant on
+$ rbench set-redis-cache-host cache.internal:6379
+$ rbench set-url-root erp.localhost https://erp.example.com
+$ rbench set-ssl-key erp.localhots /etc/ssl/erp.key
+rbench: No such site: erp.localhots. Did you mean erp.localhost? Nothing was changed.
+$ rbench remote-urls
+frappe	file:///benches/mirrors/frappe
+$ rbench exclude-app frappe
+rbench: Frappe app cannot be excluded from update. Nothing was changed.
+$ rbench validate-dependencies && echo ok
+ok
+$ rbench find /benches/dflt
+/benches/dflt/rbench/frappe-bench found!
+/benches/dflt/stock/d found!
+$ rbench app-cache
+No cached items

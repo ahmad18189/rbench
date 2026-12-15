@@ -1,0 +1,15 @@
+no .git
+:
+frappe
+trial_app
+apps dir:
+frappe
+trial_app
+archived:
+trial_app-<DATE>
+installed:
+1
+app files:
+17
+apps.json keys:
+['frappe', 'trial_app']

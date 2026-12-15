@@ -445,6 +445,11 @@ pub fn complete(
             None => {
                 let mut all: Vec<String> = OWNED_COMMANDS.iter().map(|s| s.to_string()).collect();
                 all.extend(
+                    crate::help::MORE
+                        .iter()
+                        .map(|(name, _, _)| name.to_string()),
+                );
+                all.extend(
                     framework
                         .iter()
                         .filter(|c| !dispatch::is_bench_operation(c))
@@ -453,6 +458,12 @@ pub fn complete(
                 all.sort();
                 all.dedup();
                 all
+            }
+            Some("config") if before.last().map(String::as_str) == Some("config") => {
+                crate::more::CONFIG_COMMANDS
+                    .iter()
+                    .map(|s| s.to_string())
+                    .collect()
             }
             Some("setup") if before.last().map(String::as_str) == Some("setup") => {
                 crate::setup::SETUP_COMMANDS
@@ -540,8 +551,9 @@ mod tests {
 
     #[test]
     fn completes_commands_sites_and_options() {
-        assert_eq!(run(0, &["mi"]), ["migrate"]);
-        assert_eq!(run(0, &["in"]), ["init"]);
+        assert_eq!(run(0, &["mi"]), ["migrate", "migrate-env"]);
+        assert_eq!(run(0, &["in"]), ["include-app", "init"]);
+        assert_eq!(run(1, &["config", "dns"]), ["dns_multitenant"]);
         assert_eq!(run(1, &["--site", "e"]), ["erp.localhost"]);
         assert_eq!(
             run(1, &["--site"]),

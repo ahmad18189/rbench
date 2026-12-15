@@ -1,0 +1,11 @@
+apps.txt:
+frappe
+apps dir:
+frappe
+archived:
+trial_app-<DATE>
+installed:
+0
+app files:
+apps.json keys:
+['frappe']

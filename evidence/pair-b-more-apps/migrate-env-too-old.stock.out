@@ -1,0 +1,36 @@
+$ /usr/bin/redis-cli -p 13000 FLUSHALL
+Could not connect to Redis at 127.0.0.1:13000: Connection refused
+$ uv venv /benches/dflt/stock/d/env --seed --python /usr/bin/python3.13
+Using CPython 3.13.5 interpreter at: /usr/bin/python3.13
+Creating virtual environment with seed packages at: env
+ + pip==26.3.1
+$ uv pip install -e apps/frappe --python /benches/dflt/stock/d/env/bin/python
+Using Python 3.13.5 environment at: env
+error: No solution found when resolving dependencies
+  cause: Because the current Python version (3.13.5) does not satisfy Python>=3.14,<3.15 and frappe==16.66.0 depends on Python>=3.14,<3.15, we can conclude that frappe==16.66.0 cannot be used.
+         And because only frappe==16.66.0 is available and you require frappe, we can conclude that your requirements are unsatisfiable.
+ERROR: uv pip install -e apps/frappe --python /benches/dflt/stock/d/env/bin/python
+subprocess.CalledProcessError: Command 'uv pip install -e apps/frappe --python /benches/dflt/stock/d/env/bin/python' returned non-zero exit status 1.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/benches/.bench-cli/bin/bench", line 6, in <module>
+    sys.exit(cli())
+             ~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/cli.py", line 132, in cli
+    bench_command()
+    ~~~~~~~~~~~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/commands/utils.py", line 178, in migrate_env
+    migrate_env(python=python, backup=backup)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/bench.py", line 268, in migrate_env
+    _install_app("frappe", pvenv)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/bench.py", line 253, in _install_app
+    exec_cmd(f"uv pip install {app_path} --python {pyenv}/bin/python")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/__init__.py", line 193, in exec_cmd
+    raise CommandFailedError(cmd) from subprocess.CalledProcessError(return_code, cmd)
+bench.exceptions.CommandFailedError: uv pip install -e apps/frappe --python /benches/dflt/stock/d/env/bin/python
+

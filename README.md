@@ -102,14 +102,14 @@ a hundred more) is handed to Frappe exactly as Bench hands it over, so it behave
 | A failed update | stops where it is, site left in maintenance mode | undoes itself, or keeps a journal so you can `--resume` or `--rollback` |
 | Problems that block an update | found after the backup has started | found before anything is changed |
 | `sudo` | called by `restart`, `update` and `setup production` | never called; the commands that need root are printed for you |
-| A command that is not implemented | | refused with a clear message, never passed on silently |
+| A command rbench does not run | | refused with the reason, never passed on silently |
 | Mistyped site name or option | Python error | a "did you mean" hint |
 | Health check, tab completion | | `rbench self doctor`, `rbench self completion` |
 
 The complete list, with the reason for each difference, is in
-[docs/cli-differences.md](docs/cli-differences.md). Not everything Bench does is built yet: 34 of
-its commands (for example `new-app`, `remove-app`, `switch-to-branch`) are refused for now, and
-`rbench --help` lists them.
+[docs/cli-differences.md](docs/cli-differences.md). Every Bench command has an answer in `rbench`: 38
+are built, and 4 (`install`, `renew-lets-encrypt`, `download-translations`, `src`) are refused with
+the reason. `rbench --help` lists them all.
 
 ## Make it yours
 
@@ -150,8 +150,17 @@ Nothing here is qualified under the specification. Eleven rows in the register a
   implemented. See [evidence/pair-b-ops](evidence/pair-b-ops/README.md) and
   [docs/cli-differences.md](docs/cli-differences.md).
 - All commands: `--help` for all 99 framework and ERPNext commands and 38 commands run for real on
-  an ERPNext site match stock Bench, apart from memory addresses in two outputs. 40 Bench-owned
-  commands are refused, not yet implemented. See [evidence/pair-b-all](evidence/pair-b-all/README.md).
+  an ERPNext site match stock Bench, apart from memory addresses in two outputs. Bench's own
+  commands were not part of that run. See [evidence/pair-b-all](evidence/pair-b-all/README.md).
+- The smaller Bench commands (`config`, `set-*-host`, `set-nginx-port`, `set-ssl-*`, `set-url-root`,
+  `exclude-app`, `include-app`, `remote-*`, `switch-to-branch`, `validate-dependencies`, `find`,
+  `app-cache`, `pip`, `drop`, `new-app`, `remove-app`, `backup-all-sites`, `migrate-env`): 47 cases
+  run with stock Bench and with rbench on the same bench left the same files and the same
+  success or failure, and creating and removing a trial app left the same state. rbench differs on
+  purpose in five places where stock crashes or damages the bench. `completions`,
+  `disable-production` and `retry-upgrade` work differently from stock by design and were tried
+  with rbench only. `switch-to-branch --upgrade` across a major version was not tried. See
+  [evidence/pair-b-more](evidence/pair-b-more/README.md).
 - `rbench start`, `restart` and `socketio`: the ERPNext site ran under `rbench start` with no stock
   Bench on PATH and behaved as under `bench start` on every probe.
   See [evidence/pair-b-start](evidence/pair-b-start/README.md).
@@ -188,9 +197,10 @@ inside a minimal `frappe` Python package. It proves a re-entrant controller save
 transaction and 12 related probes against a real MariaDB. It is not a usable framework: it knows
 one document operation (insert) and has no metadata, permissions, hooks registry or HTTP layer.
 
-Not started: 34 Bench commands (`new-app`, `remove-app`, `switch-to-branch`, ...), which `rbench`
-refuses with exit status 2 instead of passing on, and everything in the framework beyond the
-prototype above.
+Not built: 4 Bench commands (`install`, `renew-lets-encrypt`, `download-translations`, `src`),
+which `rbench` refuses with the reason and exit status 2; the `setup` subcommands other than
+`supervisor`, `nginx`, `production`, `redis` and `backups`; and everything in the framework beyond
+the prototype above.
 
 ## For developers
 

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="746" height="370" viewBox="0 0 746 370" role="img" aria-label="Settings, remotes and other small commands">
+<rect width="746" height="370" rx="9" fill="#1B1512"/>
+<rect width="746" height="34" rx="9" fill="#2C221D"/><rect y="25" width="746" height="9" fill="#2C221D"/>
+<rect x="718" y="8" width="18" height="18" rx="4.5" fill="#CE422B"/><rect x="721.5" y="12.5" width="11" height="2" rx="1" fill="#FFF7F2"/><rect x="720.5" y="16" width="13" height="3" rx="1" fill="#FFF7F2"/><rect x="722.5" y="19" width="2" height="4" fill="#FFF7F2"/><rect x="729.5" y="19" width="2" height="4" fill="#FFF7F2"/>
+<circle cx="20" cy="17" r="6" fill="#ff5f57"/><circle cx="40" cy="17" r="6" fill="#febc2e"/><circle cx="60" cy="17" r="6" fill="#28c840"/>
+<text x="373.0" y="22" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#C9B6AB">Settings, remotes and other small commands</text>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="13">
+<text x="16" y="63" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="285.6" lengthAdjust="spacingAndGlyphs">$ rbench config dns_multitenant on</text>
+<text x="16" y="82" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="411.6" lengthAdjust="spacingAndGlyphs">$ rbench set-redis-cache-host cache.internal:6379</text>
+<text x="16" y="101" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="495.6" lengthAdjust="spacingAndGlyphs">$ rbench set-url-root erp.localhost https://erp.example.com</text>
+<text x="16" y="120" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="428.4" lengthAdjust="spacingAndGlyphs">$ rbench set-ssl-key erp.localhots /etc/ssl/erp.key</text>
+<text x="16" y="139" fill="#ff8f8f" xml:space="preserve" style="white-space:pre" textLength="714.0" lengthAdjust="spacingAndGlyphs">rbench: No such site: erp.localhots. Did you mean erp.localhost? Nothing was changed.</text>
+<text x="16" y="158" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="168.0" lengthAdjust="spacingAndGlyphs">$ rbench remote-urls</text>
+<text x="16" y="177" fill="#E6DCD5" xml:space="preserve" style="white-space:pre" textLength="319.2" lengthAdjust="spacingAndGlyphs">frappe  file:///benches/mirrors/frappe</text>
+<text x="16" y="196" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="226.8" lengthAdjust="spacingAndGlyphs">$ rbench exclude-app frappe</text>
+<text x="16" y="215" fill="#ff8f8f" xml:space="preserve" style="white-space:pre" textLength="596.4" lengthAdjust="spacingAndGlyphs">rbench: Frappe app cannot be excluded from update. Nothing was changed.</text>
+<text x="16" y="234" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="344.4" lengthAdjust="spacingAndGlyphs">$ rbench validate-dependencies &amp;&amp; echo ok</text>
+<text x="16" y="253" fill="#E6DCD5" xml:space="preserve" style="white-space:pre" textLength="16.8" lengthAdjust="spacingAndGlyphs">ok</text>
+<text x="16" y="272" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="226.8" lengthAdjust="spacingAndGlyphs">$ rbench find /benches/dflt</text>
+<text x="16" y="291" fill="#E6DCD5" xml:space="preserve" style="white-space:pre" textLength="336.0" lengthAdjust="spacingAndGlyphs">/benches/dflt/rbench/frappe-bench found!</text>
+<text x="16" y="310" fill="#E6DCD5" xml:space="preserve" style="white-space:pre" textLength="235.2" lengthAdjust="spacingAndGlyphs">/benches/dflt/stock/d found!</text>
+<text x="16" y="329" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="151.2" lengthAdjust="spacingAndGlyphs">$ rbench app-cache</text>
+<text x="16" y="348" fill="#E6DCD5" xml:space="preserve" style="white-space:pre" textLength="126.0" lengthAdjust="spacingAndGlyphs">No cached items</text>
+</g></svg>

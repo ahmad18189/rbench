@@ -29,7 +29,7 @@ shot apps "rbench --site demo.localhost list-apps" "rbench --site demo.localhost
 shot inspect "rbench self inspect"
 shot doctor "rbench self doctor"
 shot hints "rbench --site demo.localhots list-apps" "rbench init demo2 --frapp-path /srv/frappe" "cd /tmp && rbench migrate"
-shot refused "rbench update" "rbench init demo3"
+shot refused "rbench install" "rbench renew-lets-encrypt" "rbench src"
 eval "$(rbench self completion bash)"
 { for typed in "mig" "--site d" "self " "init --sk" "start --"; do
 	read -ra words <<< "$typed"; [[ $typed == *" " ]] && words+=("")

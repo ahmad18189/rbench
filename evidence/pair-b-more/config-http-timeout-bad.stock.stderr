@@ -1,0 +1,4 @@
+Usage: bench config http_timeout [OPTIONS] SECONDS
+Try 'bench config http_timeout --help' for help.
+
+Error: Invalid value for 'SECONDS': 'soon' is not a valid integer.

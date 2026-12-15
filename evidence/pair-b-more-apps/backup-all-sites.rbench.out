@@ -1,0 +1,8 @@
+Backup Summary for one.localhost at 2026-12-15 20:28:11.183854
+Config  : /benches/upd/b/sites/one.localhost/private/backups/20261215_202810-one_localhost-site_config_backup.json 232.0B
+Database: /benches/upd/b/sites/one.localhost/private/backups/20261215_202810-one_localhost-database.sql.gz 305.8KiB
+Backup for Site one.localhost has been successfully completed
+Backup Summary for two.localhost at 2026-12-15 20:28:12.061224
+Config  : /benches/upd/b/sites/two.localhost/private/backups/20261215_202811-two_localhost-site_config_backup.json 232.0B
+Database: /benches/upd/b/sites/two.localhost/private/backups/20261215_202811-two_localhost-database.sql.gz 305.9KiB
+Backup for Site two.localhost has been successfully completed

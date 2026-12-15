@@ -1,0 +1,3 @@
+python: Python 3.13.5
+frappe importable: ModuleNotFoundError: No module named 'frappe'
+archived envs: 1

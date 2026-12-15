@@ -1,0 +1,60 @@
+App Title [Trial App]: App Description: App Publisher: App Email: App License (agpl-3.0, apache-2.0, bsd-2-clause, bsd-3-clause, bsl-1.0, cc0-1.0, epl-2.0, gpl-2.0, gpl-3.0, lgpl-2.1, mit, mpl-2.0, unlicense) [mit]: Create GitHub Workflow action for unittests [y/N]: Branch Name [version-16]: 'trial_app' created at /benches/dflt/stock/d/apps/trial_app
+Installing trial_app
+$ uv pip install --quiet -e /benches/dflt/stock/d/apps/trial_app  --python /benches/dflt/stock/d/env/bin/python
+$ bench build --app trial_app
+Linking /benches/dflt/stock/d/apps/frappe/frappe/public to ./assets/frappe      Linking /benches/dflt/stock/d/apps/frappe/node_modules to ./assets/frappe/node_modules                                                                                Linking /benches/dflt/stock/d/apps/trial_app/trial_app/public to ./assets/trial_app                                                                                ✔ Application Assets Linked                                            
+
+
+yarn run v1.22.22
+$ node esbuild --production --apps trial_app --run-build-command
+File                                                        Size
+
+ DONE  Total Build Time: 265.041ms
+
+ WARN  Cannot connect to redis_cache to update assets_json
+ WARN  Cannot connect to redis_cache to update assets_json
+ WARN  Cannot connect to redis_cache to update assets_json
+Done in 1.07s.
+[island] installing the island toolchain at /benches/dflt/stock/d/apps/frappe/island-toolchain
+yarn install v1.22.22
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+warning " > autoprefixer@10.5.5" has unmet peer dependency "postcss@^8.1.0".
+[4/4] Building fresh packages...
+Done in 26.48s.
+[island] building 1 island(s) for frappe [mode=production]
+The `envFile` option is deprecated, please use `envDir: false` instead.
+[island] frappe.chart: 1043.2 kB raw / 348.2 kB gzip JS, 109.0 kB raw / 18.9 kB gzip CSS
+[island] cannot reach redis_cache to invalidate assets_json
+[island] frappe.chart.island.js → /assets/frappe/dist/island/frappe.chart.island.DrRqET40.js
+[island] frappe.chart.island.css → /assets/frappe/dist/island/frappe.island.DBsJOuA3.css
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 3.5s of this 3.8s build (90%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - vite:css transform (69%, 2.7s, 18 calls)
+Additional hook time came from hooks under 1s.
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+Compiling translations for trial_app
+[island] building 3 island(s) for frappe [mode=production]
+The `envFile` option is deprecated, please use `envDir: false` instead.
+[island] frappe.page.notifications: 241.0 kB raw / 86.8 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] frappe.page.profile: 225.4 kB raw / 81.5 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] frappe.page.search: 157.5 kB raw / 60.0 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] cannot reach redis_cache to invalidate assets_json
+[island] frappe.page.notifications.island.js → /assets/frappe/dist/page-island/frappe.page.notifications.island.BmxcbhpB.js
+[island] frappe.page.notifications.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+[island] frappe.page.profile.island.js → /assets/frappe/dist/page-island/frappe.page.profile.island.B8kzZfB8.js
+[island] frappe.page.profile.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+[island] frappe.page.search.island.js → /assets/frappe/dist/page-island/frappe.page.search.island.lJGhO4G5.js
+[island] frappe.page.search.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+
+Building Studio Apps...
+$ supervisorctl restart frappe:
+unix:///var/run/supervisor.sock no such file
+WARN: restarting supervisor group `frappe:` failed. Use `bench restart` to retry.

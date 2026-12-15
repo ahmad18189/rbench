@@ -1,0 +1,30 @@
+ERROR: No app named ghost
+Traceback (most recent call last):
+  File "/benches/.bench-cli/bin/bench", line 6, in <module>
+    sys.exit(cli())
+             ~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/cli.py", line 132, in cli
+    bench_command()
+    ~~~~~~~~~~~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1442, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1363, in main
+    rv = self.invoke(ctx)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1830, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1226, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 794, in invoke
+    return callback(*args, **kwargs)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/commands/make.py", line 221, in remove_app
+    bench.uninstall(app_name, no_backup=no_backup, force=force)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/bench.py", line 132, in uninstall
+    self.validate_app_uninstall(app)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/bench.py", line 56, in validate_app_uninstall
+    raise AppNotInstalledError(f"No app named {app}")
+bench.exceptions.AppNotInstalledError: No app named ghost

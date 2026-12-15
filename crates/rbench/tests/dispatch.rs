@@ -112,10 +112,17 @@ fn unimplemented_bench_operations_fail_visibly_and_reach_nobody() {
     let Some(bench) = bench_with_helper() else {
         return;
     };
-    for command in ["setup", "new-app", "switch-to-branch"] {
+    for command in [
+        "setup",
+        "install",
+        "src",
+        "renew-lets-encrypt",
+        "download-translations",
+    ] {
         let output = rbench(&bench.root, &[command, "x"]);
         assert_eq!(output.status.code(), Some(2), "{command}");
         assert!(output.stdout.is_empty(), "{command} reached the helper");
+        assert!(!output.stderr.is_empty(), "{command} gave no reason");
     }
     assert!(!bench.path("logs/rbench.operations.jsonl").exists());
 }

@@ -1,0 +1,31 @@
+$ /usr/bin/redis-cli -p 13000 FLUSHALL
+Could not connect to Redis at 127.0.0.1:13000: Connection refused
+$ uv venv /benches/dflt/stock/d/env --seed --python /benches/.bench-cli/bin/python3.14
+Using CPython 3.14.11 interpreter at: /benches/.bench-cli/bin/python3.14
+Creating virtual environment with seed packages at: env
+error: Failed to create virtual environment
+  cause: A virtual environment already exists at: env
+
+hint: Use the `--clear` flag or set `UV_VENV_CLEAR=1` to replace the existing virtual environment
+ERROR: uv venv /benches/dflt/stock/d/env --seed --python /benches/.bench-cli/bin/python3.14
+subprocess.CalledProcessError: Command 'uv venv /benches/dflt/stock/d/env --seed --python /benches/.bench-cli/bin/python3.14' returned non-zero exit status 2.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/benches/.bench-cli/bin/bench", line 6, in <module>
+    sys.exit(cli())
+             ~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/cli.py", line 132, in cli
+    bench_command()
+    ~~~~~~~~~~~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/commands/utils.py", line 178, in migrate_env
+    migrate_env(python=python, backup=backup)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/bench.py", line 263, in migrate_env
+    exec_cmd(f"uv venv {pvenv} --seed --python {python}")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/__init__.py", line 193, in exec_cmd
+    raise CommandFailedError(cmd) from subprocess.CalledProcessError(return_code, cmd)
+bench.exceptions.CommandFailedError: uv venv /benches/dflt/stock/d/env --seed --python /benches/.bench-cli/bin/python3.14
+

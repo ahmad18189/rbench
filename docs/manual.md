@@ -390,9 +390,9 @@ from Frappe is still printed, and scripts and pipes never see hints.
 
 Set `RBENCH_HINTS=0` to turn hints off, or `RBENCH_HINTS=1` to force them on.
 
-Commands that are not implemented are refused before anything is changed:
+Four Bench commands are not run by rbench. Each one says why, and nothing is changed:
 
-![Refused commands](images/refused.svg)
+![Commands rbench does not run](images/refused.svg)
 
 | Exit status | Meaning |
 | --- | --- |
@@ -414,6 +414,25 @@ Commands that are not implemented are refused before anything is changed:
 | `rbench socketio` | Run the realtime server | Implemented |
 | `rbench update` | Update with a journal; `--dry-run`, `--status`, `--resume`, `--rollback` | Tried on a two-site bench; see [Update the bench](#update-the-bench) |
 | `rbench setup supervisor\|nginx\|production\|redis\|backups` | Write production config files | Files compared with stock Bench; other `setup` commands refused |
+| `rbench config NAME on\|off`, `config http_timeout N`, `config set-common-config -c KEY VALUE`, `config remove-common-config KEY...` | Change bench settings in `common_site_config.json` | Compared with stock Bench |
+| `rbench set-mariadb-host HOST`, `set-redis-cache-host`, `set-redis-queue-host`, `set-redis-socketio-host` | Set where the database and Redis are | Compared with stock Bench |
+| `rbench set-nginx-port SITE PORT`, `set-ssl-certificate SITE PATH`, `set-ssl-key SITE PATH`, `set-url-root SITE URL` | Set one value in a site's config | Compared with stock Bench; an existing `nginx.conf` is kept |
+| `rbench exclude-app APP`, `include-app APP` | Leave an app out of updates, or put it back | Compared with stock Bench |
+| `rbench remote-urls`, `remote-set-url URL`, `remote-reset-url APP` | Show or change an app's upstream remote | Compared with stock Bench |
+| `rbench switch-to-branch BRANCH [APPS] [--upgrade]`, `switch-to-develop` | Switch apps to another branch | Same-version switch compared with stock; a major upgrade was not tried |
+| `rbench validate-dependencies` | Check apps' `frappe-dependencies` | Compared with stock Bench on a passing bench only |
+| `rbench new-app NAME [--no-git]` | Create an app and install it | Compared with stock Bench |
+| `rbench remove-app APP [--no-backup] [--force]` (also `remove`, `rm`) | Remove an app; refused while a site has it installed | Compared with stock Bench |
+| `rbench get ...` | Another name for `get-app` | Implemented |
+| `rbench pip ARGS` | pip in the bench's environment | Compared with stock Bench |
+| `rbench backup-all-sites` | Back up every site | Tried on a two-site bench |
+| `rbench migrate-env PYTHON [--no-backup]` | Rebuild the Python environment with another interpreter | Compared with stock Bench; a failed rebuild puts the old one back |
+| `rbench find [FOLDER]` | List benches below a folder | Compared with stock Bench |
+| `rbench drop PATH` | Delete a bench that has no sites | Compared with stock Bench |
+| `rbench app-cache [--clear] [--remove-app A] [--remove-key K]` | List or clean Bench's get-app cache | Compared with stock Bench |
+| `rbench completions [--bash\|--zsh] [--yes]` | Write the completion script to a file | Tried with rbench only |
+| `rbench disable-production` | Print the root commands that undo `setup production` | Prints only; the commands were not run |
+| `rbench retry-upgrade` | Continue the last unfinished update | Same as `update --resume` |
 | `rbench COMMAND --help` | Options of a command | Implemented for every rbench command |
 | `rbench self doctor` | Health check | Implemented |
 | `rbench self inspect` | Show the resolved bench and site | Implemented |
@@ -421,7 +440,11 @@ Commands that are not implemented are refused before anything is changed:
 | `rbench self theme` | Show colour and banner settings | Implemented |
 | `rbench self refresh-commands` | Rebuild the completion command list | Implemented |
 | any framework or app command | Passed to Frappe unchanged | Compared with stock Bench |
-| `new-app`, `remove-app`, `switch-to-branch` and 31 more Bench commands | | Refused, not implemented |
+| `install`, `renew-lets-encrypt`, `download-translations`, `src` | | Not run; each says why |
+
+A few of the smaller commands in use:
+
+![Settings, remotes and other small commands](images/more-commands.svg)
 
 ## Files rbench writes
 

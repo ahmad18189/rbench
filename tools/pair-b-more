@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# The smaller Bench commands: stock Bench and rbench on the same throwaway bench, compared.
+#
+# Usage: tools/pair-b-more <stock bench exe> <rbench exe> <bench dir> <out dir>
+# The bench needs apps/frappe (a git clone with an `upstream` remote) and no sites of its
+# own; made-up sites are written for each case and removed again.
+#
+# For every case the bench is put back to the same state, the command is run with one
+# tool, and a snapshot of what the command is meant to change is saved; then the same for
+# the other tool. Compared: whether the command succeeded (0 or not; a stock failure is a
+# Python traceback with exit 1, an rbench usage error is exit 2) and the snapshot.
+# Output is compared only where the case says so.
+set -u
+stock=$1 rbench=$2 bench=$3 out=$(realpath -m "$4")
+mkdir -p "$out"; cd "$bench" || exit 2
+base_config=$(cat sites/common_site_config.json)
+remote=$(git -C apps/frappe remote get-url upstream)
+branch=$(git -C apps/frappe symbolic-ref -q --short HEAD)
+fail=0
+
+reset() {
+	echo "$base_config" > sites/common_site_config.json
+	find sites -mindepth 1 -maxdepth 1 -type d ! -name assets -exec rm -rf {} +
+	rm -f config/nginx.conf config/502.html sites/excluded_apps.txt
+	mkdir -p sites/one.localhost; echo '{"db_name": "x", "a": 1}' > sites/one.localhost/site_config.json
+	git -C apps/frappe remote set-url upstream "$remote"
+	git -C apps/frappe checkout -q -f "$branch"
+}
+ok() { [ "$1" = 0 ] && echo ok || echo failed; }
+case_() { # case_ <name> <snapshot snippet> <compare stdout: yes|no> <args...>
+	local name=$1 snap=$2 cmp_out=$3; shift 3
+	for label in stock rbench; do
+		reset
+		[ "$(type -t "pre_${name//-/_}")" = function ] && "pre_${name//-/_}"
+		local exe=$stock; [ $label = rbench ] && exe=$rbench
+		( cd "${CWD:-.}" && PATH="$(dirname "$stock"):$PATH" "$exe" "$@" ) > "$out/$name.$label.stdout" 2> "$out/$name.$label.stderr" < "${STDIN:-/dev/null}"
+		ok $? > "$out/$name.$label.result"
+		( eval "$snap" ) > "$out/$name.$label.state" 2>&1
+	done
+	local result=same parts="result state"
+	[ "$cmp_out" = yes ] && parts="$parts stdout"
+	for part in $parts; do
+		diff -q "$out/$name.stock.$part" "$out/$name.rbench.$part" > /dev/null || result="$result DIFF:$part"
+	done
+	[ "$result" = same ] || { result=${result#same }; fail=1; }
+	printf '%-34s %s/%s  %s\n' "$name" "$(cat "$out/$name.stock.result")" "$(cat "$out/$name.rbench.result")" "$result"
+}
+common='cat sites/common_site_config.json'
+site='cat sites/one.localhost/site_config.json; echo; [ -f config/nginx.conf ] && echo "nginx.conf written" || echo "no nginx.conf"'
+excluded='cat sites/excluded_apps.txt 2>&1 | sed "s/.*No such file.*/<no file>/"'
+git_state='git -C apps/frappe remote get-url upstream; git -C apps/frappe symbolic-ref -q --short HEAD'
+
+# --- common_site_config.json
+case_ set-mariadb-host "$common" yes set-mariadb-host db.internal
+case_ set-redis-cache-host "$common" yes set-redis-cache-host cache.internal:6379
+case_ set-redis-queue-host-url "$common" yes set-redis-queue-host redis://queue.internal:6379/2
+case_ set-redis-socketio-host "$common" yes set-redis-socketio-host REDIS.internal:1
+case_ config-dns-on "$common" yes config dns_multitenant on
+case_ config-dns-off "$common" yes config dns_multitenant off
+case_ config-serve-default-site "$common" yes config serve_default_site on
+case_ config-rebase-on-pull "$common" yes config rebase_on_pull on
+case_ config-restart-supervisor "$common" yes config restart_supervisor_on_update on
+case_ config-restart-systemd "$common" yes config restart_systemd_on_update off
+case_ config-http-timeout "$common" yes config http_timeout 300
+case_ config-http-timeout-bad "$common" no config http_timeout soon
+case_ config-dns-bad "$common" no config dns_multitenant maybe
+case_ config-set-common "$common" yes config set-common-config -c flag true -c off false -c count 7 -c ratio 1.5 -c name hello -c list '[1, 2, "x"]' -c map "{'k': 1}" -c quoted "'q'"
+# A value Python cannot parse at all: stock stops with a SyntaxError traceback and writes
+# nothing; rbench stores it as text. A deliberate difference, so only rbench's result is checked.
+reset; "$rbench" config set-common-config -c url redis://h:1 > /dev/null 2>&1
+printf '%-34s %s  %s\n' config-set-common-url "rbench only" "$(grep -q '"url": "redis://h:1"' sites/common_site_config.json && echo stored-as-text || { fail=1; echo NOT-STORED; })"
+case_ config-remove-common "$common" yes config remove-common-config redis_cache missing_key
+
+# --- site_config.json
+case_ set-nginx-port "$site" no set-nginx-port one.localhost 8081
+case_ set-ssl-certificate "$site" no set-ssl-certificate one.localhost /etc/ssl/one.pem
+case_ set-ssl-key "$site" no set-ssl-key one.localhost /etc/ssl/one.key
+case_ set-url-root "$site" yes set-url-root one.localhost https://one.example.com
+case_ set-nginx-port-no-site "$site" no set-nginx-port ghost.localhost 8081
+
+# --- excluded apps
+pre_exclude_app() { mkdir -p apps/trialdir; }
+pre_exclude_app_twice() { mkdir -p apps/trialdir; printf 'trialdir' > sites/excluded_apps.txt; }
+pre_include_app() { printf 'other\ntrialdir' > sites/excluded_apps.txt; }
+pre_include_app_absent() { printf 'other' > sites/excluded_apps.txt; }
+case_ exclude-app "$excluded" yes exclude-app trialdir
+case_ exclude-app-twice "$excluded" yes exclude-app trialdir
+rmdir apps/trialdir 2> /dev/null
+case_ exclude-app-frappe "$excluded" no exclude-app frappe
+case_ exclude-app-unknown "$excluded" no exclude-app ghost
+case_ include-app "$excluded" yes include-app trialdir
+case_ include-app-absent "$excluded" yes include-app trialdir
+
+# --- git
+# Stock prints the URL as a Python bytes literal (b'...'); rbench prints the URL.
+case_ remote-urls "sed -e \"s/b'\\(.*\\)'\$/\\1/\" \"\$out\"/remote-urls.\$label.stdout" no remote-urls
+case_ remote-set-url "$git_state" no remote-set-url https://example.com/someone/frappe.git
+case_ remote-set-url-unknown "$git_state" no remote-set-url https://example.com/someone/ghost.git
+case_ remote-reset-url "$git_state" no remote-reset-url frappe
+case_ remote-reset-url-unknown "$git_state" no remote-reset-url ghost
+if [ -n "${TRIAL_BRANCH:-}" ]; then
+	case_ switch-to-branch "$git_state" no switch-to-branch "$TRIAL_BRANCH" frappe
+	case_ switch-to-branch-missing "$git_state" no switch-to-branch no-such-branch frappe
+	case_ switch-to-develop-missing "$git_state" no switch-to-develop
+fi
+case_ validate-dependencies 'true' yes validate-dependencies
+
+# --- utilities
+case_ find-below "sort \"\$out\"/find-below.\$label.stdout" no find "$(dirname "$bench")"
+case_ find-is-bench 'true' yes find "$bench"
+case_ find-missing 'true' no find /nonexistent/place
+cache=$HOME/.cache/bench/apps
+pre_app_cache_list() { mkdir -p "$cache"; printf 'aaaa' > "$cache/frappe-0123456789.tar"; printf 'bb' > "$cache/erpnext-abcdefabcd.tgz"; echo x > "$cache/notes.txt"; touch -d '2026-01-02 03:04:05' "$cache"/*; }
+pre_app_cache_remove_app() { pre_app_cache_list; }
+pre_app_cache_remove_key() { pre_app_cache_list; }
+pre_app_cache_clear() { pre_app_cache_list; }
+pre_app_cache_empty() { rm -rf "$cache"; }
+# The CREATED column is the time the file's inode last changed, which is the moment the
+# test wrote it, so it is cut from the listing before comparing.
+case_ app-cache-list "sort \"\$out\"/app-cache-list.\$label.stdout | sed -E 's/(True|False) +[0-9-]+ [0-9:]+/\\1 <CREATED>/'" no app-cache
+case_ app-cache-remove-app "ls $cache; sort \"\$out\"/app-cache-remove-app.\$label.stdout" no app-cache --remove-app frappe
+case_ app-cache-remove-key "ls $cache; sort \"\$out\"/app-cache-remove-key.\$label.stdout" no app-cache --remove-key abcdefabcdzzzz
+case_ app-cache-clear "ls $cache 2>&1 | sed 's/.*No such file.*/<gone>/'" yes app-cache --clear
+case_ app-cache-empty 'true' yes app-cache
+rm -rf "$cache"
+pips='cat "$out"/pip-list.$label.stdout'
+case_ pip-list "$pips" no pip list --format json
+scratch=$(dirname "$bench")/drop-trial
+pre_drop_empty() { rm -rf "$scratch"; mkdir -p "$scratch"/{apps,sites,config/pids,logs}; }
+pre_drop_with_site() { pre_drop_empty; mkdir -p "$scratch/sites/s.localhost"; echo '{}' > "$scratch/sites/s.localhost/site_config.json"; }
+pre_drop_not_a_bench() { rm -rf "$scratch"; mkdir -p "$scratch/apps"; }
+dropped='[ -e "$scratch" ] && echo "still there" || echo gone'
+case_ drop-empty "$dropped" yes drop "$scratch"
+# Stock looks for the sites relative to the folder it is run from (bench:bench/bench.py:101),
+# so it only notices them when run inside the bench being dropped; from anywhere else it
+# deletes a bench that has sites. rbench refuses from anywhere. Compared from inside.
+pre_drop_with_site_from_inside() { pre_drop_with_site; }
+CWD=$scratch case_ drop-with-site-from-inside "$dropped" no drop "$scratch"
+pre_drop_with_site; "$rbench" drop "$scratch" > /dev/null 2>&1
+printf '%-34s %s  %s\n' drop-with-site-from-elsewhere "rbench only" "$([ -e "$scratch/sites/s.localhost" ] && echo refused-and-kept || { fail=1; echo DELETED; })"
+case_ drop-not-a-bench "$dropped" no drop "$scratch"
+rm -rf "$scratch"
+
+reset; rm -rf sites/one.localhost
+exit $fail

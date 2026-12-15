@@ -1,0 +1,13 @@
+Backing up Virtual Environment
+Setting up a New Virtual /usr/bin/python3.13 Environment
+$ uv venv /benches/dflt/stock/d/env --seed --python /usr/bin/python3.13
+Using CPython 3.13.5 interpreter at: /usr/bin/python3.13
+Creating virtual environment with seed packages at: env
+ + pip==26.3.1
+$ uv pip install -e apps/frappe --python /benches/dflt/stock/d/env/bin/python
+Using Python 3.13.5 environment at: env
+error: No solution found when resolving dependencies
+  cause: Because the current Python version (3.13.5) does not satisfy Python>=3.14,<3.15 and frappe==16.66.0 depends on Python>=3.14,<3.15, we can conclude that frappe==16.66.0 cannot be used.
+         And because only frappe==16.66.0 is available and you require frappe, we can conclude that your requirements are unsatisfiable.
+rbench: uv pip install -e apps/frappe --python /benches/dflt/stock/d/env/bin/python exited with exit status: 1
+The new environment could not be built; the old one was put back.

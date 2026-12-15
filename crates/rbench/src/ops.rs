@@ -372,7 +372,7 @@ fn is_frappe_app(dir: &Path) -> bool {
 
 /// Apps in directory-listing order with frappe first; empty without frappe
 /// (`bench/bench.py:275-290`).
-fn list_apps(bench: &Path) -> Vec<String> {
+pub(crate) fn list_apps(bench: &Path) -> Vec<String> {
     let mut apps: Vec<String> = fs::read_dir(bench.join("apps"))
         .into_iter()
         .flatten()
@@ -565,6 +565,15 @@ fn fetch_app(bench: &Path, fetch: &Fetch<'_>) -> Result<String, OpError> {
             fetch.source
         );
     }
+    install_app(bench, &app, fetch.verbose)?;
+    sync_states(bench, Some((&app, fetch.branch)))?;
+    Ok(app)
+}
+
+/// Install an app that is already in `apps/` into the bench environment:
+/// its Python package (editable) and its JS packages (`bench/app.py` install_app).
+pub(crate) fn install_app(bench: &Path, app: &str, verbose: bool) -> Result<(), OpError> {
+    let app_dir = bench.join("apps").join(app);
     println!("Installing {app}");
     let app_path = app_dir.to_string_lossy().into_owned();
     let python = bench
@@ -573,7 +582,7 @@ fn fetch_app(bench: &Path, fetch: &Fetch<'_>) -> Result<String, OpError> {
         .join("python")
         .to_string_lossy()
         .into_owned();
-    let quiet: &[&str] = if fetch.verbose { &[] } else { &["--quiet"] };
+    let quiet: &[&str] = if verbose { &[] } else { &["--quiet"] };
     let installed = if use_uv() {
         let mut args = vec!["pip", "install"];
         args.extend(quiet);
@@ -592,8 +601,7 @@ fn fetch_app(bench: &Path, fetch: &Fetch<'_>) -> Result<String, OpError> {
     if app_dir.join("package.json").is_file() {
         exec(&app_dir, "yarn", &["install", "--check-files"]).map_err(OpError::Failed)?;
     }
-    sync_states(bench, Some((&app, fetch.branch)))?;
-    Ok(app)
+    Ok(())
 }
 
 /// `bench build [--app <app>]`, served by the framework helper.
@@ -960,7 +968,7 @@ pub(crate) fn write_redis_configs(
 // -------------------------------------------------------------------- backups
 
 /// The current user's crontab; empty when there is none yet.
-fn read_crontab() -> Result<String, String> {
+pub(crate) fn read_crontab() -> Result<String, String> {
     let output = Command::new("crontab")
         .arg("-l")
         .output()

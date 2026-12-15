@@ -1,0 +1,46 @@
+fatal: couldn't find remote ref no-such-branch
+Traceback (most recent call last):
+  File "/benches/.bench-cli/bin/bench", line 6, in <module>
+    sys.exit(cli())
+             ~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/cli.py", line 132, in cli
+    bench_command()
+    ~~~~~~~~~~~~~^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1442, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1363, in main
+    rv = self.invoke(ctx)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1830, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 1226, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/click/core.py", line 794, in invoke
+    return callback(*args, **kwargs)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/commands/update.py", line 93, in switch_to_branch
+    switch_to_branch(branch=branch, apps=list(apps), upgrade=upgrade)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/app.py", line 113, in switch_to_branch
+    switch_branch(branch, apps=apps, bench_path=bench_path, upgrade=upgrade)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/app.py", line 79, in switch_branch
+    version_upgrade = is_version_upgrade(app=app, bench_path=bench_path, branch=branch)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/app.py", line 25, in is_version_upgrade
+    upstream_version = get_upstream_version(app=app, branch=branch, bench_path=bench_path)
+  File "/benches/.bench-cli/lib/python3.14/site-packages/bench/utils/app.py", line 154, in get_upstream_version
+    contents = subprocess.check_output(
+    	f"git show upstream/{branch}:{app}/__init__.py",
+    ...<2 lines>...
+    	stderr=subprocess.STDOUT,
+    )
+  File "/usr/local/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command 'git show upstream/no-such-branch:frappe/__init__.py' returned non-zero exit status 128.

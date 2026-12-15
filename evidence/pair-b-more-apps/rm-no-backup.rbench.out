@@ -1,0 +1,7 @@
+Checking if app installed on active sites...
+$ uv pip uninstall trial_app --python /benches/dflt/stock/d/env/bin/python
+Using Python 3.14.11 environment at: env
+Uninstalled 1 package in 2ms
+ - trial-app==0.0.1 (from file:///benches/dflt/stock/d/apps/trial_app)
+INFO: App deleted from apps/trial_app
+Restart the bench's processes to drop the app from memory: rbench restart

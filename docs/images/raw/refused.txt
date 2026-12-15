@@ -1,4 +1,10 @@
-$ rbench update
-rbench: `update` is a Bench operation that rbench does not implement yet; nothing was run.
-$ rbench init demo3
-rbench: rbench init needs --skip-redis-config-generation: the default behaviour is not implemented yet; nothing was run.
+$ rbench install
+rbench: `install` is not run by rbench: it installs system packages with ansible under sudo. 
+rbench does not install system packages or call sudo; install MariaDB, Redis, nginx and 
+supervisor with your system's package manager. Nothing was run.
+$ rbench renew-lets-encrypt
+rbench: `renew-lets-encrypt` is not run by rbench: it stops nginx and runs certbot as root. Run 
+`certbot renew` as root yourself. Nothing was run.
+$ rbench src
+rbench: `src` is not run by rbench: it prints the folder of Bench's Python source. rbench is a 
+single executable and has no source folder at run time. Nothing was run.

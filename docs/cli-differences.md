@@ -40,6 +40,24 @@ Everything not listed here is meant to behave as the reference does. Each entry 
 | Two updates at once | not prevented | second one refused | SRS UPD-03: one owner |
 | `update --restart-systemd` | runs `sudo systemctl` | prints the command | rbench never calls sudo |
 | Untracked files in an app | block the update | ignored; only changes to tracked files block | Caches and build output are not local changes |
+| `config set-common-config` with a value Python cannot parse (`redis://h:1`) | stops with a SyntaxError, writes nothing | stores it as text | A URL is a normal config value |
+| `set-nginx-port`, `set-ssl-certificate`, `set-ssl-key` when `config/nginx.conf` exists | asks whether to overwrite it | keeps it and names the command that regenerates it | No prompt in the middle of a setter; `rbench setup nginx --yes` is explicit |
+| `remote-urls` | prints the URL as a Python bytes literal, `b'https://...'` | prints the URL | The literal is an accident of the reference |
+| `switch-to-branch` on several apps | checks and switches app by app, so a refusal on a later app leaves earlier ones switched | fetches and checks every app, then switches | Refuse before changing anything |
+| `switch-to-branch` with uncommitted changes in an app | discards them (`git checkout -f`) | refuses | Local work is not thrown away silently |
+| `switch-to-branch --upgrade` across a major version | installs requirements, backs up, migrates and builds straight away | switches, then names `rbench update --requirements --patch --build` | The migration goes through the journaled update, which can resume and roll back |
+| `remove-app` when it cannot tell which sites use the app | falls back to another check, then removes | refuses unless `--force` | Not knowing is not the same as not installed |
+| After `remove-app`, `new-app` | restarts supervisor or systemd, possibly with sudo | names `rbench restart` | rbench never calls sudo |
+| `migrate-env` when the new environment cannot be built | bench is left without a working environment | the old environment is put back | Tried with Python 3.13, which Frappe 16 rejects |
+| `migrate-env --no-backup` | fails, because the old environment is still in the way | rebuilds, then deletes the old environment | Do what the option says |
+| `migrate-env env/bin/python` (relative path into the bench's own environment) | not detected; the bench loses its environment | refused | The interpreter is about to be deleted |
+| `drop PATH` for a bench that has sites, run from another folder | deletes it (sites are looked for relative to the current folder, `bench:bench/bench.py:101`) | refuses from any folder | A bench with sites is never dropped |
+| `disable-production` | removes links in `/etc` and reloads services with sudo | prints those commands | rbench never calls sudo |
+| `completions` | writes the script and edits the shell profile after a prompt | writes the script and prints the line; edits the profile only with `--yes` | No prompt; no silent change to a profile |
+| `retry-upgrade` | pulls, migrates and builds again from the start | continues the journal of the last unfinished update | Same as `update --resume` |
+| `validate-dependencies` with a version rule other than `>= > <= < == !=` | evaluated | refused, says it cannot check it | Fail visibly instead of guessing |
+| `app-cache` | lists and cleans the cache `get-app --cache-key` fills | lists and cleans the same folder, but rbench's `get-app` does not fill it | `--cache-key` is not implemented |
+| `install`, `renew-lets-encrypt`, `download-translations`, `src` | implemented | refused with the reason, exit 2 | Need root or ansible, or have no meaning for a single executable; the downloader is not built |
 | Hints | none | extra `rbench: hint:` lines on stderr when stderr is a terminal (`RBENCH_HINTS=1`/`0` forces it) | Guidance for operators; piped and scripted output is unchanged |
 | `--help`, `--version` | Bench's own text | rbench's own text | Identifies the implementation |
 

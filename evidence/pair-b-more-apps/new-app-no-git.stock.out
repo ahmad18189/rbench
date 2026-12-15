@@ -1,0 +1,25 @@
+App Title [Trial App]: App Description: App Publisher: App Email: App License (agpl-3.0, apache-2.0, bsd-2-clause, bsd-3-clause, bsl-1.0, cc0-1.0, epl-2.0, gpl-2.0, gpl-3.0, lgpl-2.1, mit, mpl-2.0, unlicense) [mit]: Create GitHub Workflow action for unittests [y/N]: Branch Name [version-16]: 'trial_app' created at /benches/dflt/stock/d/apps/trial_app
+Installing trial_app
+$ uv pip install --quiet -e /benches/dflt/stock/d/apps/trial_app  --python /benches/dflt/stock/d/env/bin/python
+$ bench build --app trial_app
+Linking /benches/dflt/stock/d/apps/frappe/frappe/public to ./assets/frappe      Linking /benches/dflt/stock/d/apps/frappe/node_modules to ./assets/frappe/node_modules                                                                                Linking /benches/dflt/stock/d/apps/trial_app/trial_app/public to ./assets/trial_app                                                                                ✔ Application Assets Linked                                            
+
+
+yarn run v1.22.22
+$ node esbuild --production --apps trial_app --run-build-command
+File                                                        Size
+
+ DONE  Total Build Time: 98.693ms
+
+ WARN  Cannot connect to redis_cache to update assets_json
+ WARN  Cannot connect to redis_cache to update assets_json
+ WARN  Cannot connect to redis_cache to update assets_json
+Done in 0.60s.
+[island] framework islands are unchanged since the last build, so reusing them
+Compiling translations for trial_app
+[island] page islands are unchanged since the last build, so reusing them
+
+Building Studio Apps...
+$ supervisorctl restart frappe:
+unix:///var/run/supervisor.sock no such file
+WARN: restarting supervisor group `frappe:` failed. Use `bench restart` to retry.

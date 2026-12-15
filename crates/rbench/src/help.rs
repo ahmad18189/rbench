@@ -190,8 +190,66 @@ pub const OWNED: [(&str, &str); 8] = [
     ),
 ];
 
+/// The smaller commands: usage line and what each does.
+pub const MORE: [(&str, &str, &str); 32] = [
+    ("app-cache", "[--clear] [--remove-app APP] [--remove-key KEY]", "List or clean Bench's get-app cache in ~/.cache/bench/apps."),
+    ("backup-all-sites", "", "Back up every site of this bench."),
+    ("completions", "[--bash|--zsh] [--path FILE] [--rc-file FILE] [--skip-rc] [--yes]", "Write the tab-completion script to a file; --yes also adds it to your shell profile."),
+    ("config", "COMMAND ...", "Change bench settings: dns_multitenant, http_timeout, restart_supervisor_on_update, restart_systemd_on_update, rebase_on_pull, serve_default_site (on|off or a number), set-common-config -c KEY VALUE, remove-common-config KEY..."),
+    ("disable-production", "", "Print the root commands that take this bench out of supervisor and nginx."),
+    ("drop", "PATH", "Delete a bench that has no sites, and its backup job."),
+    ("exclude-app", "APP", "Leave an app out of updates."),
+    ("find", "[LOCATION]", "List the benches below a folder (default: your home folder)."),
+    ("get", "[OPTIONS] GIT_URL", "Another name for get-app."),
+    ("include-app", "APP", "Include an app in updates again."),
+    ("migrate-env", "PYTHON [--no-backup]", "Rebuild the bench's Python environment with another interpreter; the old one is put back if that fails."),
+    ("new-app", "APP_NAME [--no-git]", "Create a new app in apps/ and install it into the bench."),
+    ("pip", "ARGS...", "Run pip in the bench's Python environment."),
+    ("remote-reset-url", "APP", "Point an app's upstream remote at github.com/frappe/APP."),
+    ("remote-set-url", "GIT_URL", "Set the upstream remote of the app the URL names."),
+    ("remote-urls", "", "Show each app's remote URL."),
+    ("remove", "APP_NAME [--no-backup] [--force]", "Another name for remove-app."),
+    ("remove-app", "APP_NAME [--no-backup] [--force]", "Remove an app from the bench; refused while a site still has it installed. The app folder is kept in archived/apps unless --no-backup."),
+    ("retry-upgrade", "", "Continue the last unfinished update (the same as update --resume)."),
+    ("rm", "APP_NAME [--no-backup] [--force]", "Another name for remove-app."),
+    ("set-mariadb-host", "HOST", "Set db_host for the bench."),
+    ("set-nginx-port", "SITE PORT", "Set the nginx port of a site."),
+    ("set-redis-cache-host", "HOST", "Set the Redis cache address, for example localhost:13000."),
+    ("set-redis-queue-host", "HOST", "Set the Redis queue address."),
+    ("set-redis-socketio-host", "HOST", "Set the Redis socketio address."),
+    ("set-ssl-certificate", "SITE PATH", "Set the SSL certificate file of a site."),
+    ("set-ssl-key", "SITE PATH", "Set the SSL private key file of a site."),
+    ("set-url-root", "SITE URL", "Set the public URL (host_name) of a site."),
+    ("switch-to-branch", "BRANCH [APPS...] [--upgrade]", "Switch apps to a branch. Every app is checked before any is switched; a major version jump needs --upgrade."),
+    ("switch-to-develop", "", "Switch frappe and erpnext to the develop branch."),
+    ("validate-dependencies", "", "Check every app's frappe-dependencies against the apps in the bench."),
+    ("setup", "COMMAND ...", "See rbench setup --help."),
+];
+
+/// Help for one of the smaller commands.
+pub fn for_more(command: &str) -> Option<String> {
+    let (name, usage, summary) = MORE.iter().find(|(name, _, _)| *name == command)?;
+    let usage = if usage.is_empty() {
+        String::new()
+    } else {
+        format!(" {usage}")
+    };
+    let mut text = format!("Usage: rbench {name}{usage}\n\n");
+    let mut line = String::from(" ");
+    for word in summary.split(' ') {
+        if line.len() + word.len() + 1 > 78 {
+            text += &line;
+            text += "\n";
+            line = String::from(" ");
+        }
+        line += " ";
+        line += word;
+    }
+    Some(text + &line + "\n\nOptions:\n  --help  Show this message and exit.")
+}
+
 /// The top of `rbench --help`; the framework's command list follows it.
-pub fn overview(not_implemented: &[&str]) -> String {
+pub fn overview(wont_run: &[&str]) -> String {
     let mut text = String::from(
         "Usage: rbench [OPTIONS] COMMAND [ARGS]...\n\n\
          \x20 Rust replacement for the Bench CLI. Framework and app commands are passed\n\
@@ -208,10 +266,9 @@ pub fn overview(not_implemented: &[&str]) -> String {
     for (name, summary) in OWNED {
         text += &format!("  {name:<10} {summary}\n");
     }
-    text += "\n  Run `rbench COMMAND --help` for the options of any command.\n";
-    text += "\nBench commands not implemented yet (refused with exit status 2):\n";
+    text += "\nMore commands:\n";
     let mut line = String::from(" ");
-    for name in not_implemented {
+    for (name, _, _) in MORE.iter().filter(|(name, _, _)| *name != "setup") {
         if line.len() + name.len() + 1 > 78 {
             text += &line;
             text += "\n";
@@ -220,7 +277,13 @@ pub fn overview(not_implemented: &[&str]) -> String {
         line += " ";
         line += name;
     }
-    text + &line + "\n"
+    text += &line;
+    text += "\n\n  Run `rbench COMMAND --help` for the options of any command.\n";
+    text += &format!(
+        "\nBench commands rbench does not run (each says why): {}\n",
+        wont_run.join(", ")
+    );
+    text
 }
 
 #[cfg(test)]
@@ -254,10 +317,28 @@ mod tests {
     }
 
     #[test]
-    fn overview_lists_owned_and_unimplemented_commands() {
-        let text = overview(&["setup", "new-app"]);
-        assert!(text.contains("  update "));
-        assert!(text.contains("not implemented yet"));
-        assert!(text.contains(" setup new-app"));
+    fn overview_lists_every_bench_command_once() {
+        let wont: Vec<&str> = crate::more::WONT_RUN
+            .iter()
+            .map(|(name, _)| *name)
+            .collect();
+        let text = overview(&wont);
+        for command in crate::dispatch::BENCH_OPERATIONS {
+            assert!(
+                text.contains(&format!(" {command} "))
+                    || text.contains(&format!(" {command}\n"))
+                    || text.contains(&format!(" {command},")),
+                "--help does not mention {command}"
+            );
+            assert!(
+                for_command(command).is_some()
+                    || for_more(command).is_some()
+                    || wont.contains(command),
+                "{command} has no --help"
+            );
+        }
+        assert!(for_more("set-nginx-port")
+            .unwrap()
+            .starts_with("Usage: rbench set-nginx-port SITE PORT\n"));
     }
 }

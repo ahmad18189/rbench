@@ -8,6 +8,7 @@ mod admin;
 mod brand;
 mod dispatch;
 mod help;
+mod more;
 mod ops;
 mod setup;
 mod supervise;
@@ -83,13 +84,17 @@ fn run(raw: &[OsString], args: &[String]) -> Result<ExitCode, String> {
 
     if let Some(command) = scan.command.as_deref() {
         // `--help` for a command rbench runs itself never needs a bench.
-        if let Some(text) = help::for_command(command) {
+        let own_help = help::for_command(command)
+            .map(str::to_owned)
+            .or_else(|| help::for_more(command));
+        // `pip --help` belongs to pip.
+        if let Some(text) = own_help.filter(|_| command != "pip") {
             let after = args
                 .iter()
                 .position(|arg| arg == command)
                 .map_or(args.len(), |i| i + 1);
             if args[after..].iter().any(|arg| arg == "--help") {
-                println!("{}", brand::Theme::for_stdout().help(text));
+                println!("{}", brand::Theme::for_stdout().help(&text));
                 return Ok(ExitCode::SUCCESS);
             }
         }
@@ -132,6 +137,45 @@ fn run(raw: &[OsString], args: &[String]) -> Result<ExitCode, String> {
                 .position(|arg| arg == command)
                 .map_or(&[][..], |index| &args[index + 1..]);
             return Ok(native_operation(command, rest, args, workspace.ok()));
+        }
+        let rest = args
+            .iter()
+            .position(|arg| arg == command)
+            .map_or(&[][..], |index| &args[index + 1..]);
+        if command == "get" {
+            // The reference registers `get` as another name for `get-app`.
+            return Ok(native_operation("get-app", rest, args, workspace.ok()));
+        }
+        if command == "retry-upgrade" {
+            // The reference pulls, migrates and builds again from the start.
+            // rbench continues its journal from the step that failed.
+            return Ok(match workspace {
+                Ok(workspace) => match update::update(&workspace, &["--resume".to_owned()], args) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(err) => {
+                        eprintln!("rbench: {err}");
+                        ExitCode::from(err.exit_code())
+                    }
+                },
+                Err(err) => {
+                    eprintln!("rbench: {err}");
+                    ExitCode::from(1)
+                }
+            });
+        }
+        if more::is_command(command) {
+            let workspace = workspace.ok();
+            return Ok(match more::run(command, workspace.as_ref(), rest) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(err) => {
+                    eprintln!("rbench: {err}");
+                    ExitCode::from(err.exit_code())
+                }
+            });
+        }
+        if let Some((_, reason)) = more::WONT_RUN.iter().find(|(name, _)| *name == command) {
+            eprintln!("rbench: `{command}` is not run by rbench: {reason} Nothing was run.");
+            return Ok(ExitCode::from(2));
         }
         if dispatch::is_bench_operation(command) {
             eprintln!(
@@ -320,12 +364,7 @@ fn log_operation(workspace: &Workspace, record: &OperationRecord) {
 }
 
 fn help() -> Result<ExitCode, String> {
-    let owned: Vec<&str> = help::OWNED.iter().map(|(name, _)| *name).collect();
-    let pending: Vec<&str> = dispatch::BENCH_OPERATIONS
-        .iter()
-        .copied()
-        .filter(|name| !owned.contains(name))
-        .collect();
+    let pending: Vec<&str> = more::WONT_RUN.iter().map(|(name, _)| *name).collect();
     let theme = brand::Theme::for_stdout();
     print!(
         "{}{}",
