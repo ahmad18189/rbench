@@ -25,10 +25,17 @@ Options:
   --skip-assets                   Do not build assets
   --no-procfile                   Do not create a Procfile
   --verbose                       Show the package installer's output
-  --help                          Show this message and exit.
-
-Not implemented yet (refused): --ignore-exist, --apps_path, --clone-from,
---clone-without-update, --install-app, --dev"
+  --ignore-exist                  Go on when PATH already exists; an apps/frappe
+                                  that is there is kept
+  --apps_path TEXT                JSON file, or URL of one, listing apps to get
+                                  after frappe: [{\"url\": ..., \"branch\": ...}]
+  --install-app TEXT              App to get after frappe, on frappe's branch
+  --clone-from TEXT               Copy the apps of the bench at this path instead
+                                  of cloning frappe
+  --clone-without-update          With --clone-from: do not pull the copied apps
+  --dev                           Set developer_mode and install the apps'
+                                  development packages
+  --help                          Show this message and exit."
         }
         "get-app" => {
             "\
@@ -39,12 +46,18 @@ Usage: rbench get-app [OPTIONS] [NAME] GIT_URL
   site: use install-app for that.
 
 Options:
-  --branch TEXT  Branch or tag to clone
-  --skip-assets  Do not build assets
-  --help         Show this message and exit.
-
-Not implemented yet (refused): --overwrite, --soft-link, --init-bench,
---resolve-deps, --cache-key, --compress-artifacts"
+  --branch TEXT         Branch or tag to clone
+  --skip-assets         Do not build assets
+  --overwrite           If the app is already in the bench, move it to
+                        archived/apps and get it again
+  --soft-link           Link a folder on this machine into apps instead of
+                        cloning it
+  --resolve-deps        Also get the apps named in the app's required_apps hook
+  --init-bench          Outside a bench: create one named <app>-bench first
+  --cache-key TEXT      Keep the app folder in ~/.cache/bench/apps under this
+                        key, and for a file:// source take it from there
+  --compress-artifacts  Gzip what --cache-key stores
+  --help                Show this message and exit."
         }
         "start" => {
             "\
@@ -306,6 +319,12 @@ mod tests {
             assert!(
                 for_command("init").unwrap().contains(option),
                 "init help lacks {option}"
+            );
+        }
+        for option in crate::ops::GET_APP_OPTIONS {
+            assert!(
+                for_command("get-app").unwrap().contains(option),
+                "get-app help lacks {option}"
             );
         }
         for option in crate::supervise::START_OPTIONS {

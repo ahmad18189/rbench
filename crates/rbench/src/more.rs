@@ -610,7 +610,7 @@ fn version_parts(version: &str) -> Vec<u64> {
 
 /// A comma-separated list of comparisons such as `>=16.0.0,<17.0.0`.
 /// `None` when a clause is not one of `>= > <= < == !=`.
-fn satisfies(version: &str, spec: &str) -> Option<bool> {
+pub(crate) fn satisfies(version: &str, spec: &str) -> Option<bool> {
     let have = version_parts(version);
     for clause in spec.split(',').map(str::trim).filter(|c| !c.is_empty()) {
         let (operator, wanted) = ["==", ">=", "<=", "!=", ">", "<"]
@@ -763,7 +763,7 @@ fn sites_with_app(bench: &Path, app: &str) -> Result<Vec<String>, OpError> {
         .collect())
 }
 
-fn today() -> String {
+pub(crate) fn today() -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as libc::time_t);
@@ -1133,7 +1133,7 @@ fn drop_bench(args: &[String]) -> Result<(), OpError> {
     Ok(())
 }
 
-fn cache_dir() -> Option<PathBuf> {
+pub(crate) fn cache_dir() -> Option<PathBuf> {
     Some(
         PathBuf::from(std::env::var_os("HOME")?)
             .join(".cache")
@@ -1148,7 +1148,7 @@ fn megabytes(bytes: u64) -> f64 {
 
 /// `bench app-cache [--clear] [--remove-app APP] [--remove-key KEY]`: the
 /// get-app cache in `~/.cache/bench/apps` (`bench/utils/bench.py` cache_helper).
-/// rbench does not fill this cache; it lists and cleans what Bench left there.
+/// `get-app --cache-key` fills it (`getapp.rs`).
 fn app_cache(args: &[String]) -> Result<(), OpError> {
     use std::os::unix::fs::MetadataExt;
     let parsed = ops::parse(

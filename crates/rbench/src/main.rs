@@ -7,6 +7,7 @@
 mod admin;
 mod brand;
 mod dispatch;
+mod getapp;
 mod help;
 mod more;
 mod ops;
@@ -208,11 +209,8 @@ fn native_operation(
 ) -> ExitCode {
     let result = match (command, &workspace) {
         ("init", _) => ops::init(rest).map(Some),
-        (_, Some(workspace)) => ops::get_app(workspace.root(), rest).map(|()| None),
-        (_, None) => Err(ops::OpError::Failed(format!(
-            "{} is not a valid bench directory.",
-            std::env::current_dir().unwrap_or_default().display()
-        ))),
+        // Outside a bench `get-app` answers for itself: `--init-bench` creates one.
+        (_, workspace) => ops::get_app(workspace.as_ref().map(Workspace::root), rest),
     };
     let created = result.as_ref().ok().cloned().flatten();
     let target = created

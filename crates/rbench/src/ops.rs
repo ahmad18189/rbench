@@ -2,9 +2,10 @@
 //!
 //! Behaviour follows Bench v5.31.1 (`bench/utils/system.py`, `bench/app.py`,
 //! `bench/bench.py`, `bench/config/`). Deliberate differences are listed in
-//! `docs/cli-differences.md`; anything not implemented fails with exit status 2
-//! before touching the disk.
+//! `docs/cli-differences.md`. What an app source means and the steps of
+//! `get-app` are in `getapp.rs`.
 
+use crate::getapp::{self, AppRef, Request};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 use std::fmt;
@@ -49,7 +50,7 @@ pub(crate) fn failed(context: impl fmt::Display, err: impl fmt::Display) -> OpEr
 }
 
 /// Options `init` and `get-app` accept, for shell completion.
-pub const INIT_OPTIONS: [&str; 9] = [
+pub const INIT_OPTIONS: [&str; 16] = [
     "--frappe-path",
     "--frappe-branch",
     "--version",
@@ -59,8 +60,24 @@ pub const INIT_OPTIONS: [&str; 9] = [
     "--no-backups",
     "--no-procfile",
     "--verbose",
+    "--ignore-exist",
+    "--apps_path",
+    "--clone-from",
+    "--clone-without-update",
+    "--install-app",
+    "--dev",
+    "--help",
 ];
-pub const GET_APP_OPTIONS: [&str; 2] = ["--branch", "--skip-assets"];
+pub const GET_APP_OPTIONS: [&str; 8] = [
+    "--branch",
+    "--skip-assets",
+    "--overwrite",
+    "--soft-link",
+    "--init-bench",
+    "--resolve-deps",
+    "--cache-key",
+    "--compress-artifacts",
+];
 
 // ---------------------------------------------------------------- arguments
 
@@ -139,7 +156,12 @@ pub(crate) fn exec(cwd: &Path, program: &str, args: &[&str]) -> Result<(), Strin
 
 /// `exec` with the echoed text given separately, for commands the reference
 /// formats with its own spacing.
-fn exec_shown(cwd: &Path, shown: &str, program: &str, args: &[&str]) -> Result<(), String> {
+pub(crate) fn exec_shown(
+    cwd: &Path,
+    shown: &str,
+    program: &str,
+    args: &[&str],
+) -> Result<(), String> {
     println!("$ {shown}");
     let status = Command::new(program)
         .args(args)
@@ -428,6 +450,15 @@ pub(crate) fn sync_states(
     bench: &Path,
     added: Option<(&str, Option<&str>)>,
 ) -> Result<(), OpError> {
+    sync_states_with(bench, added, &[])
+}
+
+/// `sync_states` with the apps the added one requires, as `--resolve-deps` records them.
+pub(crate) fn sync_states_with(
+    bench: &Path,
+    added: Option<(&str, Option<&str>)>,
+    required: &[String],
+) -> Result<(), OpError> {
     let apps = list_apps(bench);
     let sites = bench.join("sites");
     fs::write(sites.join("apps.txt"), apps.join("\n")).map_err(|e| failed("apps.txt", e))?;
@@ -446,7 +477,7 @@ pub(crate) fn sync_states(
                 app.clone(),
                 json!({
                     "resolution": {"commit_hash": null, "branch": null},
-                    "required": [],
+                    "required": required,
                     "idx": index + 1,
                     "version": current_version(&bench.join("apps").join(app), app),
                 }),
@@ -477,7 +508,7 @@ pub(crate) fn sync_states(
                 json!({
                     "is_repo": is_repo,
                     "resolution": resolution,
-                    "required": [],
+                    "required": required,
                     "idx": idx,
                     "version": current_version(&app_dir, app),
                 }),
@@ -489,99 +520,51 @@ pub(crate) fn sync_states(
 
 // -------------------------------------------------------------------- get-app
 
-/// Folder name `git clone` gives a source: last path segment up to its first dot.
-fn repo_name(source: &str) -> String {
-    let last = source
-        .trim_end_matches('/')
-        .rsplit(['/', ':'])
-        .next()
-        .unwrap_or(source);
-    last.split('.').next().unwrap_or(last).to_owned()
-}
-
-struct Fetch<'a> {
-    source: &'a str,
-    branch: Option<&'a str>,
-    verbose: bool,
-}
-
-/// Clone an app into `apps/`, install it into the bench environment and
-/// record it. Returns the app name.
-fn fetch_app(bench: &Path, fetch: &Fetch<'_>) -> Result<String, OpError> {
-    let apps_dir = bench.join("apps");
-    let repo = repo_name(fetch.source);
-    if repo.is_empty() {
-        return Err(OpError::Usage(format!(
-            "cannot derive an app name from {:?}",
-            fetch.source
-        )));
-    }
-    if apps_dir.join(&repo).exists() {
-        return Err(OpError::Failed(format!(
-            "A directory for the application '{repo}' already exists; rbench does not overwrite it."
-        )));
-    }
-
-    println!("Getting {repo}");
-    let shallow = fs::read_to_string(bench.join("sites").join("common_site_config.json"))
-        .ok()
-        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
-        .is_some_and(|config| {
-            config
-                .get("shallow_clone")
-                .and_then(Value::as_bool)
-                .unwrap_or(false)
-                && config
-                    .get("release_bench")
-                    .is_none_or(|v| !v.as_bool().unwrap_or(false))
-        });
-    let mut clone = vec!["clone", fetch.source];
-    if let Some(branch) = fetch.branch {
-        clone.extend(["--branch", branch]);
-    }
-    if shallow {
-        clone.extend(["--depth", "1"]);
-    }
-    clone.extend(["--origin", "upstream"]);
-    exec(&apps_dir, "git", &clone).map_err(OpError::Failed)?;
-
-    // The distribution name wins over the folder name (bench/utils/app.py:243-284).
-    let cloned = apps_dir.join(&repo);
-    let app = project_field(&cloned, "name").ok_or_else(|| {
-        OpError::Failed(
-            "Could not determine the package name from pyproject.toml \
-             (rbench does not read setup.cfg or setup.py)."
-                .to_owned(),
-        )
-    })?;
-    let app_dir = apps_dir.join(&app);
-    if app != repo {
-        fs::rename(&cloned, &app_dir).map_err(|e| failed("rename app folder", e))?;
-    }
-
-    if app != "frappe" {
-        println!(
-            "Ignoring dependencies of {}. To install dependencies use --resolve-deps",
-            fetch.source
-        );
-    }
-    install_app(bench, &app, fetch.verbose)?;
-    sync_states(bench, Some((&app, fetch.branch)))?;
-    Ok(app)
-}
-
 /// Install an app that is already in `apps/` into the bench environment:
 /// its Python package (editable) and its JS packages (`bench/app.py` install_app).
 pub(crate) fn install_app(bench: &Path, app: &str, verbose: bool) -> Result<(), OpError> {
-    let app_dir = bench.join("apps").join(app);
-    println!("Installing {app}");
-    let app_path = app_dir.to_string_lossy().into_owned();
-    let python = bench
+    install_python_package(bench, app, verbose)?;
+    install_js_packages(bench, app, verbose)
+}
+
+/// `install_app` as `get-app` and `init` run it (`bench/app.py:906-964`):
+/// on a developer bench the app's development packages are installed too,
+/// and an app that came out of the cache keeps the JS packages it has.
+pub(crate) fn install_packages(
+    bench: &Path,
+    app: &str,
+    verbose: bool,
+    using_cached: bool,
+) -> Result<(), OpError> {
+    install_python_package(bench, app, verbose)?;
+    if developer_mode(bench) {
+        install_dev_dependencies(bench, app, verbose)?;
+    }
+    if using_cached {
+        return Ok(());
+    }
+    install_js_packages(bench, app, verbose)
+}
+
+fn env_python(bench: &Path) -> String {
+    bench
         .join("env")
         .join("bin")
         .join("python")
         .to_string_lossy()
-        .into_owned();
+        .into_owned()
+}
+
+/// The app's folder with links resolved, as the reference passes it to pip (`bench/app.py:920`).
+fn real_app_dir(bench: &Path, app: &str) -> PathBuf {
+    let app_dir = bench.join("apps").join(app);
+    fs::canonicalize(&app_dir).unwrap_or(app_dir)
+}
+
+fn install_python_package(bench: &Path, app: &str, verbose: bool) -> Result<(), OpError> {
+    println!("Installing {app}");
+    let app_path = real_app_dir(bench, app).to_string_lossy().into_owned();
+    let python = env_python(bench);
     let quiet: &[&str] = if verbose { &[] } else { &["--quiet"] };
     let installed = if use_uv() {
         let mut args = vec!["pip", "install"];
@@ -596,22 +579,130 @@ pub(crate) fn install_app(bench: &Path, app: &str, verbose: bool) -> Result<(), 
         args.extend(["--upgrade", "-e", &app_path]);
         exec(bench, &python, &args)
     };
-    installed.map_err(OpError::Install)?;
+    installed.map_err(OpError::Install)
+}
 
+fn install_js_packages(bench: &Path, app: &str, verbose: bool) -> Result<(), OpError> {
+    let app_dir = real_app_dir(bench, app);
     if app_dir.join("package.json").is_file() {
-        exec(&app_dir, "yarn", &["install", "--check-files"]).map_err(OpError::Failed)?;
+        let mut args = vec!["install", "--check-files"];
+        if verbose {
+            args.push("--verbose");
+        }
+        exec(&app_dir, "yarn", &args).map_err(OpError::Failed)?;
     }
     Ok(())
 }
 
+fn developer_mode(bench: &Path) -> bool {
+    fs::read_to_string(bench.join("sites").join("common_site_config.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .is_some_and(|config| match config.get("developer_mode") {
+            Some(Value::Bool(on)) => *on,
+            Some(Value::Number(number)) => number.as_f64() != Some(0.0),
+            Some(Value::String(text)) => !text.is_empty(),
+            _ => false,
+        })
+}
+
+/// `[tool.bench.dev-dependencies]` as pip requirements: a bare version is
+/// pinned with `==`, a rule is used as it is (`bench/utils/bench.py:119-133`).
+fn dev_requirements(pyproject: &toml::Table) -> Vec<String> {
+    pyproject
+        .get("tool")
+        .and_then(|tool| tool.get("bench"))
+        .and_then(|bench| bench.get("dev-dependencies"))
+        .and_then(|deps| deps.as_table())
+        .map(|deps| {
+            deps.iter()
+                .filter_map(|(package, version)| Some((package, version.as_str()?)))
+                .map(|(package, version)| {
+                    let operator = if version.contains('=') { "" } else { "==" };
+                    format!("{package}{operator}{version}")
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// `install_python_dev_dependencies` for one app (`bench/utils/bench.py:80-116`).
+fn install_dev_dependencies(bench: &Path, app: &str, verbose: bool) -> Result<(), OpError> {
+    let app_dir = bench.join("apps").join(app);
+    let python = env_python(bench);
+    let quiet: &[&str] = if verbose { &[] } else { &["--quiet"] };
+    let wanted = pyproject(&app_dir)
+        .map(|table| dev_requirements(&table))
+        .unwrap_or_default();
+    let file = app_dir.join("dev-requirements.txt");
+    let file_text = file.to_string_lossy().into_owned();
+    // A requirement such as `x>=1, <2` holds a space; the reference splits the line on spaces too.
+    let words: Vec<&str> = wanted
+        .iter()
+        .flat_map(|requirement| requirement.split_whitespace())
+        .collect();
+    let packages: Vec<&str> = if !words.is_empty() {
+        words
+    } else if file.is_file() {
+        vec!["-r", &file_text]
+    } else {
+        return Ok(());
+    };
+    let run = if use_uv() {
+        let mut args = vec!["pip", "install"];
+        args.extend(quiet);
+        args.extend(&packages);
+        args.extend(["--python", &python]);
+        // The reference's requirement list ends in a space, so two precede --python.
+        let double = if packages[0] == "-r" {
+            " --python "
+        } else {
+            "  --python "
+        };
+        let shown = display_command("uv", &args).replace(" --python ", double);
+        exec_shown(bench, &shown, "uv", &args)
+    } else {
+        let mut args = vec!["-m", "pip", "install"];
+        args.extend(quiet);
+        args.push("--upgrade");
+        args.extend(&packages);
+        exec(bench, &python, &args)
+    };
+    run.map_err(OpError::Failed)
+}
+
+/// `name`, or `name_1` .. `name_99`, whichever is free in `dir` (`bench/utils/__init__.py:526-533`).
+pub(crate) fn available_folder_name(name: &str, dir: &Path) -> String {
+    if !dir.join(name).exists() {
+        return name.to_owned();
+    }
+    (1..100)
+        .map(|n| format!("{name}_{n}"))
+        .find(|candidate| !dir.join(candidate).exists())
+        .unwrap_or_else(|| name.to_owned())
+}
+
 /// `bench build [--app <app>]`, served by the framework helper.
 pub(crate) fn build_assets(bench: &Path, app: Option<&str>) -> Result<(), OpError> {
+    build_assets_with(bench, app, false)
+}
+
+/// `build_assets` for an app that came out of the get-app cache: Frappe is
+/// told so with `USING_CACHED=1` (`bench/utils/bench.py:396-405`).
+pub(crate) fn build_assets_with(
+    bench: &Path,
+    app: Option<&str>,
+    using_cached: bool,
+) -> Result<(), OpError> {
     let python = bench.join("env").join("bin").join("python");
     let mut command = Command::new(&python);
     command
         .args(["-m", "frappe.utils.bench_helper", "frappe", "build"])
         .current_dir(bench.join("sites"))
         .env("BENCH_DEVELOPER", "1");
+    if using_cached {
+        command.env("USING_CACHED", "1");
+    }
     if let Some(app) = app {
         command.args(["--app", app]);
     }
@@ -626,43 +717,110 @@ pub(crate) fn build_assets(bench: &Path, app: Option<&str>) -> Result<(), OpErro
     }
 }
 
-/// `rbench get-app [--branch B] [--skip-assets] [NAME] SOURCE`, inside a bench.
-pub fn get_app(bench: &Path, args: &[String]) -> Result<(), OpError> {
+/// `rbench get-app [OPTIONS] [NAME] SOURCE` (`bench/commands/make.py:130-191`).
+/// `bench` is the bench the command was run in, if it was run in one.
+/// Returns the bench `--init-bench` created, so the caller can record the
+/// operation there.
+pub fn get_app(bench: Option<&Path>, args: &[String]) -> Result<Option<PathBuf>, OpError> {
     let parsed = parse(
         "get-app",
         args,
-        &["--skip-assets"],
-        &["--branch"],
         &[
+            "--skip-assets",
             "--overwrite",
             "--soft-link",
             "--init-bench",
             "--resolve-deps",
-            "--cache-key",
             "--compress-artifacts",
         ],
+        &["--branch", "--cache-key"],
+        &[],
     )?;
-    let source = match parsed.positional.as_slice() {
-        [source] | [_, source] => source.as_str(),
-        _ => {
-            return Err(OpError::Usage(
-                "usage: rbench get-app [--branch BRANCH] [--skip-assets] SOURCE".to_owned(),
-            ))
-        }
+    // Names before the source are accepted and ignored, as in the reference.
+    let Some(source) = parsed.positional.last() else {
+        return Err(OpError::Usage(
+            "usage: rbench get-app [OPTIONS] SOURCE".to_owned(),
+        ));
     };
-    let fetch = Fetch {
+    let request = Request {
         source,
         branch: parsed.values.get("--branch").map(String::as_str),
+        skip_assets: parsed.flag("--skip-assets"),
         verbose: false,
+        overwrite: parsed.flag("--overwrite"),
+        soft_link: parsed.flag("--soft-link"),
+        cache_key: parsed
+            .values
+            .get("--cache-key")
+            .map(String::as_str)
+            .filter(|key| !key.is_empty()),
+        compress_artifacts: parsed.flag("--compress-artifacts"),
+        keep_existing: false,
     };
-    let app = fetch_app(bench, &fetch)?;
-    if !parsed.flag("--skip-assets") {
-        build_assets(bench, Some(&app))?;
+    let resolve_deps = parsed.flag("--resolve-deps");
+    let cwd = std::env::current_dir().map_err(|e| failed("working directory", e))?;
+    let base = bench.unwrap_or(&cwd);
+    let app = AppRef::resolve(base, source, request.branch, request.cache_key.is_some())?;
+    getapp::check(&app, &request, resolve_deps)?;
+    if bench.is_none() && !parsed.flag("--init-bench") {
+        return Err(OpError::Failed(format!(
+            "{} is not a valid bench directory. Run with --init-bench if you'd like to create a Bench too.",
+            cwd.display()
+        )));
     }
-    Ok(())
+    let plan = resolve_deps
+        .then(|| getapp::plan_dependencies(base, &app))
+        .transpose()?;
+
+    let created = match bench {
+        Some(_) => None,
+        None => {
+            // A new bench named after the app, with the frappe the plan asks
+            // for or the app's own branch of it (bench/app.py:715-733).
+            let folder = available_folder_name(&format!("{}-bench", app.repo), &cwd);
+            let frappe = plan
+                .iter()
+                .flatten()
+                .find(|planned| planned.app_name == "frappe");
+            let frappe_path = frappe.map(AppRef::url);
+            let frappe_branch = frappe
+                .and_then(|planned| planned.tag.clone())
+                .or_else(|| app.tag.clone());
+            Some(create_bench(&InitOptions {
+                path: &folder,
+                frappe_path: frappe_path.as_deref(),
+                frappe_branch: frappe_branch.as_deref(),
+                python: "python3",
+                ..InitOptions::default()
+            })?)
+        }
+    };
+    let target = created.as_deref().or(bench).unwrap_or(&cwd);
+    getapp::get(target, &request, app, plan)?;
+    Ok(created)
 }
 
 // ----------------------------------------------------------------------- init
+
+/// What `init` was asked for (`bench/commands/make.py:5-64`).
+#[derive(Debug, Default)]
+pub(crate) struct InitOptions<'a> {
+    pub(crate) path: &'a str,
+    pub(crate) frappe_path: Option<&'a str>,
+    pub(crate) frappe_branch: Option<&'a str>,
+    pub(crate) python: &'a str,
+    pub(crate) apps_path: Option<&'a str>,
+    pub(crate) clone_from: Option<&'a str>,
+    pub(crate) clone_without_update: bool,
+    pub(crate) install_app: Option<&'a str>,
+    pub(crate) ignore_exist: bool,
+    pub(crate) dev: bool,
+    pub(crate) no_procfile: bool,
+    pub(crate) no_backups: bool,
+    pub(crate) skip_redis: bool,
+    pub(crate) skip_assets: bool,
+    pub(crate) verbose: bool,
+}
 
 /// `rbench init PATH ...`. Returns the bench path once it exists, so the
 /// caller can record the operation there.
@@ -676,66 +834,140 @@ pub fn init(args: &[String]) -> Result<PathBuf, OpError> {
             "--no-backups",
             "--no-procfile",
             "--verbose",
-        ],
-        &["--frappe-path", "--frappe-branch", "--version", "--python"],
-        &[
             "--ignore-exist",
-            "--apps_path",
-            "--clone-from",
             "--clone-without-update",
-            "--install-app",
             "--dev",
         ],
+        &[
+            "--frappe-path",
+            "--frappe-branch",
+            "--version",
+            "--python",
+            "--apps_path",
+            "--clone-from",
+            "--install-app",
+        ],
+        &[],
     )?;
     let [path] = parsed.positional.as_slice() else {
         return Err(OpError::Usage(
             "usage: rbench init PATH [OPTIONS]".to_owned(),
         ));
     };
-    // Checked before anything is created: the reference fails half-way through instead.
-    let redis_version = if parsed.flag("--skip-redis-config-generation") {
+    let value = |name: &str| parsed.values.get(name).map(String::as_str);
+    let bench = create_bench(&InitOptions {
+        path,
+        frappe_path: value("--frappe-path"),
+        frappe_branch: value("--frappe-branch").or_else(|| value("--version")),
+        python: value("--python").unwrap_or("python3"),
+        apps_path: value("--apps_path"),
+        clone_from: value("--clone-from"),
+        clone_without_update: parsed.flag("--clone-without-update"),
+        install_app: value("--install-app"),
+        ignore_exist: parsed.flag("--ignore-exist"),
+        dev: parsed.flag("--dev"),
+        no_procfile: parsed.flag("--no-procfile"),
+        no_backups: parsed.flag("--no-backups"),
+        skip_redis: parsed.flag("--skip-redis-config-generation"),
+        skip_assets: parsed.flag("--skip-assets"),
+        verbose: parsed.flag("--verbose"),
+    })?;
+    println!("SUCCESS: Bench {path} initialized");
+    Ok(bench)
+}
+
+/// An app in the file `--apps_path` names (`bench/app.py:1071-1090`).
+struct ListedApp {
+    url: String,
+    branch: Option<String>,
+}
+
+/// The list behind `--apps_path`: a JSON file, or a URL of one, holding
+/// `[{"url": ..., "branch": ...}, ...]`.
+fn read_apps_list(path: &str) -> Result<Vec<ListedApp>, OpError> {
+    let text = if path.starts_with("http") {
+        getapp::http_text(path).map_err(OpError::Failed)?
+    } else {
+        fs::read_to_string(path).map_err(|e| failed(path, e))?
+    };
+    let unusable = |why: &str| OpError::Failed(format!("{path}: {why}"));
+    let list: Value = serde_json::from_str(&text).map_err(|e| unusable(&e.to_string()))?;
+    let Some(items) = list.as_array() else {
+        return Err(unusable("expected a list of apps"));
+    };
+    items
+        .iter()
+        .map(|item| {
+            Ok(ListedApp {
+                url: item
+                    .get("url")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| unusable("every app needs a \"url\""))?
+                    .to_owned(),
+                branch: item
+                    .get("branch")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
+            })
+        })
+        .collect()
+}
+
+/// The reference's `init` (`bench/utils/system.py:23-115`), with every check
+/// that can be made up front made before anything is created.
+pub(crate) fn create_bench(options: &InitOptions<'_>) -> Result<PathBuf, OpError> {
+    let path = options.path;
+    let nothing = "nothing was created";
+    // The reference fails half-way through instead.
+    let redis_version = if options.skip_redis {
         None
     } else {
         Some(redis_version().ok_or_else(|| {
-            OpError::Failed(
-                "redis-server was not found, so its config files cannot be written; nothing was created.\n\
+            OpError::Failed(format!(
+                "redis-server was not found, so its config files cannot be written; {nothing}.\n\
                  Install Redis, or use services that already run with: --skip-redis-config-generation"
-                    .to_owned(),
-            )
+            ))
         })?)
     };
-    if !parsed.flag("--no-backups") && read_crontab().is_err() {
-        return Err(OpError::Failed(
-            "the crontab command is not available, so backups cannot be scheduled; nothing was created.\n\
+    if !options.no_backups && read_crontab().is_err() {
+        return Err(OpError::Failed(format!(
+            "the crontab command is not available, so backups cannot be scheduled; {nothing}.\n\
              Install cron, or skip the backup schedule with: --no-backups"
-                .to_owned(),
-        ));
+        )));
     }
     let bench = std::path::absolute(path).map_err(|e| failed(path, e))?;
-    if bench.exists() {
+    if bench.exists() && !options.ignore_exist {
         return Err(OpError::Failed(format!(
             "Bench instance already exists at {}",
             bench.display()
         )));
     }
-    let frappe_path = parsed
-        .values
-        .get("--frappe-path")
-        .map(String::as_str)
+    if bench.exists() && !bench.is_dir() {
+        return Err(OpError::Failed(format!(
+            "{} exists and is not a folder; {nothing}.",
+            bench.display()
+        )));
+    }
+    let listed = options.apps_path.map(read_apps_list).transpose()?;
+    let clone_from = options
+        .clone_from
+        .map(|source| std::path::absolute(source).map_err(|e| failed(source, e)))
+        .transpose()?;
+    if let Some(source) = &clone_from {
+        if !source.join("apps").is_dir() || !source.join("sites").join("apps.txt").is_file() {
+            return Err(OpError::Failed(format!(
+                "{} has no apps folder or no sites/apps.txt, so there is nothing to copy; {nothing}.",
+                source.display()
+            )));
+        }
+    }
+    let frappe_path = options
+        .frappe_path
         .unwrap_or("https://github.com/frappe/frappe.git");
-    let branch = parsed
-        .values
-        .get("--frappe-branch")
-        .or_else(|| parsed.values.get("--version"))
-        .map(String::as_str);
-    let python = parsed
-        .values
-        .get("--python")
-        .map(String::as_str)
-        .unwrap_or("python3");
+    let frappe_kept = options.ignore_exist && bench.join("apps").join("frappe").exists();
 
-    // Checked before anything is created; the reference checks after writing the skeleton.
-    if let Some(branch) = branch {
+    // The reference checks the branch after writing the skeleton.
+    if let (Some(branch), None, false) = (options.frappe_branch, &clone_from, frappe_kept) {
         let cwd = std::env::current_dir().map_err(|e| failed("working directory", e))?;
         match capture(
             &cwd,
@@ -759,51 +991,117 @@ pub fn init(args: &[String]) -> Result<PathBuf, OpError> {
     for dir in bench_workspace::PATHS_IN_BENCH {
         fs::create_dir_all(bench.join(dir)).map_err(|e| failed(dir, e))?;
     }
-    build_bench(&bench, &parsed, frappe_path, branch, python, redis_version).inspect_err(|_| {
+    let sources = Sources {
+        frappe_path,
+        listed: listed.unwrap_or_default(),
+        clone_from,
+    };
+    build_bench(&bench, options, &sources, redis_version).inspect_err(|_| {
         eprintln!(
             "ERROR: There was a problem while creating {}; the partial bench was left in place.",
             bench.display()
         );
     })?;
-    println!("SUCCESS: Bench {path} initialized");
     Ok(bench)
+}
+
+struct Sources<'a> {
+    frappe_path: &'a str,
+    listed: Vec<ListedApp>,
+    clone_from: Option<PathBuf>,
+}
+
+/// `sites/common_site_config.json` for a new bench, or for one that is
+/// already there (`bench/config/common_site_config.py:21-30`): the defaults
+/// replace what the file has, ports and Redis addresses are only filled in.
+fn bench_config(bench: &Path, dev: bool) -> BTreeMap<String, Value> {
+    let mut config: BTreeMap<String, Value> =
+        fs::read_to_string(bench.join("sites").join("common_site_config.json"))
+            .ok()
+            .and_then(|text| serde_json::from_str(&text).ok())
+            .unwrap_or_default();
+    for (key, value) in default_common_config(bench) {
+        let filled_only = PORT_KEYS.iter().any(|(port_key, _)| *port_key == key);
+        if !(filled_only && config.contains_key(&key)) {
+            config.insert(key, value);
+        }
+    }
+    if dev {
+        config.insert("developer_mode".to_owned(), json!(1));
+    }
+    config
 }
 
 fn build_bench(
     bench: &Path,
-    parsed: &Parsed,
-    frappe_path: &str,
-    branch: Option<&str>,
-    python: &str,
+    options: &InitOptions<'_>,
+    sources: &Sources<'_>,
     redis_version: Option<f64>,
 ) -> Result<(), OpError> {
     println!("Setting Up Environment");
-    if use_uv() {
-        exec(bench, "uv", &["venv", "env", "--seed", "--python", python])
+    let env_python = env_python(bench);
+    if !Path::new(&env_python).exists() {
+        if use_uv() {
+            exec(
+                bench,
+                "uv",
+                &["venv", "env", "--seed", "--python", options.python],
+            )
             .map_err(OpError::Failed)?;
-    } else {
-        exec(bench, python, &["-m", "venv", "env"]).map_err(OpError::Failed)?;
-        let env_python = bench
-            .join("env")
-            .join("bin")
-            .join("python")
-            .to_string_lossy()
-            .into_owned();
-        exec(
-            bench,
-            &env_python,
-            &["-m", "pip", "install", "--quiet", "--upgrade", "pip"],
-        )
-        .map_err(OpError::Failed)?;
-        exec(
-            bench,
-            &env_python,
-            &["-m", "pip", "install", "--quiet", "wheel"],
-        )
-        .map_err(OpError::Failed)?;
+        } else {
+            exec(bench, options.python, &["-m", "venv", "env"]).map_err(OpError::Failed)?;
+            exec(
+                bench,
+                &env_python,
+                &["-m", "pip", "install", "--quiet", "--upgrade", "pip"],
+            )
+            .map_err(OpError::Failed)?;
+            exec(
+                bench,
+                &env_python,
+                &["-m", "pip", "install", "--quiet", "wheel"],
+            )
+            .map_err(OpError::Failed)?;
+        }
+    }
+    // A frappe that is already there (--ignore-exist) goes into the environment
+    // again (bench/bench.py:379-400).
+    let frappe = bench.join("apps").join("frappe");
+    if frappe.exists() {
+        let frappe = frappe.to_string_lossy().into_owned();
+        let installed = if use_uv() {
+            exec(
+                bench,
+                "uv",
+                &[
+                    "pip",
+                    "install",
+                    "--quiet",
+                    "-e",
+                    &frappe,
+                    "--python",
+                    &env_python,
+                ],
+            )
+        } else {
+            exec(
+                bench,
+                &env_python,
+                &[
+                    "-m",
+                    "pip",
+                    "install",
+                    "--quiet",
+                    "--upgrade",
+                    "-e",
+                    &frappe,
+                ],
+            )
+        };
+        installed.map_err(OpError::Install)?;
     }
 
-    let config = default_common_config(bench);
+    let config = bench_config(bench, options.dev);
     fs::write(
         bench.join("sites").join("common_site_config.json"),
         to_json(&config, b" "),
@@ -813,31 +1111,47 @@ fn build_bench(
     if let Some(version) = redis_version {
         write_redis_configs(bench, &config, version)?;
     }
-    if !parsed.flag("--no-procfile") {
+    if !options.no_procfile {
         let port = config.get("webserver_port").and_then(Value::as_u64);
         let skip_watch = std::env::var("CI").is_ok_and(|value| !value.is_empty());
         fs::write(
             bench.join("Procfile"),
-            procfile(
-                port,
-                skip_watch,
-                parsed.flag("--skip-redis-config-generation"),
-            ),
+            procfile(port, skip_watch, options.skip_redis),
         )
         .map_err(|e| failed("Procfile", e))?;
     }
     fs::write(bench.join("patches.txt"), PATCHES_TXT).map_err(|e| failed("patches.txt", e))?;
 
-    let fetch = Fetch {
-        source: frappe_path,
-        branch,
-        verbose: parsed.flag("--verbose"),
+    let fetch = |source: &str, branch: Option<&str>, verbose: bool| -> Result<(), OpError> {
+        let request = Request {
+            source,
+            branch,
+            skip_assets: true,
+            verbose,
+            keep_existing: options.ignore_exist,
+            ..Request::default()
+        };
+        let app = AppRef::resolve(bench, source, branch, false)?;
+        getapp::check(&app, &request, false)?;
+        getapp::get(bench, &request, app, None)
     };
-    fetch_app(bench, &fetch)?;
-    if !parsed.flag("--skip-assets") {
+    match &sources.clone_from {
+        Some(source) => getapp::copy_apps_from(bench, source, !options.clone_without_update)?,
+        None => {
+            fetch(sources.frappe_path, options.frappe_branch, options.verbose)?;
+            for listed in &sources.listed {
+                fetch(&listed.url, listed.branch.as_deref(), false)?;
+            }
+        }
+    }
+    // The app gets the branch asked for frappe (bench/utils/system.py:101-109).
+    if let Some(source) = options.install_app {
+        fetch(source, options.frappe_branch, options.verbose)?;
+    }
+    if !options.skip_assets {
         build_assets(bench, None)?;
     }
-    if !parsed.flag("--no-backups") {
+    if !options.no_backups {
         schedule_backups(bench)?;
     }
     Ok(())
@@ -1124,17 +1438,6 @@ mod tests {
     }
 
     #[test]
-    fn repo_name_follows_git_clone() {
-        assert_eq!(repo_name("https://github.com/frappe/erpnext"), "erpnext");
-        assert_eq!(
-            repo_name("https://github.com/frappe/erpnext.git"),
-            "erpnext"
-        );
-        assert_eq!(repo_name("/mirrors/hrms/"), "hrms");
-        assert_eq!(repo_name("git@github.com:frappe/crm.git"), "crm");
-    }
-
-    #[test]
     fn version_is_read_from_the_package() {
         assert_eq!(
             version_from_source("import x\n__version__ = \"16.66.0\"\n").as_deref(),
@@ -1155,11 +1458,120 @@ mod tests {
     }
 
     #[test]
-    fn unimplemented_and_unknown_options_are_usage_errors() {
-        for bad in [args(&["x", "--dev"]), args(&["x", "--nope"]), args(&[])] {
+    fn unknown_options_are_usage_errors() {
+        for bad in [
+            args(&["x", "--nope"]),
+            args(&["x", "--cache-key"]),
+            args(&[]),
+        ] {
             let err = init(&bad).unwrap_err();
             assert_eq!(err.exit_code(), 2, "{bad:?}: {err}");
         }
+        let bench = TempBench::new();
+        for bad in [args(&["--nope", "x"]), args(&["--branch"]), args(&[])] {
+            let err = get_app(Some(&bench.root), &bad).unwrap_err();
+            assert_eq!(err.exit_code(), 2, "{bad:?}: {err}");
+        }
+    }
+
+    #[test]
+    fn init_refuses_before_creating_anything() {
+        let scratch = TempBench::new();
+        let target = scratch.path("new-bench");
+        let target_text = target.to_string_lossy().into_owned();
+        let quiet = ["--skip-redis-config-generation", "--no-backups"];
+        // A list of apps that cannot be read.
+        let missing = scratch.path("missing.json").to_string_lossy().into_owned();
+        let mut list = args(&[&target_text, "--apps_path", &missing]);
+        list.extend(args(&quiet));
+        assert_eq!(init(&list).unwrap_err().exit_code(), 1);
+        scratch.write("apps.json", r#"[{"branch": "main"}]"#);
+        let no_url = scratch.path("apps.json").to_string_lossy().into_owned();
+        let mut list = args(&[&target_text, "--apps_path", &no_url]);
+        list.extend(args(&quiet));
+        assert!(init(&list).unwrap_err().to_string().contains("\"url\""));
+        // A folder to copy from that is not a bench.
+        let not_a_bench = scratch.path("logs").to_string_lossy().into_owned();
+        let mut copy = args(&[&target_text, "--clone-from", &not_a_bench]);
+        copy.extend(args(&quiet));
+        assert!(init(&copy)
+            .unwrap_err()
+            .to_string()
+            .contains("nothing to copy"));
+        // --ignore-exist accepts a folder, not a file.
+        scratch.write("a-file", "");
+        let file = scratch.path("a-file").to_string_lossy().into_owned();
+        let mut existing = args(&[&file, "--ignore-exist"]);
+        existing.extend(args(&quiet));
+        assert!(init(&existing)
+            .unwrap_err()
+            .to_string()
+            .contains("not a folder"));
+        assert!(!target.exists());
+    }
+
+    #[test]
+    fn get_app_refuses_before_changing_anything() {
+        let bench = TempBench::new();
+        bench.write("apps/demo/.git/HEAD", "");
+        let demo = bench.path("apps/demo").to_string_lossy().into_owned();
+        // The app is there and --overwrite was not given.
+        let err =
+            get_app(Some(&bench.root), &args(&["https://example.com/acme/demo"])).unwrap_err();
+        assert_eq!(err.exit_code(), 1);
+        assert!(err.to_string().contains("--overwrite"), "{err}");
+        // Overwriting an app from its own folder would leave nothing to fetch.
+        let err = get_app(Some(&bench.root), &args(&["--overwrite", &demo])).unwrap_err();
+        assert!(err.to_string().contains("own folder"), "{err}");
+        assert!(bench.path("apps/demo/.git/HEAD").is_file());
+        assert!(!bench.path("archived").exists());
+        // Outside a bench, without --init-bench.
+        let outside = TempBench::new();
+        let previous = std::env::current_dir().unwrap();
+        std::env::set_current_dir(outside.path("logs")).unwrap();
+        let err = get_app(None, &args(&["https://example.com/acme/demo"])).unwrap_err();
+        std::env::set_current_dir(previous).unwrap();
+        assert_eq!(err.exit_code(), 1);
+        assert!(err.to_string().contains("--init-bench"), "{err}");
+    }
+
+    #[test]
+    fn an_existing_config_keeps_its_ports_and_gets_the_defaults() {
+        let bench = TempBench::new();
+        bench.write(
+            "sites/common_site_config.json",
+            r#"{"webserver_port": 8123, "redis_cache": "redis://cache:6379", "live_reload": false, "mine": 1}"#,
+        );
+        let config = bench_config(&bench.root, true);
+        assert_eq!(config["webserver_port"], 8123);
+        assert_eq!(config["redis_cache"], "redis://cache:6379");
+        assert_eq!(config["live_reload"], true);
+        assert_eq!(config["mine"], 1);
+        assert_eq!(config["developer_mode"], 1);
+        assert!(config.contains_key("socketio_port"));
+        let fresh = TempBench::new();
+        assert!(!bench_config(&fresh.root, false).contains_key("developer_mode"));
+    }
+
+    #[test]
+    fn development_packages_are_pinned_unless_they_carry_a_rule() {
+        let table: toml::Table = "[tool.bench.dev-dependencies]\ncoverage = \"~=7.10.0\"\nresponses = \"==0.23.1\"\niniconfig = \"2.0.0\"\n"
+            .parse()
+            .unwrap();
+        assert_eq!(
+            dev_requirements(&table),
+            ["coverage~=7.10.0", "responses==0.23.1", "iniconfig==2.0.0"]
+        );
+        assert!(dev_requirements(&toml::Table::new()).is_empty());
+    }
+
+    #[test]
+    fn a_free_folder_name_gets_a_number_when_taken() {
+        let bench = TempBench::new();
+        assert_eq!(available_folder_name("x-bench", &bench.root), "x-bench");
+        assert_eq!(available_folder_name("apps", &bench.root), "apps_1");
+        fs::create_dir(bench.path("apps_1")).unwrap();
+        assert_eq!(available_folder_name("apps", &bench.root), "apps_2");
     }
 
     #[test]
