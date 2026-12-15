@@ -20,4 +20,4 @@ body:
     id: version
     attributes:
       label: rbench version
-      placeholder: rbench 0.1.0 (v0.1.0-preview)
+      placeholder: rbench 0.1.1 (v0.1.1-preview)

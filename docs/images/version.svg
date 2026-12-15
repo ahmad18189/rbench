@@ -6,6 +6,6 @@
 <text x="268.0" y="22" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#C9B6AB">rbench --version</text>
 <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="13">
 <text x="16" y="63" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="151.2" lengthAdjust="spacingAndGlyphs">$ rbench --version</text>
-<text x="16" y="82" fill="#E6DCD5" xml:space="preserve" style="white-space:pre" textLength="100.8" lengthAdjust="spacingAndGlyphs">rbench 0.1.0</text>
+<text x="16" y="82" fill="#E6DCD5" xml:space="preserve" style="white-space:pre" textLength="100.8" lengthAdjust="spacingAndGlyphs">rbench 0.1.1</text>
 <text x="16" y="101" fill="#E6DCD5" xml:space="preserve" style="white-space:pre" textLength="285.6" lengthAdjust="spacingAndGlyphs">compatibility target: bench 5.31.1</text>
 </g></svg>

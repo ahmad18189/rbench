@@ -1,6 +1,6 @@
 $ rbench --help
 
-  ▄▄▄▄▄▄▄▄▄   rbench 0.1.0
+  ▄▄▄▄▄▄▄▄▄   rbench 0.1.1
   ▀█▀▀▀▀▀█▀   Rust Bench for Frappe
    █     █    works like bench 5.31.1
 

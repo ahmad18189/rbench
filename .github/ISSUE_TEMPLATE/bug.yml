@@ -12,7 +12,7 @@ body:
     attributes:
       label: rbench version
       description: Output of `rbench --version`, and the tag or commit you built.
-      placeholder: rbench 0.1.0 (v0.1.0-preview)
+      placeholder: rbench 0.1.1 (v0.1.1-preview)
     validations:
       required: true
   - type: input

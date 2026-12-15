@@ -35,7 +35,7 @@ You need Rust, Python 3.14, Node 24 with Yarn, git, Redis, and a MariaDB server,
 Bench needs. Then:
 
 ```bash
-git clone --branch v0.1.0-preview https://github.com/ahmad18189/rbench
+git clone --branch v0.1.1-preview https://github.com/ahmad18189/rbench
 cd rbench
 tools/install
 ```

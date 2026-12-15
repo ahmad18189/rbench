@@ -7,7 +7,7 @@
 <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="13">
 <text x="16" y="63" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="126.0" lengthAdjust="spacingAndGlyphs">$ rbench --help</text>
 <text x="16" y="82" fill="#E6DCD5" xml:space="preserve" style="white-space:pre"></text>
-<text x="16" y="101" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="218.4" lengthAdjust="spacingAndGlyphs">  ▄▄▄▄▄▄▄▄▄   rbench 0.1.0</text>
+<text x="16" y="101" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="218.4" lengthAdjust="spacingAndGlyphs">  ▄▄▄▄▄▄▄▄▄   rbench 0.1.1</text>
 <text x="16" y="120" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="294.0" lengthAdjust="spacingAndGlyphs">  ▀█▀▀▀▀▀█▀   Rust Bench for Frappe</text>
 <text x="16" y="139" fill="#F0865F" xml:space="preserve" style="white-space:pre" textLength="310.8" lengthAdjust="spacingAndGlyphs">   █     █    works like bench 5.31.1</text>
 <text x="16" y="158" fill="#E6DCD5" xml:space="preserve" style="white-space:pre"></text>
