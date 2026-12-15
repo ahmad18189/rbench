@@ -13,6 +13,16 @@ CRM and HRMS. Rows 20, 21, 23, 25, 27, 36 and 46 carry the newer facts. One stat
 went from Verified to Corrected. Line numbers given for files under `crates/` are those of the
 first commit.
 
+In the evening, before the article went out, `main` moved to
+`ad671b94721ee554252904c637f8fb0e13085380` ("Version 0.1.1", tag `v0.1.1-preview`). That work makes
+`rbench` accept the eleven `init` and `get-app` options it refused before, and freezes part of the
+baseline for Linux arm64. Only what touches the article was checked at that commit: rows 27 and 46
+carry the newer facts, and the clause about the eleven options was taken out of the article. No
+other row was checked again there. A later commit that evening (`ae09f09`) shortened the README and
+moved its Status section to `docs/status.md`; the rows in section 7 describe the README as it was
+at the reviewed commits. The article was published on LinkedIn on 15 December 2026:
+https://www.linkedin.com/pulse/what-frappe-were-built-rust-ahmed-abdelrahman-uecne/
+
 "Original claim" is the text of the first article draft or of the README at that commit. Status is
 one of:
 
@@ -74,7 +84,7 @@ not changed.
 | 24 | ERPNext, CRM and HRMS v16 installed together on a bench built and run only with rbench | Verified, qualified | Frappe 16.66.0, ERPNext 16.63.0, CRM 16.9.0, HRMS 16.60.3. Install, asset build, login, three page loads, one record created and read back per app. Stock Python Frappe underneath. No comparison with stock Bench | `evidence/four-apps/README.md`, `baseline.json` | Opening paragraph plus "The apps were only smoke-tested ..." | High if read as "ERPNext runs on Rust" |
 | 25 | Each comparison ran once, on ARM machines only, and nobody outside has reviewed it | Corrected | True at the first commit: every evidence README said one run, Linux arm64, no reviewer. `812af39` adds one emulated Linux x86-64 run on an arm64 host, covering the unit tests and the comparisons that need no database | `evidence/*/README.md`, `evidence/x86-64/README.md` | "ran once, almost all on ARM Linux in a container. On x86-64 only the runs that need no database were repeated, under emulation" | Medium: "nothing has run on x86-64" is no longer true |
 | 26 | 34 bench commands are still refused | Corrected | 4 are refused: `install`, `renew-lets-encrypt`, `download-translations`, `src`. The "40 refused" in `evidence/pair-b-all` is a snapshot from earlier the same day, before most of Bench's own commands were built | `crates/rbench/src/more.rs:17-36`, `crates/rbench/src/main.rs` | "it runs 35 and refuses the other 4" | High: wrong by a factor of eight, in the project's disfavour |
-| 27 | (New) rbench covers Bench's commands | Corrected | Partial: `init`/`get-app` refuse 11 options; `setup` has 11 of 24 subcommands since `812af39` (5 at the first commit); `app-cache` works on a cache `get-app` does not fill | `docs/cli-differences.md`, `crates/rbench/src/setup.rs:20-40`, `crates/rbench/src/ops.rs:637-687` | "Running a command is not the same as finishing it ..." | High if complete compatibility is implied |
+| 27 | (New) rbench covers Bench's commands | Corrected | Partial: `setup` has 11 of 24 subcommands since `812af39` (5 at the first commit). `init` and `get-app` refused 11 options up to tag `v0.1.0-preview`. From `v0.1.1-preview` (`ad671b9`) the help of both commands lists all eleven, and `app-cache` lists what `get-app --cache-key` stores. The project records one side-by-side run of those options on Linux arm64 with small made-up apps: 46 steps, 31 the same as stock Bench, 15 different on purpose. That run was read, not repeated | `docs/cli-differences.md`, `crates/rbench/src/setup.rs:20-40`, `crates/rbench/src/help.rs`, `evidence/pair-b-options/README.md`, `evidence/pair-b-options/summary.json` | "Running a command is not the same as finishing it: setup has 11 of Bench's 24 subcommands." The clause "init and get-app refuse eleven of Bench's options" was removed before publication | High if complete compatibility is implied |
 | 28 | Update trial: 29 checks | Verified | Two sites, one small app, failure on site two, resume, kill during the build, resume, automatic rollback before migration; 29 passed, 0 failed, one run | `evidence/update-trial/README.md` | "It was not an ERPNext production upgrade" added | Medium without the scope |
 | 29 | Stock `bench update` leaves maintenance mode on after a failure (README table) | Verified from source only | `update()` sets maintenance mode, runs its stages and clears it at the end with no error handling around them | `bench:bench/utils/bench.py:442-515` | README now says the Bench column comes from reading the source, not a recorded failure | Medium |
 | 30 | `bench init` on an existing folder prints an error but reports success | Verified | The command logs the message and returns, so the exit status is 0 | `bench:bench/commands/make.py:70-72`, `evidence/pair-b-ops/README.md` | "printing an error and still exiting with success" | Low |
@@ -113,7 +123,7 @@ not changed.
 
 | # | Original claim | Status | Supporting evidence | Source | Corrected wording | Risk if published incorrectly |
 | --- | --- | --- | --- | --- | --- | --- |
-| 46 | 74 unit and integration tests pass on macOS arm64 | Corrected | `cargo test --workspace`, Rust 1.100.1, macOS arm64: 83 passed, 0 failed at the first commit; 89 passed, 0 failed (4 + 10 + 5 + 62 + 8) at `812af39`. The project records the same 89 on emulated Linux x86-64 | run during this review; `evidence/x86-64/tests.txt` | "89 unit and integration tests pass" | Low |
+| 46 | 74 unit and integration tests pass on macOS arm64 | Corrected | `cargo test --workspace`, Rust 1.100.1, macOS arm64: 83 passed, 0 failed at the first commit; 89 passed, 0 failed (4 + 10 + 5 + 62 + 8) at `812af39`; 101 passed, 0 failed (4 + 10 + 5 + 74 + 8) at `ad671b9`. The project records the 89 on emulated Linux x86-64, not the 101 | run during this review; `evidence/x86-64/tests.txt` | "101 unit and integration tests pass on Linux arm64", with the 89 named for macOS arm64 and emulated x86-64 (in `docs/status.md` since `ae09f09`) | Low |
 | 47 | Pair B: 16 of 16 commands byte-identical | Corrected | 16 cases, not 16 commands; the site had only Frappe installed | `evidence/pair-b/README.md` | "16 of 16 cases" | Low |
 | 48 | Every Bench command has an answer: 38 are built, 4 refused | Corrected | 42 names, 39 commands; 35 run, 4 refused | see row 12 | "runs 35 of the 39 itself (38 of the 42 names)" | Medium |
 | 49 | `rbench self doctor` and tab completion have no counterpart in Bench | Removed | See row 22 | see row 22 | Two new rows in the README table; section retitled in `docs/cli-differences.md` | High |
@@ -130,6 +140,8 @@ not changed.
 - Karat's and roomcast's own status claims (rows 33 and 34): quoted as theirs, not tested.
 - Stock Bench's behaviour after a failed update (row 29): read from source, not reproduced.
 - Every result in `evidence/`: read as recorded. Only the Rust unit and integration tests were run
-  again in this review, at both commits.
+  again in this review, at all three commits.
+- The `init` and `get-app` options run (`evidence/pair-b-options/`): one run on Linux arm64 with
+  small made-up apps, not repeated on x86-64 and not repeated here.
 - The x86-64 results (`evidence/x86-64/`): an emulated container without a database, one run.
   Not a real x86-64 machine.

@@ -6,6 +6,9 @@ documentation. Done on 15 December 2026 against commit
 `812af396ab5cd4c7df7a623e48ec211884b06b49`, which reached `main` while the review was being
 written up. The corrections in this folder are merged on top of that second commit.
 
+The article was published on 15 December 2026; see [Published](#published) for what changed on
+the way out.
+
 ## Result
 
 **Publication recommendation: READY WITH CAVEATS.** The corrected article can be defended line by
@@ -142,3 +145,22 @@ All under `docs/publication/`:
 5. **Take a decision on the licence note** above, or leave the README wording as it now stands.
 6. The numbers most likely to move with the next commit: commands refused (4), `setup` subcommands
    (11 of 24), unit tests (89) and the Status list in the README.
+
+## Published
+
+The article went out on LinkedIn on 15 December 2026: https://www.linkedin.com/pulse/what-frappe-were-built-rust-ahmed-abdelrahman-uecne/
+
+- `main` was checked again right before publication, as point 2 above asks. It had moved to
+  `ad671b9` (tag `v0.1.1-preview`), where `init` and `get-app` accept the eleven options they
+  refused before.
+- One clause was therefore removed from the article: "init and get-app refuse eleven of Bench's
+  options". The sentence now reads "Running a command is not the same as finishing it: setup has
+  11 of Bench's 24 subcommands." [ARTICLE.md](ARTICLE.md) is the published text.
+- Nothing was added to the article about the new options. They were compared once, on Linux
+  arm64, with small made-up apps; see row 27 of [FACT_CHECK.md](FACT_CHECK.md).
+- The unit tests were run once more at `ad671b9` on macOS arm64: 101 passed, 0 failed. The
+  article does not quote a test count.
+- The share post is the text in [LINKEDIN_POST.md](LINKEDIN_POST.md), unchanged.
+- Later the same evening the README was shortened (`ae09f09`) and its Status section moved to
+  [docs/status.md](../status.md). The corrections this review made to that section are kept
+  there. The short table now in the README was written after this review and was not part of it.

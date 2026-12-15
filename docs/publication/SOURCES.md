@@ -11,7 +11,9 @@ All web links below answered with HTTP 200 on that day.
 | Commit reviewed first | `2c2fcccce328369af58969b1203b11358bf06518`, "Build the remaining Bench commands", 15 Dec 2026 |
 | Commit re-checked | `812af396ab5cd4c7df7a623e48ec211884b06b49`, "Readiness work for a standalone CLI preview", 15 Dec 2026 |
 | Head of `main` on GitHub when the review ended | the second commit |
-| Commits in the repository | 15 |
+| Commit checked for rows 27 and 46 before publication | `ad671b94721ee554252904c637f8fb0e13085380`, "Version 0.1.1", tag `v0.1.1-preview`, 15 Dec 2026 |
+| Commits in the repository | 15 when the review ended; 23 at `ad671b9` |
+| Published article | https://www.linkedin.com/pulse/what-frappe-were-built-rust-ahmed-abdelrahman-uecne/ |
 
 ## Pinned upstream versions (`baseline.json`)
 
@@ -92,6 +94,7 @@ All web links below answered with HTTP 200 on that day.
 | Emulated Linux x86-64: 89 tests, `init` 12 of 12, `setup` 10 of 10, smaller commands 60 of 60 | `evidence/x86-64/README.md`, `summary.txt` | the x86-64 sentence |
 | Commands added by apps through Click, 21 cases | `evidence/pair-b-click/README.md` | hand-off of app commands |
 | Concurrent config writes | `evidence/env-06/README.md` | config locking |
+| The eleven `init` and `get-app` options against stock Bench, 46 steps | `evidence/pair-b-options/README.md`, `summary.json` | row 27, after `ad671b9` |
 | Frappe, ERPNext, CRM and HRMS together | `evidence/four-apps/README.md` | the opening claim |
 
 `evidence/pair-b/README.md` and `evidence/pair-b-all/README.md` are snapshots from earlier on 15
@@ -104,6 +107,7 @@ were recorded. They were left as they are; the current count is in `README.md`.
 | --- | --- | --- |
 | `cargo test --workspace` | macOS arm64, Rust 1.100.1, commit `2c2fccc` | 83 passed, 0 failed |
 | `cargo test --workspace` | macOS arm64, Rust 1.100.1, commit `812af39` | 89 passed, 0 failed |
+| `cargo test --workspace` | macOS arm64, Rust 1.100.1, commit `ad671b9` | 101 passed, 0 failed |
 
 Not run again: the comparison tools under `tools/` and `tools/proto-test`. They need the project's
 Docker stack with MariaDB, Redis and stock Bench.

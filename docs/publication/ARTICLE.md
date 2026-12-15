@@ -32,7 +32,7 @@ Rust is also no stranger in a bench. Bench installs Python packages with uv by d
 
 ## What rbench is
 
-rbench is Bench as one Rust program. Of Bench's 39 own commands, it runs 35 and refuses the other 4 with a reason instead of pretending. Running a command is not the same as finishing it: init and get-app refuse eleven of Bench's options, and setup has 11 of Bench's 24 subcommands.
+rbench is Bench as one Rust program. Of Bench's 39 own commands, it runs 35 and refuses the other 4 with a reason instead of pretending. Running a command is not the same as finishing it: setup has 11 of Bench's 24 subcommands.
 
 ## How I tested it
 
