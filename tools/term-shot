@@ -4,7 +4,7 @@
 Usage: tools/term-shot <title> <input.txt> <output.svg>
 
 The input is real captured output: lines starting with `$ ` are the commands
-as typed. ANSI colour codes are stripped; long lines are cut with an ellipsis.
+as typed. ANSI colour codes are stripped; long lines wrap.
 """
 
 import re
@@ -15,7 +15,8 @@ title, source, target = sys.argv[1:4]
 COLS, CHAR, LINE, PAD, BAR = 96, 8.4, 19, 16, 34
 text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", open(source, encoding="utf-8", errors="replace").read())
 lines = [l.expandtabs(4).rstrip() for l in text.rstrip("\n").split("\n")]
-lines = [l if len(l) <= COLS else l[: COLS - 1] + "…" for l in lines]
+# Long lines wrap, as they would in a terminal of this width.
+lines = [l[i : i + COLS] for l in lines for i in range(0, max(len(l), 1), COLS)]
 
 
 def colour(line):
@@ -34,6 +35,11 @@ def colour(line):
 	return "#d7dde8"
 
 
+def fit(line):
+	# Pin each line's width so it fits whatever monospace font the viewer has.
+	return f' textLength="{len(line) * CHAR:.1f}" lengthAdjust="spacingAndGlyphs"' if line.strip() else ""
+
+
 width = int(PAD * 2 + max(60, max(len(l) for l in lines)) * CHAR)
 height = BAR + PAD + len(lines) * LINE + PAD
 out = [
@@ -46,6 +52,6 @@ out = [
 ]
 for index, line in enumerate(lines):
 	y = BAR + PAD + index * LINE + 13
-	out.append(f'<text x="{PAD}" y="{y}" fill="{colour(line)}" xml:space="preserve" style="white-space:pre">{escape(line)}</text>')
+	out.append(f'<text x="{PAD}" y="{y}" fill="{colour(line)}" xml:space="preserve" style="white-space:pre"{fit(line)}>{escape(line)}</text>')
 out.append("</g></svg>")
 open(target, "w", encoding="utf-8").write("\n".join(out) + "\n")

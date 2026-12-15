@@ -1,29 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="838" height="484" viewBox="0 0 838 484" role="img" aria-label="rbench self doctor, Redis stopped">
-<rect width="838" height="484" rx="9" fill="#141a24"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="838" height="522" viewBox="0 0 838 522" role="img" aria-label="rbench self doctor, Redis stopped">
+<rect width="838" height="522" rx="9" fill="#141a24"/>
 <rect width="838" height="34" rx="9" fill="#222b3a"/><rect y="25" width="838" height="9" fill="#222b3a"/>
 <circle cx="20" cy="17" r="6" fill="#ff5f57"/><circle cx="40" cy="17" r="6" fill="#febc2e"/><circle cx="60" cy="17" r="6" fill="#28c840"/>
 <text x="419.0" y="22" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#9aa7ba">rbench self doctor, Redis stopped</text>
 <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,Liberation Mono,monospace" font-size="13">
-<text x="16" y="63" fill="#8be9a8" xml:space="preserve" style="white-space:pre">$ rbench self doctor</text>
-<text x="16" y="82" fill="#d7dde8" xml:space="preserve" style="white-space:pre">Bench: /benches/shots/demo</text>
+<text x="16" y="63" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="168.0" lengthAdjust="spacingAndGlyphs">$ rbench self doctor</text>
+<text x="16" y="82" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="218.4" lengthAdjust="spacingAndGlyphs">Bench: /benches/shots/demo</text>
 <text x="16" y="101" fill="#d7dde8" xml:space="preserve" style="white-space:pre"></text>
-<text x="16" y="120" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    python environment       Python 3.14.11</text>
-<text x="16" y="139" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    git                      git version 2.47.3</text>
-<text x="16" y="158" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    node                     v24.24.0</text>
-<text x="16" y="177" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    yarn                     1.22.22</text>
-<text x="16" y="196" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    uv                       uv 0.13.15 (aarch64-unknown-linux-gnu)</text>
-<text x="16" y="215" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    pkg-config               1.8.1</text>
-<text x="16" y="234" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    common_site_config.json  17 keys</text>
-<text x="16" y="253" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    database                 mariadb:3306 accepts connections</text>
-<text x="16" y="272" fill="#ff8f8f" xml:space="preserve" style="white-space:pre">  FAIL  redis_cache              redis-cache:6379 unreachable: failed to lookup address informa…</text>
-<text x="16" y="291" fill="#f1d67a" xml:space="preserve" style="white-space:pre">                                 -&gt; Start Redis, or correct it with: rbench set-config -g redis…</text>
-<text x="16" y="310" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    redis_queue              redis-queue:6379 accepts connections</text>
-<text x="16" y="329" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    apps                     frappe, erpnext</text>
-<text x="16" y="348" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    sites                    demo.localhost</text>
-<text x="16" y="367" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    disk space               894 GiB free</text>
-<text x="16" y="386" fill="#d7dde8" xml:space="preserve" style="white-space:pre">  ok    permissions              sites, logs and apps are writable</text>
-<text x="16" y="405" fill="#d7dde8" xml:space="preserve" style="white-space:pre"></text>
-<text x="16" y="424" fill="#d7dde8" xml:space="preserve" style="white-space:pre">13 ok, 0 warnings, 1 failures</text>
-<text x="16" y="443" fill="#8be9a8" xml:space="preserve" style="white-space:pre">$ echo $?</text>
-<text x="16" y="462" fill="#d7dde8" xml:space="preserve" style="white-space:pre">1</text>
+<text x="16" y="120" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="394.8" lengthAdjust="spacingAndGlyphs">  ok    python environment       Python 3.14.11</text>
+<text x="16" y="139" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="428.4" lengthAdjust="spacingAndGlyphs">  ok    git                      git version 2.47.3</text>
+<text x="16" y="158" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="344.4" lengthAdjust="spacingAndGlyphs">  ok    node                     v24.24.0</text>
+<text x="16" y="177" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="336.0" lengthAdjust="spacingAndGlyphs">  ok    yarn                     1.22.22</text>
+<text x="16" y="196" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="596.4" lengthAdjust="spacingAndGlyphs">  ok    uv                       uv 0.13.15 (aarch64-unknown-linux-gnu)</text>
+<text x="16" y="215" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="319.2" lengthAdjust="spacingAndGlyphs">  ok    pkg-config               1.8.1</text>
+<text x="16" y="234" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="336.0" lengthAdjust="spacingAndGlyphs">  ok    common_site_config.json  17 keys</text>
+<text x="16" y="253" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="546.0" lengthAdjust="spacingAndGlyphs">  ok    database                 mariadb:3306 accepts connections</text>
+<text x="16" y="272" fill="#ff8f8f" xml:space="preserve" style="white-space:pre" textLength="806.4" lengthAdjust="spacingAndGlyphs">  FAIL  redis_cache              redis-cache:6379 unreachable: failed to lookup address informat</text>
+<text x="16" y="291" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="252.0" lengthAdjust="spacingAndGlyphs">ion: Name or service not known</text>
+<text x="16" y="310" fill="#f1d67a" xml:space="preserve" style="white-space:pre" textLength="806.4" lengthAdjust="spacingAndGlyphs">                                 -&gt; Start Redis, or correct it with: rbench set-config -g redis_</text>
+<text x="16" y="329" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="226.8" lengthAdjust="spacingAndGlyphs">cache redis://&lt;host&gt;:&lt;port&gt;</text>
+<text x="16" y="348" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="579.6" lengthAdjust="spacingAndGlyphs">  ok    redis_queue              redis-queue:6379 accepts connections</text>
+<text x="16" y="367" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="403.2" lengthAdjust="spacingAndGlyphs">  ok    apps                     frappe, erpnext</text>
+<text x="16" y="386" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="394.8" lengthAdjust="spacingAndGlyphs">  ok    sites                    demo.localhost</text>
+<text x="16" y="405" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="378.0" lengthAdjust="spacingAndGlyphs">  ok    disk space               894 GiB free</text>
+<text x="16" y="424" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="554.4" lengthAdjust="spacingAndGlyphs">  ok    permissions              sites, logs and apps are writable</text>
+<text x="16" y="443" fill="#d7dde8" xml:space="preserve" style="white-space:pre"></text>
+<text x="16" y="462" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="243.6" lengthAdjust="spacingAndGlyphs">13 ok, 0 warnings, 1 failures</text>
+<text x="16" y="481" fill="#8be9a8" xml:space="preserve" style="white-space:pre" textLength="75.6" lengthAdjust="spacingAndGlyphs">$ echo $?</text>
+<text x="16" y="500" fill="#d7dde8" xml:space="preserve" style="white-space:pre" textLength="8.4" lengthAdjust="spacingAndGlyphs">1</text>
 </g></svg>
