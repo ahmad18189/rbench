@@ -6,3 +6,7 @@
 under the GNU General Public License v3. They are rendered as they are so that the generated
 configuration is the same text stock Bench writes. Do not edit them; a change in behaviour belongs
 in `src/setup.rs` and in `docs/cli-differences.md`.
+
+Decision (15 Dec 2026, project owner): the copies stay. Consequence: an `rbench` binary that embeds
+them has to be distributed under GPL-3 terms. The project has not yet chosen its own licence; that
+choice has to be compatible with this.

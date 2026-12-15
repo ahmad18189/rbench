@@ -175,3 +175,10 @@ not yet a supported deployment manager in the SRS (p.7 names Procfile and system
 - The lower v16 release set used as the upgrade fixture.
 - Named reviewers for accounting, HR, CRM, operations and security.
 - A license for this repository. Bench is GPL-3.0 and Frappe is MIT; none is declared here yet.
+
+## Licence
+
+No licence has been chosen for this project yet. One constraint is already fixed: `rbench` embeds
+three template files copied from Bench, which is GPL-3 (see
+[crates/rbench/templates/README.md](crates/rbench/templates/README.md)), so a distributed `rbench`
+binary falls under GPL-3 terms.
