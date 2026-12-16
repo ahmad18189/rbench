@@ -341,6 +341,14 @@ def init_clone_from(run):
 
 def get_app_options(run):
 	beta_url = f"{GIT_URL}/rb_beta"
+	# A soft-linked app is the fixture folder itself, so what one tool's `yarn install` leaves
+	# there (yarn.lock, node_modules) would be found by the next tool. Start each tool clean.
+	for left_over in ("yarn.lock", "node_modules"):
+		path = os.path.join(GAMMA, left_over)
+		if os.path.isdir(path):
+			shutil.rmtree(path)
+		elif os.path.exists(path):
+			os.remove(path)
 	run.step("init", ".", ["init", "b", *COMMON])
 	run.step("get-app", "b", ["get-app", "--branch", "main", "--skip-assets", beta_url])
 	run.step("get-app-again", "b", ["get-app", "--branch", "main", "--skip-assets", beta_url])

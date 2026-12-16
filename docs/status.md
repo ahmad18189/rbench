@@ -8,16 +8,16 @@ Nothing here is qualified under the specification. Eighteen rows in the register
 specification asks for first (G0) is frozen for Linux arm64 only: pins, locks and two matching stock
 installs are in [baseline](../baseline/README.md), with what is still open for x86-64.
 
-- Rust: 107 unit and integration tests pass on Linux arm64 and macOS arm64 (`cargo test --workspace`, Rust
-  1.100.1). The 89 that existed before the `init` and `get-app` options were added also passed on
-  macOS arm64 and emulated Linux x86-64. The x86-64 log is recorded in
+- Rust: 107 unit and integration tests pass on Linux arm64, macOS arm64 and emulated Linux x86-64 (`cargo test --workspace`, Rust
+  1.100.1). The x86-64 log is recorded in
   [evidence/x86-64](../evidence/x86-64/README.md). They run against a stand-in helper, not against
   Frappe.
-- Linux x86-64, emulated in Docker: rbench builds, the 89 tests pass, and the side-by-side runs
-  that need no database gave the same result as stock Bench in every case (default `init` 12 of 12,
-  `setup supervisor` and `nginx` 10 of 10, the smaller commands 60 of 60). Runs that need a site
-  (framework commands, `start`, `update`) have not been repeated there, and it is not a real x86-64
-  machine. See [evidence/x86-64](../evidence/x86-64/README.md).
+- Linux x86-64, emulated in Docker: rbench builds, the 107 tests pass, and the side-by-side runs
+  that need no database gave the same result as stock Bench: default `init` 12 of 12, `setup
+  supervisor` and `nginx` 10 of 10, the smaller commands 60 of 60, and the `init` and `get-app`
+  options with the same verdict as on arm64 for every step (116 the same, 20 different on purpose).
+  Runs that need a site (framework commands, `start`, `update`) have not been repeated there, and
+  it is not a real x86-64 machine. See [evidence/x86-64](../evidence/x86-64/README.md).
 - Commands that apps add through Click (CLI-05): 21 of 21 cases the same as stock Bench with
   fixture apps that have a nested command, a duplicate name and a broken import. See
   [evidence/pair-b-click](../evidence/pair-b-click/README.md).
@@ -54,7 +54,7 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   Each was run with stock Bench and with rbench on small made-up apps: where stock Bench finishes,
   output, exit status and the bench on disk were the same, and each tool could use the other's cache
   files. Where stock Bench prompts or breaks, rbench differs on purpose. One run on Linux arm64,
-  not repeated on x86-64. See [evidence/pair-b-options](../evidence/pair-b-options/README.md).
+  repeated on emulated x86-64 with the same verdicts. See [evidence/pair-b-options](../evidence/pair-b-options/README.md).
 - Framework and ERPNext commands, handed to Frappe: `--help` matched stock Bench for all 99. That
   shows each command is reachable with the same options, not that it works. 38 cases were then
   executed on an ERPNext site, covering 26 different commands: 32 were identical in stdout, stderr

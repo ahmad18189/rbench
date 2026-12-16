@@ -47,10 +47,16 @@ TRIAL_BRANCH=rbench-trial tools/pair-b-more "$stock" "$rbench" /benches/dflt/sto
 git -C /benches/dflt/stock/d/apps/frappe checkout -q version-16; git -C /benches/dflt/stock/d/apps/frappe branch -D rbench-trial -q 2> /dev/null
 git -C /benches/mirrors/frappe branch -D rbench-trial -q
 
+step "init and get-app options"
+tools/pair-b-options --stock "$stock" --rbench "$rbench" --frappe /benches/mirrors/frappe --branch version-16 \
+	--work /benches/opts --out "$out/options" > "$out/options.txt" 2>&1; echo "exit $?" >> "$out/options.txt"
+tail -3 "$out/options.txt"
+
 step "summary"
 {
 	cat "$out/tests.txt"
 	echo "init-default: $(grep -c '^same' "$out/init-default.txt") same, $(grep -c '^DIFF' "$out/init-default.txt") different"
 	echo "setup: $(grep -c ' same$' "$out/setup.txt") same, $(grep -c 'DIFF' "$out/setup.txt") different"
 	echo "more: $(grep -c ' same$' "$out/more.txt") same, $(grep -c 'DIFF' "$out/more.txt") different"
+	echo "options: $(grep -c ' same$' "$out/options.txt") same, $(grep -c 'differs on purpose$' "$out/options.txt") different on purpose, $(grep -c ' DIFF$' "$out/options.txt") different"
 } | tee "$out/summary.txt"

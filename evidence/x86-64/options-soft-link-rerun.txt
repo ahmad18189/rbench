@@ -1,0 +1,36 @@
+  stock  get-app-options/init: exit 0
+  stock  get-app-options/get-app: exit 0
+  stock  get-app-options/get-app-again: exit 1
+  stock  get-app-options/overwrite: exit 0
+  stock  get-app-options/soft-link: exit 0
+  stock  get-app-options/soft-link-again: exit 1
+  stock  get-app-options/soft-link-overwrite: exit 0
+  stock  get-app-options/get-app-local: exit 0
+  stock  get-app-options/overwrite-local: exit 1
+  rbench get-app-options/init: exit 0
+  rbench get-app-options/get-app: exit 0
+  rbench get-app-options/get-app-again: exit 1
+  rbench get-app-options/overwrite: exit 0
+  rbench get-app-options/soft-link: exit 0
+  rbench get-app-options/soft-link-again: exit 1
+  rbench get-app-options/soft-link-overwrite: exit 0
+  rbench get-app-options/get-app-local: exit 0
+  rbench get-app-options/overwrite-local: exit 0
+get-app-options    init                       exit 0/0  stdout=same  stderr=same  same
+get-app-options    get-app                    exit 0/0  stdout=same  stderr=same  same
+get-app-options    get-app-again              exit 1/1  stdout=diff  stderr=diff  differs on purpose
+get-app-options    overwrite                  exit 0/0  stdout=same  stderr=same  same
+get-app-options    soft-link                  exit 0/0  stdout=same  stderr=same  same
+get-app-options    soft-link-again            exit 1/1  stdout=diff  stderr=diff  differs on purpose
+get-app-options    soft-link-overwrite        exit 0/0  stdout=same  stderr=same  same
+get-app-options    get-app-local              exit 0/0  stdout=same  stderr=same  same
+get-app-options    overwrite-local            exit 1/0  stdout=diff  stderr=diff  differs on purpose
+get-app-options    state after_local_overwrite        differs on purpose
+get-app-options    state after_soft_link_overwrite    same
+get-app-options    state apps                         same
+get-app-options    state archived                     same
+get-app-options    state bench_exists                 same
+get-app-options    state cache                        same
+get-app-options    state files                        same
+get-app-options    state layout                       same
+get-app-options    state python_packages              same

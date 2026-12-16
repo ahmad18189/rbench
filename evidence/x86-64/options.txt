@@ -1,0 +1,235 @@
+  stock  init-dev/init: exit 0
+  stock  init-dev/get-app: exit 0
+  rbench init-dev/init: exit 0
+  rbench init-dev/get-app: exit 0
+init-dev           init                       exit 0/0  stdout=same  stderr=same  same
+init-dev           get-app                    exit 0/0  stdout=same  stderr=same  same
+init-dev           state apps                         same
+init-dev           state archived                     same
+init-dev           state bench_exists                 same
+init-dev           state cache                        same
+init-dev           state files                        same
+init-dev           state layout                       same
+init-dev           state python_packages              same
+  stock  init-apps-path/init: exit 0
+  rbench init-apps-path/init: exit 0
+init-apps-path     init                       exit 0/0  stdout=same  stderr=same  same
+init-apps-path     state apps                         same
+init-apps-path     state archived                     same
+init-apps-path     state bench_exists                 same
+init-apps-path     state cache                        same
+init-apps-path     state files                        same
+init-apps-path     state layout                       same
+init-apps-path     state python_packages              same
+  stock  init-install-app/init: exit 0
+  rbench init-install-app/init: exit 0
+init-install-app   init                       exit 0/0  stdout=same  stderr=same  same
+init-install-app   state apps                         same
+init-install-app   state archived                     same
+init-install-app   state bench_exists                 same
+init-install-app   state cache                        same
+init-install-app   state files                        same
+init-install-app   state layout                       same
+init-install-app   state python_packages              same
+  stock  init-ignore-exist/init-refused: exit 0
+  stock  init-ignore-exist/init: exit 0
+  stock  init-ignore-exist/init-again: exit 1
+  rbench init-ignore-exist/init-refused: exit 1
+  rbench init-ignore-exist/init: exit 0
+  rbench init-ignore-exist/init-again: exit 0
+init-ignore-exist  init-refused               exit 0/1  stdout=diff  stderr=diff  differs on purpose
+init-ignore-exist  init                       exit 0/0  stdout=same  stderr=same  same
+init-ignore-exist  init-again                 exit 1/0  stdout=diff  stderr=diff  differs on purpose
+init-ignore-exist  state after_second_init            same
+init-ignore-exist  state apps                         same
+init-ignore-exist  state archived                     same
+init-ignore-exist  state bench_exists                 same
+init-ignore-exist  state cache                        same
+init-ignore-exist  state files                        same
+init-ignore-exist  state layout                       same
+init-ignore-exist  state python_packages              same
+  stock  init-clone-from/init-here: exit 0
+  stock  init-clone-from/init-here-skip-assets: exit 0
+  stock  init-clone-from/init-here-two-apps: exit 1
+  stock  init-clone-from/init-other-folder: exit 167
+  rbench init-clone-from/init-here: exit 0
+  rbench init-clone-from/init-here-skip-assets: exit 0
+  rbench init-clone-from/init-here-two-apps: exit 0
+  rbench init-clone-from/init-other-folder: exit 0
+init-clone-from    init-here                  exit 0/0  stdout=diff  stderr=diff  differs on purpose
+init-clone-from    init-here-skip-assets      exit 0/0  stdout=diff  stderr=diff  differs on purpose
+init-clone-from    init-here-two-apps         exit 1/0  stdout=diff  stderr=diff  differs on purpose
+init-clone-from    init-other-folder          exit 167/0  stdout=diff  stderr=diff  differs on purpose
+init-clone-from    state apps                         same
+init-clone-from    state archived                     same
+init-clone-from    state assets_built                 same
+init-clone-from    state bench_exists                 same
+init-clone-from    state cache                        same
+init-clone-from    state files                        same
+init-clone-from    state layout                       same
+init-clone-from    state other_folder                 differs on purpose
+init-clone-from    state python_packages              same
+init-clone-from    state skip_assets                  differs on purpose
+init-clone-from    state two_apps                     differs on purpose
+  stock  get-app-options/init: exit 0
+  stock  get-app-options/get-app: exit 0
+  stock  get-app-options/get-app-again: exit 1
+  stock  get-app-options/overwrite: exit 0
+  stock  get-app-options/soft-link: exit 0
+  stock  get-app-options/soft-link-again: exit 1
+  stock  get-app-options/soft-link-overwrite: exit 0
+  stock  get-app-options/get-app-local: exit 0
+  stock  get-app-options/overwrite-local: exit 1
+  rbench get-app-options/init: exit 0
+  rbench get-app-options/get-app: exit 0
+  rbench get-app-options/get-app-again: exit 1
+  rbench get-app-options/overwrite: exit 0
+  rbench get-app-options/soft-link: exit 0
+  rbench get-app-options/soft-link-again: exit 1
+  rbench get-app-options/soft-link-overwrite: exit 0
+  rbench get-app-options/get-app-local: exit 0
+  rbench get-app-options/overwrite-local: exit 0
+get-app-options    init                       exit 0/0  stdout=same  stderr=same  same
+get-app-options    get-app                    exit 0/0  stdout=same  stderr=same  same
+get-app-options    get-app-again              exit 1/1  stdout=diff  stderr=diff  differs on purpose
+get-app-options    overwrite                  exit 0/0  stdout=same  stderr=same  same
+get-app-options    soft-link                  exit 0/0  stdout=diff  stderr=same  DIFF
+get-app-options    soft-link-again            exit 1/1  stdout=diff  stderr=diff  differs on purpose
+get-app-options    soft-link-overwrite        exit 0/0  stdout=same  stderr=same  same
+get-app-options    get-app-local              exit 0/0  stdout=same  stderr=same  same
+get-app-options    overwrite-local            exit 1/0  stdout=diff  stderr=diff  differs on purpose
+get-app-options    state after_local_overwrite        differs on purpose
+get-app-options    state after_soft_link_overwrite    same
+get-app-options    state apps                         same
+get-app-options    state archived                     same
+get-app-options    state bench_exists                 same
+get-app-options    state cache                        same
+get-app-options    state files                        same
+get-app-options    state layout                       same
+get-app-options    state python_packages              same
+  stock  cache/init: exit 0
+  stock  cache/init-second: exit 0
+  stock  cache/app-cache-empty: exit 0
+  stock  cache/fill: exit 0
+  stock  cache/app-cache: exit 0
+  stock  cache/use: exit 0
+  stock  cache/fill-compressed: exit 0
+  stock  cache/app-cache-two: exit 0
+  stock  cache/use-compressed: exit 0
+  stock  cache/long-key: exit 0
+  stock  cache/use-damaged: exit 0
+  stock  cache/app-cache-after-damage: exit 0
+  stock  cache/use-existing: exit 0
+  stock  cache/use-existing-overwrite: exit 0
+  rbench cache/init: exit 0
+  rbench cache/init-second: exit 0
+  rbench cache/app-cache-empty: exit 0
+  rbench cache/fill: exit 0
+  rbench cache/app-cache: exit 0
+  rbench cache/use: exit 0
+  rbench cache/fill-compressed: exit 0
+  rbench cache/app-cache-two: exit 0
+  rbench cache/use-compressed: exit 0
+  rbench cache/long-key: exit 0
+  rbench cache/use-damaged: exit 0
+  rbench cache/app-cache-after-damage: exit 0
+  rbench cache/use-existing: exit 1
+  rbench cache/use-existing-overwrite: exit 0
+cache              init                       exit 0/0  stdout=same  stderr=same  same
+cache              init-second                exit 0/0  stdout=same  stderr=same  same
+cache              app-cache-empty            exit 0/0  stdout=same  stderr=same  same
+cache              fill                       exit 0/0  stdout=same  stderr=same  same
+cache              app-cache                  exit 0/0  stdout=same  stderr=same  same
+cache              use                        exit 0/0  stdout=same  stderr=same  same
+cache              fill-compressed            exit 0/0  stdout=same  stderr=same  same
+cache              app-cache-two              exit 0/0  stdout=same  stderr=same  same
+cache              use-compressed             exit 0/0  stdout=same  stderr=same  same
+cache              long-key                   exit 0/0  stdout=same  stderr=same  same
+cache              use-damaged                exit 0/0  stdout=same  stderr=same  same
+cache              app-cache-after-damage     exit 0/0  stdout=same  stderr=same  same
+cache              use-existing               exit 0/1  stdout=diff  stderr=diff  differs on purpose
+cache              use-existing-overwrite     exit 0/0  stdout=diff  stderr=same  differs on purpose
+cache              state after_use_existing           differs on purpose
+cache              state apps                         same
+cache              state archived                     same
+cache              state bench_exists                 same
+cache              state cache                        same
+cache              state files                        same
+cache              state layout                       same
+cache              state python_packages              same
+cache              state second_bench                 same
+  rbench cache-donor-for-stock/init: exit 0
+  rbench cache-donor-for-stock/fill: exit 0
+  rbench cache-donor-for-stock/fill-compressed: exit 0
+  stock  cache-exchange/init: exit 0
+  stock  cache-exchange/app-cache: exit 0
+  stock  cache-exchange/use: exit 0
+  stock  cache-exchange/use-compressed: exit 0
+  stock  cache-donor-for-rbench/init: exit 0
+  stock  cache-donor-for-rbench/fill: exit 0
+  stock  cache-donor-for-rbench/fill-compressed: exit 0
+  rbench cache-exchange/init: exit 0
+  rbench cache-exchange/app-cache: exit 0
+  rbench cache-exchange/use: exit 0
+  rbench cache-exchange/use-compressed: exit 0
+cache-exchange     init                       exit 0/0  stdout=same  stderr=same  same
+cache-exchange     app-cache                  exit 0/0  stdout=same  stderr=same  same
+cache-exchange     use                        exit 0/0  stdout=same  stderr=same  same
+cache-exchange     use-compressed             exit 0/0  stdout=same  stderr=same  same
+cache-exchange     state apps                         same
+cache-exchange     state archived                     same
+cache-exchange     state bench_exists                 same
+cache-exchange     state cache                        same
+cache-exchange     state files                        same
+cache-exchange     state filled_by                    same
+cache-exchange     state layout                       same
+cache-exchange     state python_packages              same
+  stock  resolve-deps/init: exit 0
+  stock  resolve-deps/resolve: exit 0
+  stock  resolve-deps/resolve-again: exit 1
+  rbench resolve-deps/init: exit 0
+  rbench resolve-deps/resolve: exit 0
+  rbench resolve-deps/resolve-again: exit 0
+resolve-deps       init                       exit 0/0  stdout=same  stderr=same  same
+resolve-deps       resolve                    exit 0/0  stdout=same  stderr=same  same
+resolve-deps       resolve-again              exit 1/0  stdout=diff  stderr=diff  differs on purpose
+resolve-deps       state after_second                 same
+resolve-deps       state apps                         same
+resolve-deps       state archived                     same
+resolve-deps       state bench_exists                 same
+resolve-deps       state cache                        same
+resolve-deps       state files                        same
+resolve-deps       state layout                       same
+resolve-deps       state python_packages              same
+  stock  name-tag/init: exit 0
+  stock  name-tag/bare-name: exit 0
+  stock  name-tag/unknown-name: exit 1
+  rbench name-tag/init: exit 0
+  rbench name-tag/bare-name: exit 0
+  rbench name-tag/unknown-name: exit 1
+name-tag           init                       exit 0/0  stdout=same  stderr=same  same
+name-tag           bare-name                  exit 0/0  stdout=same  stderr=same  same
+name-tag           unknown-name               exit 1/1  stdout=diff  stderr=diff  differs on purpose
+name-tag           state apps                         same
+name-tag           state archived                     same
+name-tag           state bench_exists                 same
+name-tag           state cache                        same
+name-tag           state files                        same
+name-tag           state layout                       same
+name-tag           state python_packages              same
+  stock  init-bench/outside-a-bench: exit 1
+  stock  init-bench/init-bench: exit 0
+  rbench init-bench/outside-a-bench: exit 1
+  rbench init-bench/init-bench: exit 0
+init-bench         outside-a-bench            exit 1/1  stdout=diff  stderr=diff  differs on purpose
+init-bench         init-bench                 exit 0/0  stdout=diff  stderr=diff  differs on purpose
+init-bench         state apps                         same
+init-bench         state archived                     same
+init-bench         state assets_built                 same
+init-bench         state bench_exists                 same
+init-bench         state cache                        same
+init-bench         state crontab                      same
+init-bench         state files                        same
+init-bench         state layout                       same
+init-bench         state python_packages              same
+exit 1

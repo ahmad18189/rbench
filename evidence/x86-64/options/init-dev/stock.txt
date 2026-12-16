@@ -1,0 +1,59 @@
+## init: exit=0 cwd=. argv=["init", "b", "--frappe-path", "/benches/mirrors/frappe", "--frappe-branch", "version-16", "--python", "python3", "--skip-redis-config-generation", "--skip-assets", "--no-backups", "--dev"]
+### stdout
+Setting Up Environment
+$ uv venv env --seed --python python3
+Getting frappe
+$ git clone /benches/mirrors/frappe --branch version-16 --depth 1 --origin upstream
+Installing frappe
+$ uv pip install --quiet -e <ROOT>/b/apps/frappe  --python <ROOT>/b/env/bin/python
+$ uv pip install --quiet coverage~=7.10.0 Faker~=18.10.1 pyngrok~=7.5.0 unittest-xml-reporting~=3.2.0 watchdog~=6.0.0 hypothesis~=6.77.0 responses==0.23.1 freezegun~=1.5.5 spdx-tools~=0.8.5  --python <ROOT>/b/env/bin/python
+$ yarn install --check-files
+yarn install v1.22.22
+[1/5] Validating package.json...
+[2/5] Resolving packages...
+[3/5] Fetching packages...
+[4/5] Linking dependencies...
+[5/5] Building fresh packages...
+Done in <T>s.
+Found existing apps updating states...
+$ supervisorctl restart frappe:
+unix:///var/run/supervisor.sock no such file
+WARN: restarting supervisor group `frappe:` failed. Use `bench restart` to retry.
+SUCCESS: Bench b initialized
+
+### stderr
+Using CPython 3.14.11 interpreter at: /usr/local/bin/python3
+Creating virtual environment with seed packages at: env
+ + pip==26.3.1
+Cloning into 'frappe'...
+warning: --depth is ignored in local clones; use file:// instead.
+warning " > @frappe/esbuild-plugin-postcss2@0.1.3" has unmet peer dependency "less@^4.x".
+warning " > @frappe/esbuild-plugin-postcss2@0.1.3" has unmet peer dependency "stylus@^0.x".
+warning " > @vue/component-compiler@4.2.4" has unmet peer dependency "vue-template-compiler@*".
+
+## get-app: exit=0 cwd=b argv=["get-app", "--branch", "main", "--skip-assets", "<FIX>/rb_alpha"]
+### stdout
+Getting rb_alpha
+$ git clone <FIX>/rb_alpha --branch main --depth 1 --origin upstream
+Ignoring dependencies of <FIX>/rb_alpha. To install dependencies use --resolve-deps
+Installing rb_alpha
+$ uv pip install --quiet -e <ROOT>/b/apps/rb_alpha  --python <ROOT>/b/env/bin/python
+$ uv pip install --quiet iniconfig==2.0.0  --python <ROOT>/b/env/bin/python
+$ yarn install --check-files
+yarn install v1.22.22
+info No lockfile found.
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+success Saved lockfile.
+Done in <T>s.
+$ supervisorctl restart frappe:
+unix:///var/run/supervisor.sock no such file
+WARN: restarting supervisor group `frappe:` failed. Use `bench restart` to retry.
+
+### stderr
+Cloning into 'rb_alpha'...
+warning: --depth is ignored in local clones; use file:// instead.
+done.
+

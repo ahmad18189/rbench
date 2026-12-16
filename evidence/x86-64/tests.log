@@ -1,6 +1,84 @@
-   Compiling rbench v0.1.0 (/workspace/crates/rbench)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.65s
-     Running unittests src/lib.rs (/target/debug/build/bench-protocol/88f748204464a1a9/out/bench_protocol-88f748204464a1a9)
+   Compiling proc-macro2 v1.0.107
+   Compiling stable_deref_trait v1.2.1
+   Compiling cfg-if v1.0.5
+   Compiling utf_types v1.0.0
+   Compiling find-msvc-tools v0.1.18
+   Compiling litemap v0.8.3
+   Compiling version_check v0.9.5
+   Compiling writeable v0.6.4
+   Compiling shlex v2.0.1
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling zeroize v1.9.2
+   Compiling utf8_iter v1.1.0
+   Compiling cc v1.14.0
+   Compiling typenum v1.20.1
+   Compiling rustls-pki-types v1.16.0
+   Compiling generic-array v0.14.7
+   Compiling smallvec v1.16.6
+   Compiling getrandom v0.2.17
+   Compiling rustix v1.1.6
+   Compiling untrusted v0.9.0
+   Compiling rustls v0.23.49
+   Compiling percent-encoding v2.3.2
+   Compiling filetime v0.2.30
+   Compiling linux-raw-sys v0.12.1
+   Compiling crc32fast v1.5.6
+   Compiling bitflags v2.13.2
+   Compiling webpki-roots v1.0.12
+   Compiling form_urlencoded v1.2.3
+   Compiling once_cell v1.21.4
+   Compiling adler2 v2.0.1
+   Compiling log v0.4.35
+   Compiling quote v1.0.47
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling simd-adler32 v0.3.10
+   Compiling subtle v2.6.1
+   Compiling ring v0.17.14
+   Compiling webpki-roots v0.26.11
+   Compiling syn v3.0.10
+   Compiling digest v0.10.7
+   Compiling bench-workspace v0.1.1 (/workspace/crates/bench-workspace)
+   Compiling miniz_oxide v0.9.1
+   Compiling cpufeatures v0.2.17
+   Compiling base64 v0.22.1
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling md-5 v0.10.6
+   Compiling sha2 v0.10.9
+   Compiling flate2 v1.1.11
+   Compiling xattr v1.7.0
+   Compiling tar v0.4.47
+   Compiling synstructure v0.14.0
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling serde_derive v1.0.230
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling serde v1.0.230
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling bench-protocol v0.1.1 (/workspace/crates/bench-protocol)
+   Compiling minijinja v2.24.0
+   Compiling rustls-webpki v0.103.17
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling frappe-core v0.1.1 (/workspace/crates/frappe-core)
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling minijinja-contrib v2.24.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling ureq v2.12.1
+   Compiling rbench v0.1.1 (/workspace/crates/rbench)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 56.32s
+     Running unittests src/lib.rs (/target/debug/build/bench-protocol/b5e0df4eae8d7e39/out/bench_protocol-b5e0df4eae8d7e39)
 
 running 4 tests
 test tests::mismatched_protocol_is_rejected ... ok
@@ -8,122 +86,140 @@ test tests::redacts_secret_option_values ... ok
 test tests::baseline_lists_all_five_repositories ... ok
 test tests::record_round_trips_and_carries_no_secret ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
-     Running unittests src/lib.rs (/target/debug/build/bench-workspace/6f048ef79a504b2e/out/bench_workspace-6f048ef79a504b2e)
+     Running unittests src/lib.rs (/target/debug/build/bench-workspace/c0a9cc83cd8c5563/out/bench_workspace-c0a9cc83cd8c5563)
 
 running 10 tests
-test tests::discovers_from_root_sites_and_nested_directories ... ok
 test tests::search_stops_at_home ... ok
-test site::tests::no_selection_never_guesses_the_first_site ... ok
+test tests::discovers_from_root_sites_and_nested_directories ... ok
 test site::tests::all_expands_to_every_site ... ok
+test site::tests::no_selection_never_guesses_the_first_site ... ok
 test tests::reads_apps_in_file_order_and_sites_sorted ... ok
 test tests::missing_and_malformed_config ... ok
-test tests::unrelated_directory_is_an_actionable_error ... ok
 test site::tests::legacy_currentsite_only_warns ... ok
+test tests::unrelated_directory_is_an_actionable_error ... ok
 test site::tests::flag_beats_environment_beats_default ... ok
 test tests::common_config_keeps_unknown_keys_in_order ... ok
 
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
 
-     Running unittests src/lib.rs (/target/debug/build/frappe-core/babd1ba3244968a0/out/frappe_core-babd1ba3244968a0)
+     Running unittests src/lib.rs (/target/debug/build/frappe-core/3081d7b9d3cb9ee9/out/frappe_core-3081d7b9d3cb9ee9)
 
 running 5 tests
-test txn::tests::write_limit_and_close ... ok
 test txn::tests::writes_are_counted_and_reset_by_commit_or_rollback ... ok
+test txn::tests::write_limit_and_close ... ok
 test txn::tests::implicit_commit_is_refused_only_with_pending_writes ... ok
 test txn::tests::classifies_by_first_word_ignoring_case_and_leading_space ... ok
 test tests::reports_build_and_target_separately ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 
-     Running unittests src/main.rs (/target/debug/build/rbench/e3b7253079c4bea3/out/rbench-e3b7253079c4bea3)
+     Running unittests src/main.rs (/target/debug/build/rbench/bba81025c40ac73d/out/rbench-bba81025c40ac73d)
 
-running 62 tests
-test brand::tests::piped_output_is_plain_and_has_no_banner ... ok
-test brand::tests::terminal_gets_rust_orange_unless_told_otherwise ... ok
+running 80 tests
+test assets::tests::only_paths_under_assets_are_followed ... ok
 test admin::tests::redis_urls_are_parsed ... ok
 test brand::tests::only_headings_are_coloured_in_help ... ok
+test brand::tests::piped_output_is_plain_and_has_no_banner ... ok
+test admin::tests::completes_commands_sites_and_options ... ok
+test brand::tests::terminal_gets_rust_orange_unless_told_otherwise ... ok
+test assets::tests::no_build_is_a_failure_and_nothing_is_written ... ok
+test cfglock::tests::write_replaces_the_file_and_keeps_its_mode ... ok
 test dispatch::tests::empty_and_option_only_invocations_have_no_command ... ok
 test dispatch::tests::finds_command_behind_context_options ... ok
 test dispatch::tests::leading_app_name_is_skipped_only_in_first_position ... ok
 test dispatch::tests::ownership_is_exclusive ... ok
 test dispatch::tests::site_after_the_command_belongs_to_the_command ... ok
-test cfglock::tests::write_replaces_the_file_and_keeps_its_mode ... ok
+test dispatch::tests::suggests_close_names_only ... ok
+test brand::tests::settings_file_changes_accent_and_tagline_and_env_wins ... ok
+test brand::tests::bad_settings_are_reported ... ok
+test assets::tests::a_missing_bundle_or_frontend_script_fails ... ok
+test cfglock::tests::a_held_lock_makes_the_next_one_wait_then_give_up ... ok
+test getapp::tests::a_name_with_an_organisation_needs_no_lookup ... ok
+test getapp::tests::links_that_leave_the_folder_are_not_extracted ... ok
+test assets::tests::a_build_script_without_a_built_frontend_is_a_warning ... ok
+test assets::tests::a_whole_build_gives_a_manifest_with_bundles_frontends_and_digests ... ok
+test getapp::tests::requests_that_cannot_work_are_refused_first ... ok
+test getapp::tests::urls_and_name_tags_are_told_apart ... ok
 test help::tests::every_owned_command_has_help_listing_its_options ... ok
+test getapp::tests::required_apps_are_read_like_the_reference_reads_them ... ok
 test more::tests::commands_outside_a_bench_say_so ... ok
 test more::tests::drop_refuses_a_bench_with_sites_and_a_folder_that_is_not_a_bench ... ok
 test help::tests::overview_lists_every_bench_command_once ... ok
-test dispatch::tests::suggests_close_names_only ... ok
-test more::tests::excluded_apps_file_follows_the_reference ... ok
-test admin::tests::completes_commands_sites_and_options ... ok
-test cfglock::tests::a_held_lock_makes_the_next_one_wait_then_give_up ... ok
 test more::tests::remote_set_url_needs_a_known_app ... ok
 test more::tests::remove_app_refuses_frappe_and_unknown_apps ... ok
-test ops::tests::backup_job_is_added_once ... ok
+test more::tests::literals_follow_python ... ok
 test more::tests::version_rules ... ok
-test ops::tests::cpu_list_counts_ranges ... ok
-test ops::tests::existing_target_is_refused_without_changes ... ok
+test ops::tests::a_free_folder_name_gets_a_number_when_taken ... ok
+test getapp::tests::an_app_goes_into_the_cache_and_comes_back_out ... ok
+test ops::tests::apps_are_listed_with_frappe_first_and_states_recorded ... ok
+test ops::tests::backup_job_is_added_once ... ok
 test ops::tests::config_is_sorted_one_space_indented_without_trailing_newline ... ok
+test ops::tests::cpu_list_counts_ranges ... ok
+test ops::tests::development_packages_are_pinned_unless_they_carry_a_rule ... ok
+test ops::tests::existing_target_is_refused_without_changes ... ok
+test assets::tests::check_reports_missing_changed_and_new_files ... ok
+test more::tests::excluded_apps_file_follows_the_reference ... ok
+test more::tests::site_settings_need_an_existing_site_and_keep_key_order ... ok
+test more::tests::hosts_and_config_switches_are_written_sorted ... ok
 test ops::tests::procfile_matches_the_reference_rendering ... ok
 test ops::tests::redis_configs_follow_the_reference_templates ... ok
-test brand::tests::settings_file_changes_accent_and_tagline_and_env_wins ... ok
 test ops::tests::redis_version_is_the_first_major_minor ... ok
-test brand::tests::bad_settings_are_reported ... ok
-test more::tests::literals_follow_python ... ok
-test ops::tests::repo_name_follows_git_clone ... ok
+test ops::tests::get_app_refuses_before_changing_anything ... ok
 test ops::tests::version_is_read_from_the_package ... ok
-test ops::tests::unimplemented_and_unknown_options_are_usage_errors ... ok
-test ops::tests::apps_are_listed_with_frappe_first_and_states_recorded ... ok
-test setup::tests::nested_config_keys_are_sorted_when_rewritten ... ok
-test more::tests::site_settings_need_an_existing_site_and_keep_key_order ... ok
-test setup::tests::root_commands_never_contain_sudo ... ok
-test more::tests::hosts_and_config_switches_are_written_sorted ... ok
-test setup::tests::procfile_is_kept_unless_yes_and_requirements_refuse_unknown_apps ... ok
+test ops::tests::init_refuses_before_creating_anything ... ok
+test ops::tests::unknown_options_are_usage_errors ... ok
 test ops::tests::ports_step_past_sibling_benches ... ok
+test setup::tests::nested_config_keys_are_sorted_when_rewritten ... ok
 test setup::tests::dns_sites_are_grouped_by_certificate ... ok
+test setup::tests::root_commands_never_contain_sudo ... ok
+test setup::tests::ports_are_assigned_like_the_reference ... ok
+test setup::tests::procfile_is_kept_unless_yes_and_requirements_refuse_unknown_apps ... ok
+test setup::tests::domains_are_added_removed_and_synced ... ok
 test setup::tests::unknown_and_unimplemented_setup_commands_are_usage_errors ... ok
 test setup::tests::two_sites_on_one_port_are_refused ... ok
-test setup::tests::ports_are_assigned_like_the_reference ... ok
-test supervise::tests::only_a_leading_bench_word_is_redirected ... ok
-test supervise::tests::supervisor_groups_follow_the_reference_order ... ok
-test supervise::tests::procfile_lines_are_parsed_and_noise_ignored ... ok
-test setup::tests::domains_are_added_removed_and_synced ... ok
-test supervise::tests::bad_options_are_usage_errors ... ok
-test update::tests::major_versions_are_read ... ok
-test supervise::tests::concurrency_is_validated ... ok
-test update::tests::config_changes_keep_other_keys_and_null_removes ... ok
 test setup::tests::setup_config_overwrites_defaults_and_keeps_ports_and_other_keys ... ok
+test supervise::tests::bad_options_are_usage_errors ... ok
+test supervise::tests::only_a_leading_bench_word_is_redirected ... ok
+test supervise::tests::concurrency_is_validated ... ok
+test supervise::tests::procfile_lines_are_parsed_and_noise_ignored ... ok
+test supervise::tests::supervisor_groups_follow_the_reference_order ... ok
+test ops::tests::an_existing_config_keeps_its_ports_and_gets_the_defaults ... ok
+test update::tests::major_versions_are_read ... ok
+test update::tests::config_changes_keep_other_keys_and_null_removes ... ok
 test update::tests::steps_are_ordered_and_skip_apps_that_do_not_move ... ok
 test update::tests::unsafe_combinations_and_typos_are_refused_before_anything_runs ... ok
 test update::tests::a_second_update_is_refused_while_one_is_unfinished ... ok
 test update::tests::journal_round_trips_and_the_latest_is_found ... ok
+test getapp::tests::a_folder_on_this_machine_gives_its_name_remote_and_branch ... ok
 test setup::tests::supervisor_config_renders_from_the_reference_template ... ok
 test setup::tests::nginx_config_renders_a_port_site_and_a_dns_site ... ok
 test adopt::tests::lists_every_blocker_and_changes_nothing ... ok
+test getapp::tests::the_plan_lists_each_needed_app_once_and_ends_on_a_loop ... ok
 test admin::tests::doctor_reports_problems_with_a_fix_and_changes_nothing ... ok
 
-test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.05s
+test result: ok. 80 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.86s
 
-     Running tests/dispatch.rs (/target/debug/build/rbench/558d66f562ce93f8/out/dispatch-558d66f562ce93f8)
+     Running tests/dispatch.rs (/target/debug/build/rbench/302056f968dcc5ac/out/dispatch-302056f968dcc5ac)
 
 running 8 tests
 test version_reports_build_and_target_separately ... ok
 test outside_a_workspace_fails_with_an_actionable_message ... ok
-test inspect_reports_selection_and_writes_nothing ... ok
 test nested_handoff_loop_is_stopped ... ok
+test inspect_reports_selection_and_writes_nothing ... ok
 test unimplemented_bench_operations_fail_visibly_and_reach_nobody ... ok
 test helper_exit_code_is_the_exit_code ... ok
 test dispatch_is_recorded_without_secrets ... ok
 test forwards_arguments_unchanged_from_any_workspace_directory ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
 
    Doc-tests bench_protocol
 
 running 0 tests
 
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
    Doc-tests bench_workspace
 
