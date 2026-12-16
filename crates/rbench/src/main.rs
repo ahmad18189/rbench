@@ -6,6 +6,7 @@
 
 mod admin;
 mod adopt;
+mod assets;
 mod brand;
 mod cfglock;
 mod dispatch;
@@ -395,6 +396,66 @@ fn self_command(args: &[String]) -> Result<ExitCode, String> {
     let rest = args.get(1..).unwrap_or_default();
     match args.first().map(String::as_str) {
         Some("inspect") => inspect(rest),
+        Some("assets") => {
+            if let Some(unknown) = rest
+                .iter()
+                .find(|arg| !["--write", "--check", "--json"].contains(&arg.as_str()))
+            {
+                eprintln!("rbench: unknown option {unknown}\nusage: rbench self assets [--write] [--check] [--json]");
+                return Ok(ExitCode::from(2));
+            }
+            let has = |flag: &str| rest.iter().any(|arg| arg == flag);
+            let workspace = current_workspace()?;
+            let mut report = assets::inspect(&workspace);
+            // --check reads the manifest written earlier, so it comes before --write.
+            if has("--check") {
+                report
+                    .checks
+                    .push(assets::compare(&workspace, &report.manifest));
+            }
+            let failed = report
+                .checks
+                .iter()
+                .filter(|c| c.level == admin::Level::Fail)
+                .count();
+            let mut written = None;
+            if has("--write") {
+                if failed > 0 {
+                    eprintln!(
+                        "rbench: the manifest was not written because the build is not whole."
+                    );
+                } else {
+                    written = Some(assets::write(&workspace, &report.manifest)?);
+                }
+            }
+            if has("--json") {
+                let mut out = report.manifest.clone();
+                if let Some(map) = out.as_object_mut() {
+                    map.insert(
+                        "checks".to_owned(),
+                        admin::doctor_json(&workspace, &report.checks)["checks"].clone(),
+                    );
+                }
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&out).map_err(|err| err.to_string())?
+                );
+            } else {
+                print!("{}", admin::doctor_text(&workspace, &report.checks));
+                if let Some(path) = written {
+                    println!("\nManifest written to {}", path.display());
+                } else if failed == 0 && !has("--write") && !has("--check") {
+                    println!(
+                        "\nNothing was written. To record this build: rbench self assets --write"
+                    );
+                }
+            }
+            Ok(if failed == 0 {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            })
+        }
         Some("adopt") => {
             let workspace = current_workspace()?;
             let checks = adopt::adopt(&workspace);
@@ -483,7 +544,7 @@ fn self_command(args: &[String]) -> Result<ExitCode, String> {
         }
         _ => {
             eprintln!(
-                "usage: rbench self adopt [--json]|inspect|doctor [--json]|completion bash|zsh|theme|refresh-commands"
+                "usage: rbench self adopt [--json]|assets [--write] [--check] [--json]|inspect|doctor [--json]|completion bash|zsh|theme|refresh-commands"
             );
             Ok(ExitCode::from(2))
         }

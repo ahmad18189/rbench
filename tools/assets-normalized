@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Print a path-independent list of a bench's built assets: digest and name per file.
+
+Usage: tools/assets-normalized <bench>/sites/assets
+
+Source maps hold absolute paths and are not stable from one build to the next, and the bundler's
+file-name hash covers the map. So `.map` files are left out, and the hash in bundle names and the
+sourceMappingURL line are replaced by placeholders before hashing (baseline/README.md, rule 2).
+"""
+import hashlib, os, re, sys
+root = sys.argv[1]; rows = []
+HASH = re.compile(r"[.-][A-Za-z0-9_-]{8}(?=\.(?:js|css|mjs)$)")
+for base, dirs, files in os.walk(root, followlinks=True):
+    dirs[:] = [d for d in dirs if d != "node_modules"]
+    rel = os.path.relpath(base, root)
+    if not ("/dist" in "/" + rel or "/frontend" in "/" + rel or "/roster" in "/" + rel): continue
+    for name in files:
+        if name.endswith(".map"): continue
+        data = open(os.path.join(base, name), "rb").read()
+        if name.endswith((".js", ".css", ".mjs")):
+            data = re.sub(rb"sourceMappingURL=[^\s*]+", b"sourceMappingURL=<map>", data)
+            data = re.sub(rb"(?<=[.-])[A-Za-z0-9_-]{8}(?=\.(?:js|css|mjs)\b)", b"<hash>", data)
+        rows.append((os.path.join(rel, HASH.sub(".<hash>", name)), hashlib.sha256(data).hexdigest()))
+for name, digest in sorted(rows): print(digest, name)

@@ -144,6 +144,16 @@ rbench get-app --branch version-16 https://github.com/frappe/erpnext
 `get-app` fetches the app; it does not install it on a site. Use `install-app` or
 `new-site --install-app` for that.
 
+To get the same Python package versions on every machine, give the installer a constraints file.
+`rbench` installs with uv, as Bench does, and uv reads `UV_CONSTRAINT`:
+
+```bash
+UV_CONSTRAINT=/path/to/constraints.txt rbench get-app URL
+```
+
+The apps do not pin all of their dependencies, so without this two installs on different days can
+differ. After a build, `rbench self assets` shows whether every bundle and app frontend is whole.
+
 ## Create a site and run framework commands
 
 Anything `rbench` does not own goes to Frappe exactly as typed, so the usual commands work:
@@ -471,6 +481,7 @@ Four Bench commands are not run by rbench. Each one says why, and nothing is cha
 | `rbench retry-upgrade` | Continue the last unfinished update | Same as `update --resume` |
 | `rbench COMMAND --help` | Options of a command | Implemented for every rbench command |
 | `rbench self adopt` | Check an existing bench before using rbench on it | Implemented; changes nothing |
+| `rbench self assets` | List and check what the asset builds left; `--write` a manifest, `--check` against it | Implemented; runs no build |
 | `rbench self doctor` | Health check | Implemented |
 | `rbench self inspect` | Show the resolved bench and site | Implemented |
 | `rbench self completion bash\|zsh` | Print a completion script | bash tried, zsh syntax-checked |

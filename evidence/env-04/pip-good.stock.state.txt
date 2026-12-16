@@ -1,0 +1,7 @@
+exit: 0
+freeze: changed:
+> env04good @ file:///tmp/tmp.TsrC6LD4GM/wheels/env04good-1.0-py3-none-any.whl 
+apps.txt: unchanged
+apps/env04app: absent
+import frappe: 16.66.0
+list-apps: exit 0

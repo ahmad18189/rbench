@@ -1,0 +1,12 @@
+Getting env04app
+$ git clone file:///tmp/tmp.TsrC6LD4GM/env04app  --depth 1 --origin upstream
+Cloning into 'env04app'...
+Ignoring dependencies of file:///tmp/tmp.TsrC6LD4GM/env04app. To install dependencies use --resolve-deps
+Installing env04app
+$ uv pip install --quiet -e /benches/shots/demo/apps/env04app  --python /benches/shots/demo/env/bin/python
+error: No solution found when resolving dependencies
+  cause: Because env04bad==1.0 has no wheels with a matching Python ABI tag (e.g., `cp314`) and env04app==0.0.1 depends on env04bad==1.0, we can conclude that env04app==0.0.1 cannot be used.
+         And because only env04app==0.0.1 is available and you require env04app, we can conclude that your requirements are unsatisfiable.
+
+hint: You require CPython 3.14 (`cp314`), but we only found wheels for `env04bad` (v1.0) with the following Python ABI tag: `cp39`
+rbench: Error occured during app install: uv pip install --quiet -e /benches/shots/demo/apps/env04app  --python /benches/shots/demo/env/bin/python exited with exit status: 1

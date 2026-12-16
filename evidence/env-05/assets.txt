@@ -1,0 +1,12 @@
+Bench: /benches/baseline/b
+
+  ok    bundles          110 bundles named in assets.json, every file present
+  ok    frappe/studio    index.html and the 9 files it loads are present
+  ok    erpnext/banking  index.html and the 14 files it loads are present
+  ok    crm/frontend     index.html and the 90 files it loads are present
+  ok    hrms/frontend    index.html and the 37 files it loads are present
+  ok    hrms/roster      index.html and the 3 files it loads are present
+
+6 ok, 0 warnings, 0 failures
+
+Nothing was written. To record this build: rbench self assets --write

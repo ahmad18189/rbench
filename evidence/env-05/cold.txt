@@ -1,0 +1,14 @@
+Bench: /benches/baseline/b
+
+  FAIL  bundles            sites/assets/assets.json is missing: no build has finished on this bench
+                           -> Build the assets: rbench build
+  warn  frappe: frontend   package.json has a build script, but no built frontend (a folder with index.html) is in its assets
+                           -> If the app has a frontend, its build did not finish: rbench build --app frappe
+  warn  erpnext: frontend  package.json has a build script, but no built frontend (a folder with index.html) is in its assets
+                           -> If the app has a frontend, its build did not finish: rbench build --app erpnext
+  warn  crm: frontend      package.json has a build script, but no built frontend (a folder with index.html) is in its assets
+                           -> If the app has a frontend, its build did not finish: rbench build --app crm
+  warn  hrms: frontend     package.json has a build script, but no built frontend (a folder with index.html) is in its assets
+                           -> If the app has a frontend, its build did not finish: rbench build --app hrms
+
+0 ok, 4 warnings, 1 failures

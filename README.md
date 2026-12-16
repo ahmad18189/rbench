@@ -126,7 +126,7 @@ below are single runs, mostly on Linux arm64 in Docker, with no outside review.
 | ERPNext, CRM and HRMS together | installed and started with `rbench` only; one record saved per app. No business flows tested |
 | Linux x86-64 | emulated, and only the runs that need no database |
 | Production setup | generated files match stock Bench; not run end to end on a server |
-| Tests | 101 unit and integration tests pass |
+| Tests | 107 unit and integration tests pass |
 
 The full account, with the evidence for each line, is in [docs/status.md](docs/status.md). The
 pinned versions (Bench 5.31.1, Frappe 16.66.0, ERPNext 16.63.0, CRM 16.9.0, HRMS 16.60.3) and two

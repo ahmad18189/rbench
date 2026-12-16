@@ -1,0 +1,6 @@
+exit: 167
+freeze: unchanged
+apps.txt: unchanged
+apps/env04app: present
+import frappe: 16.66.0
+list-apps: exit 0

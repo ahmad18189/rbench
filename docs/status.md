@@ -3,12 +3,12 @@
 What was compared with stock Bench, how, and what was not. The short version is in the
 [README](../README.md#status).
 
-Nothing here is qualified under the specification. Sixteen rows in the register are `implemented`
-(CLI, UPD and four of ENV); every other row is `unverified`, and none is `passed`. The baseline the
+Nothing here is qualified under the specification. Eighteen rows in the register are `implemented`
+(CLI, UPD and ENV); every other row is `unverified`, and none is `passed`. The baseline the
 specification asks for first (G0) is frozen for Linux arm64 only: pins, locks and two matching stock
 installs are in [baseline](../baseline/README.md), with what is still open for x86-64.
 
-- Rust: 101 unit and integration tests pass on Linux arm64 (`cargo test --workspace`, Rust
+- Rust: 107 unit and integration tests pass on Linux arm64 and macOS arm64 (`cargo test --workspace`, Rust
   1.100.1). The 89 that existed before the `init` and `get-app` options were added also passed on
   macOS arm64 and emulated Linux x86-64. The x86-64 log is recorded in
   [evidence/x86-64](../evidence/x86-64/README.md). They run against a stand-in helper, not against
@@ -24,6 +24,17 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
 - Config writes (ENV-06): every rbench setter takes the lock Frappe's `set-config` takes and
   replaces the file in one step. Two writers and a reader raced for 25 rounds without a lost key or
   an unreadable file. See [evidence/env-06](../evidence/env-06/README.md).
+- Python environment (ENV-04): a bench built by rbench with the baseline lock as constraints has
+  the same 231 distributions and wheel tags as the stock-built baseline. An incompatible wheel is
+  refused by `pip` and by `get-app` with the environment unchanged and the site still working;
+  stock Bench and rbench ended in the same state in all three cases. The lock is applied through
+  uv's `UV_CONSTRAINT`; rbench has no lock option of its own. See
+  [evidence/env-04](../evidence/env-04/README.md).
+- Assets (ENV-05): the builds stay Frappe's. `rbench self assets` lists and checks what a build
+  left (bundles, each app frontend's `index.html` and its files) and can write one manifest. A
+  cold rebuild of the four apps with no network finished, all four application frontends were
+  whole, and all 536 compared files matched the stock online build. Not checked in a browser. See
+  [evidence/env-05](../evidence/env-05/README.md).
 - `rbench self adopt` (ENV-02) inspects an existing bench without changing it and lists what would
   block rbench. Covered by a test that compares every file before and after; tried on the four-app
   bench. Not yet tried on a bench that stock Bench has run in production.

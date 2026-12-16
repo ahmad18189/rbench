@@ -1,0 +1,19 @@
+bench: /benches/baseline/b
+rbench 0.1.1
+PASS  the container has no network
+PASS  cold: no build output is left
+note  rbench build --force took 160 s, exit 0
+PASS  offline build exits 0
+PASS  build log has no network error
+PASS  every bundle and every frontend file is present (rbench self assets)
+PASS  no app with a build script is left without a frontend
+PASS  frontend erpnext/banking: index.html and its files
+PASS  frontend crm/frontend: index.html and its files
+PASS  frontend hrms/frontend: index.html and its files
+PASS  frontend hrms/roster: index.html and its files
+PASS  the manifest is written and the disk matches it
+note  built files identical to the reference build: 536 of 536
+PASS  every built file has the content of the reference build (path-independent list)
+note  tracked files changed by the build: erpnext:  M islands/yarn.lock 
+
+12 passed, 0 failed

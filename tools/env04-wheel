@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# ENV-04: an incompatible wheel must not damage the active environment.
+#
+# Usage (dev container): tools/env04-wheel <stock bench exe> <rbench exe> <bench> <site> <out dir>
+#        [<reference python-lock.txt> <reference wheel-tags.txt>]
+#
+# Part 1 (with the two reference files): the distributions and wheel tags of <bench>, which
+# rbench built, against the stock-built baseline.
+# Part 2: three ways an incompatible wheel reaches the environment, each run with stock Bench
+# and with rbench on the same bench, the state reset in between:
+#   pip-bad      `pip install` of a wheel built for another interpreter and platform
+#   pip-good     `pip install` of a compatible wheel (the control: the test can tell them apart)
+#   get-app-bad  `get-app` of an app that depends on a package whose only wheel is incompatible
+# After each: exit status, the list of installed distributions, apps.txt, whether `import frappe`
+# still works and whether a framework command still runs on the site.
+set -u
+stock=$1 rbench=$2 bench=$3 site=$4 out=$(realpath -m "$5") ref_lock=${6:-} ref_tags=${7:-}
+[ -n "$ref_lock" ] && ref_lock=$(realpath "$ref_lock") ref_tags=$(realpath "$ref_tags")
+mkdir -p "$out"; cd "$bench" || exit 2
+py=$bench/env/bin/python
+work=$(mktemp -d); wheels=$work/wheels; mkdir -p "$wheels"
+pass=0 fail=0
+check() { local name=$1; shift; if "$@" > /dev/null 2>&1; then echo "PASS  $name"; pass=$((pass+1)); else echo "FAIL  $name"; fail=$((fail+1)); fi; }
+freeze() { uv pip freeze --python "$py" 2> /dev/null | sed "s#file://$bench#file://<BENCH>#" | sort -f; }
+tags() { for wheel in env/lib/python*/site-packages/*.dist-info/WHEEL; do echo "$(basename "$(dirname "$wheel")" .dist-info) $(grep '^Tag: ' "$wheel" | sed 's/^Tag: //' | sort | paste -sd, -)"; done | sort -f; }
+
+if [ -n "$ref_lock" ]; then
+	freeze > "$out/python-lock.txt"; tags > "$out/wheel-tags.txt"
+	check "1 installed distributions equal the stock-built baseline ($(wc -l < "$out/python-lock.txt"))" diff "$ref_lock" "$out/python-lock.txt"
+	check "1 wheel tags (interpreter, ABI, platform) equal the stock-built baseline" diff "$ref_tags" "$out/wheel-tags.txt"
+	diff "$ref_lock" "$out/python-lock.txt" > "$out/lock-diff.txt"; diff "$ref_tags" "$out/wheel-tags.txt" > "$out/tags-diff.txt"
+fi
+
+# Two hand-made wheels: a wheel is a zip with the package and three metadata files.
+wheel() { # wheel <name> <tag>
+	python3 -I - "$wheels" "$1" "$2" <<'PY'
+import sys, zipfile, hashlib, base64
+out, name, tag = sys.argv[1:]
+info = f"{name}-1.0.dist-info"
+files = {
+    f"{name}/__init__.py": "value = 1\n",
+    f"{info}/METADATA": f"Metadata-Version: 2.1\nName: {name}\nVersion: 1.0\n",
+    f"{info}/WHEEL": f"Wheel-Version: 1.0\nGenerator: env04\nRoot-Is-Purelib: {'true' if tag.endswith('any') else 'false'}\nTag: {tag}\n",
+}
+record = ""
+for path, text in files.items():
+    digest = base64.urlsafe_b64encode(hashlib.sha256(text.encode()).digest()).rstrip(b"=").decode()
+    record += f"{path},sha256={digest},{len(text.encode())}\n"
+record += f"{info}/RECORD,,\n"
+with zipfile.ZipFile(f"{out}/{name}-1.0-{tag}.whl", "w") as z:
+    for path, text in files.items(): z.writestr(path, text)
+    z.writestr(f"{info}/RECORD", record)
+PY
+}
+wheel env04bad cp39-cp39-win_amd64
+wheel env04good py3-none-any
+bad=$wheels/env04bad-1.0-cp39-cp39-win_amd64.whl good=$wheels/env04good-1.0-py3-none-any.whl
+
+# An app whose one dependency exists only as the incompatible wheel.
+src=$work/env04app; mkdir -p "$src/env04app"
+printf '[project]\nname = "env04app"\nversion = "0.0.1"\ndescription = "ENV-04 fixture"\nrequires-python = ">=3.10"\ndependencies = ["env04bad==1.0"]\n[build-system]\nrequires = ["flit_core >=3.4,<4"]\nbuild-backend = "flit_core.buildapi"\n' > "$src/pyproject.toml"
+printf '"""env04app"""\n__version__ = "0.0.1"\n' > "$src/env04app/__init__.py"
+printf 'app_name = "env04app"\napp_title = "Env04app"\napp_publisher = "x"\napp_description = "x"\napp_email = "x@example.com"\napp_license = "mit"\n' > "$src/env04app/hooks.py"
+printf 'Env04app\n' > "$src/env04app/modules.txt"; : > "$src/env04app/patches.txt"
+git -C "$src" init -q -b main && git -C "$src" add -A && git -C "$src" -c user.name=t -c user.email=t@example.com commit -q -m one
+
+before_freeze=$(freeze) before_apps=$(cat sites/apps.txt)
+reset() {
+	uv pip uninstall -q env04good env04bad env04app --python "$py" 2> /dev/null
+	rm -rf apps/env04app
+	printf '%s\n' "$before_apps" > sites/apps.txt
+}
+state() { # what the environment looks like now
+	echo "freeze: $([ "$(freeze)" = "$before_freeze" ] && echo unchanged || { echo changed:; diff <(echo "$before_freeze") <(freeze) | grep '^[<>]' | tr '\n' ' '; })"
+	echo "apps.txt: $([ "$(cat sites/apps.txt)" = "$before_apps" ] && echo unchanged || echo changed)"
+	echo "apps/env04app: $([ -d apps/env04app ] && echo present || echo absent)"
+	echo "import frappe: $("$py" -c 'import frappe; print(frappe.__version__)' 2>&1 | tail -1)"
+	echo "list-apps: $(cd "$bench" && "$1" --site "$site" list-apps > /dev/null 2>&1; echo "exit $?")"
+}
+run() { # run <case> <tool label> <exe> <args...>
+	local name=$1 label=$2 exe=$3; shift 3
+	reset
+	UV_FIND_LINKS=$wheels "$exe" "$@" > "$out/$name.$label.txt" 2>&1 < /dev/null; local code=$?
+	{ echo "exit: $code"; state "$exe"; } > "$out/$name.$label.state.txt"
+}
+for case_ in "pip-bad pip install $bad" "pip-good pip install $good" "get-app-bad get-app file://$src"; do
+	set -- $case_; name=$1; shift
+	run "$name" stock "$stock" "$@"; run "$name" rbench "$rbench" "$@"
+	if diff -q "$out/$name.stock.state.txt" "$out/$name.rbench.state.txt" > /dev/null; then echo "same  $name: $(tr '\n' ';' < "$out/$name.rbench.state.txt")"; else echo "DIFF  $name"; diff "$out/$name.stock.state.txt" "$out/$name.rbench.state.txt" | sed 's/^/        /'; fi
+done
+st() { grep -q "$2" "$out/$1.rbench.state.txt"; }
+check "2 pip-bad: rbench refuses the wheel" bash -c "! grep -q '^exit: 0' '$out/pip-bad.rbench.state.txt'"
+check "2 pip-bad: installed distributions unchanged" st pip-bad "freeze: unchanged"
+check "2 pip-bad: frappe still imports and a framework command still runs" bash -c "grep -q 'import frappe: 16' '$out/pip-bad.rbench.state.txt' && grep -q 'list-apps: exit 0' '$out/pip-bad.rbench.state.txt'"
+check "2 pip-good: the compatible wheel installs (control)" bash -c "grep -q '^exit: 0' '$out/pip-good.rbench.state.txt' && grep -q 'env04good' '$out/pip-good.rbench.state.txt'"
+check "2 get-app-bad: rbench fails" bash -c "! grep -q '^exit: 0' '$out/get-app-bad.rbench.state.txt'"
+check "2 get-app-bad: installed distributions unchanged" st get-app-bad "freeze: unchanged"
+check "2 get-app-bad: apps.txt unchanged" st get-app-bad "apps.txt: unchanged"
+check "2 get-app-bad: frappe still imports and a framework command still runs" bash -c "grep -q 'import frappe: 16' '$out/get-app-bad.rbench.state.txt' && grep -q 'list-apps: exit 0' '$out/get-app-bad.rbench.state.txt'"
+reset
+check "3 after the test the environment is as it was" test "$(freeze)" = "$before_freeze"
+rm -rf "$work"
+echo; echo "$pass passed, $fail failed"

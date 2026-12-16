@@ -386,13 +386,14 @@ pub fn doctor_text(workspace: &Workspace, checks: &[Check]) -> String {
 const OWNED_COMMANDS: [&str; 8] = [
     "init", "get-app", "start", "restart", "socketio", "update", "setup", "self",
 ];
-const SELF_COMMANDS: [&str; 6] = [
+const SELF_COMMANDS: [&str; 7] = [
     "inspect",
     "doctor",
     "completion",
     "theme",
     "refresh-commands",
     "adopt",
+    "assets",
 ];
 const CONTEXT_OPTIONS: [&str; 6] = [
     "--site",

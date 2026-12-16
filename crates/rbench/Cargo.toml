@@ -16,6 +16,7 @@ libc.workspace = true
 tar.workspace = true
 flate2.workspace = true
 md-5.workspace = true
+sha2.workspace = true
 ureq.workspace = true
 minijinja.workspace = true
 minijinja-contrib.workspace = true

@@ -14,8 +14,8 @@ CLI-06,Rust Bench and framework dispatch,Automation,CLI engineering,G1,5,T-CLI-0
 ENV-01,"Workspace, dependencies and builds",Workspace layout,CLI engineering,G1,6,T-ENV-01,implemented
 ENV-02,"Workspace, dependencies and builds",Existing workspaces,CLI engineering,G1,6,T-ENV-02,implemented
 ENV-03,"Workspace, dependencies and builds",Application sources,CLI engineering,G1,6,T-ENV-03,implemented
-ENV-04,"Workspace, dependencies and builds",Environment,CLI engineering,G1,6,T-ENV-04,unverified
-ENV-05,"Workspace, dependencies and builds",Assets,CLI engineering,G1,6,T-ENV-05,unverified
+ENV-04,"Workspace, dependencies and builds",Environment,CLI engineering,G1,6,T-ENV-04,implemented
+ENV-05,"Workspace, dependencies and builds",Assets,CLI engineering,G1,6,T-ENV-05,implemented
 ENV-06,"Workspace, dependencies and builds",Config changes,CLI engineering,G1,6,T-ENV-06,implemented
 CMD-01,Site commands and service processes,Site lifecycle,CLI and runtime,G2,7,T-CMD-01,unverified
 CMD-02,Site commands and service processes,Data operations,CLI and runtime,G2,7,T-CMD-02,unverified

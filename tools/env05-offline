@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# ENV-05: rebuild every asset from a cold cache with no network, then check the result.
+#
+# Usage, from the host (it starts a container without a network):
+#   tools/env05-offline <bench path in the benches volume> <out dir in the repo>
+#
+# The bench must already have its JS dependencies installed (node_modules); that is the
+# "offline dependencies" part. The script removes every built output, runs `rbench build
+# --force` in a container started with `--network none`, and then: the manifest check
+# (`rbench self assets`), each app's tracked files, and a comparison of every built file with
+# a reference build (pass its assets-normalized.txt as third argument).
+set -u
+bench=$1 out=$2 reference=${3:-}
+root=$(cd "$(dirname "$0")/.." && pwd)
+mkdir -p "$root/$out"
+image=$(docker compose -f "$root/compose.yaml" images dev --format json | python3 -I -c 'import json,sys; d=json.load(sys.stdin); d=d[0] if isinstance(d,list) else d; print(d["Repository"]+":"+d["Tag"])')
+volume=$(docker volume ls --format '{{.Name}}' | grep -x 'rbench_benches')
+# The binary under test, copied from the dev container to where the new container can see it.
+docker compose -f "$root/compose.yaml" exec -T dev sh -c 'mkdir -p /benches/.rbench-bin && cp ~/.local/bin/rbench /benches/.rbench-bin/rbench'
+docker run --rm --network none --user frappe \
+	-v "$volume:/benches" -v "$root:/workspace:ro" -v "$root/$out:/out" \
+	"$image" bash -c '
+set -u
+bench=$1 reference=$2
+export PATH=/benches/.rbench-bin:$PATH
+cd "$bench" || exit 2
+pass=0 fail=0
+check() { local name=$1; shift; if "$@" > /dev/null 2>&1; then echo "PASS  $name"; pass=$((pass+1)); else echo "FAIL  $name"; fail=$((fail+1)); fi; }
+{
+echo "bench: $bench"; rbench --version | head -1
+check "the container has no network" bash -c "! getent hosts registry.yarnpkg.com && ! timeout 5 bash -c \"echo > /dev/tcp/1.1.1.1/443\""
+# Cold cache: every output of a build, gone.
+for app in $(cat sites/apps.txt); do
+	public=apps/$app/$app/public
+	rm -rf "$public/dist"
+	for page in "$public"/*/index.html; do [ -f "$page" ] && git -C "apps/$app" ls-files --error-unmatch "${page#apps/$app/}" > /dev/null 2>&1 || { [ -f "$page" ] && rm -rf "$(dirname "$page")"; }; done
+done
+rm -f sites/assets/assets.json sites/assets/assets-rtl.json sites/assets/rbench-manifest.json
+check "cold: no build output is left" bash -c "! rbench self assets"
+rbench self assets > /out/cold.txt 2>&1
+start=$(date +%s)
+rbench build --force > /out/build.log 2>&1; code=$?
+echo "note  rbench build --force took $(( $(date +%s) - start )) s, exit $code"
+check "offline build exits 0" test "$code" = 0
+check "build log has no network error" bash -c "! grep -i -E \"ENOTFOUND|EAI_AGAIN|ECONNREFUSED|getaddrinfo|network (is )?unreachable|could not resolve\" /out/build.log"
+rbench self assets > /out/assets.txt 2>&1; code=$?
+check "every bundle and every frontend file is present (rbench self assets)" test "$code" = 0
+check "no app with a build script is left without a frontend" bash -c "! grep -q WARN /out/assets.txt"
+for name in erpnext/banking crm/frontend hrms/frontend hrms/roster; do
+	check "frontend $name: index.html and its files" grep -q "ok  *$name " /out/assets.txt
+done
+rbench self assets --write > /dev/null 2>&1
+check "the manifest is written and the disk matches it" rbench self assets --check
+cp sites/assets/rbench-manifest.json /out/manifest.json
+( cd sites/assets && find -L . -type f \( -path "*/dist/*" -o -name assets.json -o -name assets-rtl.json -o -path "./*/frontend/*" -o -path "./*/roster/*" \) ! -path "*/node_modules/*" -print0 | sort -z | xargs -0 sha256sum ) > /out/assets-files.txt
+python3 -I /workspace/tools/assets-normalized "$bench/sites/assets" > /out/assets-normalized.txt
+if [ -n "$reference" ]; then
+	total=$(wc -l < "/workspace/$reference")
+	same=$(comm -12 <(sort "/workspace/$reference") <(sort /out/assets-normalized.txt) | wc -l)
+	echo "note  built files identical to the reference build: $same of $total"
+	diff "/workspace/$reference" /out/assets-normalized.txt > /out/assets-diff.txt
+	check "every built file has the content of the reference build (path-independent list)" test "$same" = "$total" -a "$(wc -l < /out/assets-normalized.txt)" = "$total"
+fi
+for app in $(cat sites/apps.txt); do git -C "apps/$app" status --porcelain --untracked-files=no | sed "s#^#$app: #"; done > /out/tree-changes.txt
+echo "note  tracked files changed by the build: $(tr "\n" " " < /out/tree-changes.txt)"
+echo; echo "$pass passed, $fail failed"
+} 2>&1 | tee /out/summary.txt
+' _ "$bench" "$reference"

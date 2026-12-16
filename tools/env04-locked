@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# ENV-04: build a bench with rbench at the locked Python versions and compare it with the
+# stock-built baseline.
+#
+# Usage (dev container): tools/env04-locked <rbench exe> <work dir> <out dir> <python-lock.txt> <wheel-tags.txt>
+#
+# The apps do not pin their transitive dependencies, so two installs on different days can
+# differ (multidict moved from 7.2.1 to 7.3.0 during this project). rbench installs with uv,
+# as Bench does, and uv reads a constraints file from UV_CONSTRAINT; the baseline lock,
+# without its editable lines, is that file. Assets are skipped: this is about Python packages.
+set -u
+rbench=$(realpath "$1") work=$2 out=$(realpath -m "$3") lock=$(realpath "$4") tags=$(realpath "$5")
+mkdir -p "$out"
+grep -v '^-e ' "$lock" > "$out/constraints.txt"
+export UV_CONSTRAINT=$out/constraints.txt
+mirror() { echo "file:///benches/mirrors/$1"; }
+rm -rf "$work"; mkdir -p "$(dirname "$work")"
+"$rbench" init "$work" --frappe-path "$(mirror frappe)" --frappe-branch version-16 --python python3 \
+	--skip-redis-config-generation --no-backups --skip-assets > "$out/init.txt" 2>&1 < /dev/null || { echo "init failed"; tail -5 "$out/init.txt"; exit 1; }
+cd "$work" || exit 1
+for app in erpnext hrms crm; do
+	"$rbench" get-app --skip-assets --branch version-16 "$(mirror $app)" > "$out/get-app-$app.txt" 2>&1 < /dev/null || { echo "get-app $app failed"; tail -5 "$out/get-app-$app.txt"; exit 1; }
+done
+py=$work/env/bin/python
+uv pip freeze --python "$py" 2> /dev/null | sed "s#file://$work#file://<BENCH>#" | sort -f > "$out/python-lock.txt"
+for wheel in env/lib/python*/site-packages/*.dist-info/WHEEL; do
+	echo "$(basename "$(dirname "$wheel")" .dist-info) $(grep '^Tag: ' "$wheel" | sed 's/^Tag: //' | sort | paste -sd, -)"
+done | sort -f > "$out/wheel-tags.txt"
+fail=0
+for part in python-lock.txt wheel-tags.txt; do
+	ref=$lock; [ $part = wheel-tags.txt ] && ref=$tags
+	if diff "$ref" "$out/$part" > "$out/$part.diff"; then echo "same  $part ($(wc -l < "$out/$part") lines)"; else echo "DIFF  $part"; head -6 "$out/$part.diff"; fail=1; fi
+done
+"$py" -c 'import frappe, erpnext, hrms, crm; print("imports:", frappe.__version__, erpnext.__version__, hrms.__version__, crm.__version__)'
+exit $fail

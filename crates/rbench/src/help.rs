@@ -185,6 +185,13 @@ Commands:
                          edited apps, branches, the Python environment,
                          custom Procfile entries, config keys. Changes nothing.
                          Exit status 1 if something would block rbench.
+  assets [--write] [--check] [--json]
+                         List what the asset builds left: every bundle, each
+                         app frontend's index.html and the files it loads,
+                         with digests. Exit status 1 if a named file is
+                         missing. --write records it as
+                         sites/assets/rbench-manifest.json; --check compares
+                         the disk with that record. Runs no build.
   doctor [--json]        Check tools, config, database, Redis, apps, sites,
                          disk space and permissions. Exit status 1 if a check
                          failed.
