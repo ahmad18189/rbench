@@ -5,7 +5,9 @@ same commands, then compare what each printed and what each left on disk.
 Usage: tools/pair-b-ops --stock <bench exe> --rbench <rbench exe> --frappe <repo>
                         --app <repo> --branch <branch> --work <dir> --out <dir>
 
-Each tool works in <work>/<label>/b so neither sees the other as a sibling.
+Each tool works in <work>/<label>/b so neither sees the other as a sibling. On disk the two
+benches are compared on layout, permissions (mode, owner, group), generated files, apps and
+Python packages, and each tool opens the bench the other built.
 Output is compared after two stated normalisations: the work directory becomes
 <ROOT>, and yarn's "Done in N.NNs" timing becomes "Done in <T>s".
 """
@@ -16,6 +18,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 
@@ -77,6 +80,13 @@ def snapshot(bench, root):
 			dirs[:] = []
 		layout += [os.path.relpath(os.path.join(current, n), bench) for n in dirs + sorted(files) if depth < 2]
 	state["layout"] = sorted(layout)
+	# Permissions (ENV-01): mode, owner and group of every path in the layout and of each
+	# generated file, plus the bench folder itself.
+	modes = {}
+	for relative in [".", *state["layout"], *GENERATED]:
+		st = os.lstat(os.path.join(bench, relative))
+		modes[relative] = f"{stat.filemode(st.st_mode)} {st.st_uid}:{st.st_gid}"
+	state["permissions"] = modes
 	for app in sorted(os.listdir(os.path.join(bench, "apps"))):
 		path = os.path.join(bench, "apps", app)
 		tree = sh(path, "git", "ls-files", "-s")
@@ -112,15 +122,27 @@ for name, _, _ in STEPS:
 			handle.write(f"## {label} exit={result['exit']} argv={json.dumps(result['argv'])}\n")
 			handle.write(f"### stdout\n{result['stdout']}\n### stderr\n{result['stderr']}\n")
 
+# Each CLI opens the bench the other built (ENV-01: "open the result with both CLIs").
+cross = {}
+for label, exe in (("stock", opts.stock), ("rbench", opts.rbench)):
+	for built, bench, root in (("stock", stock_bench, stock_root), ("rbench", rbench_bench, rbench_root)):
+		done = subprocess.run([exe, "list-apps"], cwd=bench, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+		cross[f"{label} on {built}-built"] = {"exit": done.returncode, "stdout": normalise(done.stdout, root), "stderr": normalise(done.stderr, root)}
+with open(os.path.join(opts.out, "cross-open.txt"), "w") as handle:
+	for name, result in cross.items():
+		handle.write(f"## {name} exit={result['exit']}\n### stdout\n{result['stdout']}\n### stderr\n{result['stderr']}\n")
+
 state_rows = {}
-for key in ("layout", "python_packages", "python_version"):
+for label in ("stock", "rbench"):
+	state_rows[f"{label} opens both benches alike"] = cross[f"{label} on stock-built"] == cross[f"{label} on rbench-built"]
+for key in ("layout", "permissions", "python_packages", "python_version"):
 	state_rows[key] = stock_state[key] == rbench_state[key]
 for relative in GENERATED:
 	state_rows[relative] = stock_state["files"][relative] == rbench_state["files"][relative]
 for app in sorted(set(stock_state["apps"]) | set(rbench_state["apps"])):
 	state_rows[f"apps/{app}"] = stock_state["apps"].get(app) == rbench_state["apps"].get(app)
 
-summary = {"steps": rows, "state_same": state_rows, "stock_state": stock_state, "rbench_state": rbench_state}
+summary = {"steps": rows, "state_same": state_rows, "cross_open": cross, "stock_state": stock_state, "rbench_state": rbench_state}
 with open(os.path.join(opts.out, "summary.json"), "w") as handle:
 	json.dump(summary, handle, indent=1)
 
