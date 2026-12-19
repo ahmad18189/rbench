@@ -59,8 +59,12 @@ const BENCH_KEYS: [&str; 33] = [
     "allow_rate_limiting",
 ];
 
+/// Git, read-only: `--no-optional-locks` stops `git status` refreshing the index, which it
+/// would otherwise rewrite in a copied or touched checkout.
 fn git(dir: &Path, args: &[&str]) -> Option<String> {
-    ops::capture(dir, "git", args).ok()
+    let mut all = vec!["--no-optional-locks"];
+    all.extend_from_slice(args);
+    ops::capture(dir, "git", &all).ok()
 }
 
 fn app_check(bench: &Path, app: &str) -> Check {
@@ -96,7 +100,7 @@ fn app_check(bench: &Path, app: &str) -> Check {
         .is_some_and(|remotes| remotes.lines().any(|line| line.trim() == "upstream"));
     let mut detail = format!("branch {branch} at {commit}");
     if untracked > 0 {
-        detail += &format!(", {untracked} untracked files (ignored by update)");
+        detail += &format!(", {untracked} untracked files");
     }
     if !edited.is_empty() {
         let shown: Vec<&str> = edited.iter().take(5).copied().collect();
@@ -121,7 +125,38 @@ fn app_check(bench: &Path, app: &str) -> Check {
             "update pulls from `upstream`; without it the app is left out",
         );
     }
+    if untracked > 0 {
+        return check(
+            &name,
+            Level::Warn,
+            detail,
+            format!("update leaves untracked files as they are, and they are not part of the app's code. See them with: git -C apps/{app} status"),
+        );
+    }
     check(&name, Level::Ok, detail, "")
+}
+
+/// Where a virtual environment was made: `pyvenv.cfg`'s `command` line (venv), else the
+/// `VIRTUAL_ENV` that `bin/activate` sets (venv, virtualenv and uv all write it).
+fn environment_origin(env: &Path) -> Option<String> {
+    let from_cfg = fs::read_to_string(env.join("pyvenv.cfg"))
+        .ok()
+        .and_then(|text| {
+            text.lines()
+                .find_map(|line| line.strip_prefix("command = ").map(str::to_owned))
+        });
+    from_cfg.or_else(|| {
+        let text = fs::read_to_string(env.join("bin").join("activate")).ok()?;
+        text.lines().find_map(|line| {
+            let line = line.trim();
+            let value = line
+                .strip_prefix("export ")
+                .unwrap_or(line)
+                .strip_prefix("VIRTUAL_ENV=")?;
+            let value = value.trim_matches(|c| c == '\'' || c == '"');
+            (!value.starts_with('$')).then(|| value.to_owned())
+        })
+    })
 }
 
 pub fn adopt(workspace: &Workspace) -> Vec<Check> {
@@ -134,20 +169,14 @@ pub fn adopt(workspace: &Workspace) -> Vec<Check> {
         Ok(real) => {
             let version = ops::capture(bench, &python.to_string_lossy(), &["--version"])
                 .unwrap_or_else(|_| "version unknown".to_owned());
-            let made_at = fs::read_to_string(bench.join("env").join("pyvenv.cfg"))
-                .ok()
-                .and_then(|text| {
-                    text.lines()
-                        .find_map(|line| line.strip_prefix("command = ").map(str::to_owned))
-                });
-            let moved = made_at.as_deref().is_some_and(|command| {
-                !command.contains(&bench.join("env").to_string_lossy().into_owned())
-            });
-            if moved {
+            let made_at = environment_origin(&bench.join("env"));
+            let here = bench.join("env").to_string_lossy().into_owned();
+            let moved = made_at.as_deref().filter(|origin| !origin.contains(&here));
+            if let Some(origin) = moved {
                 checks.push(check(
                     "environment",
                     Level::Warn,
-                    format!("env/bin/python -> {} ({version}); the environment was created at another path", real.display()),
+                    format!("env/bin/python -> {} ({version}); the environment was created at another path: {origin}", real.display()),
                     "scripts in env/bin may point at the old path. Rebuild it: rbench migrate-env python3",
                 ));
             } else {
@@ -243,20 +272,25 @@ pub fn adopt(workspace: &Workspace) -> Vec<Check> {
         .map(String::as_str)
         .filter(|key| !BENCH_KEYS.contains(key))
         .collect();
-    checks.push(check(
-        "config keys",
-        Level::Ok,
-        if other.is_empty() {
-            "every key in common_site_config.json is one Bench defines".to_owned()
-        } else {
+    checks.push(if other.is_empty() {
+        check(
+            "config keys",
+            Level::Ok,
+            "every key in common_site_config.json is one Bench defines",
+            "",
+        )
+    } else {
+        check(
+            "config keys",
+            Level::Warn,
             format!(
-                "{} not Bench's own (the framework or an app reads them); rbench keeps them as they are: {}",
+                "{} not one Bench defines: {}",
                 if other.len() == 1 { "1 key is".to_owned() } else { format!("{} keys are", other.len()) },
                 other.join(", ")
-            )
-        },
-        "",
-    ));
+            ),
+            "rbench keeps them as they are. Frappe or an app may read them; check that something still does",
+        )
+    });
 
     // Procfile: entries beyond the ones `bench init` writes.
     match fs::read_to_string(bench.join("Procfile")) {
@@ -373,7 +407,7 @@ mod tests {
     #[test]
     fn lists_every_blocker_and_changes_nothing() {
         let bench = TempBench::new();
-        for app in ["frappe", "edited", "detached"] {
+        for app in ["frappe", "edited", "detached", "notes"] {
             let dir = bench.path(&format!("apps/{app}"));
             fs::create_dir_all(dir.join(app)).unwrap();
             for file in ["hooks.py", "modules.txt", "patches.txt"] {
@@ -389,11 +423,28 @@ mod tests {
         }
         fs::write(bench.path("apps/edited/edited/hooks.py"), "# local edit\n").unwrap();
         fs::write(bench.path("apps/edited/notes.txt"), "untracked").unwrap();
+        fs::write(bench.path("apps/notes/scratch.txt"), "untracked").unwrap();
+        // A copied checkout: the index's stat data no longer matches, so a plain
+        // `git status` would rewrite .git/index.
+        let touched = fs::File::options()
+            .write(true)
+            .open(bench.path("apps/frappe/frappe/hooks.py"))
+            .unwrap();
+        touched
+            .set_modified(
+                std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000),
+            )
+            .unwrap();
+        drop(touched);
+        bench.write(
+            "env/bin/activate",
+            "VIRTUAL_ENV='/elsewhere/bench/env'\nexport VIRTUAL_ENV\n",
+        );
         git_in(
             &bench.path("apps/detached"),
             &["checkout", "-q", "--detach"],
         );
-        bench.write("sites/apps.txt", "frappe\nedited\ndetached\nghost");
+        bench.write("sites/apps.txt", "frappe\nedited\ndetached\nnotes\nghost");
         bench.write(
             "sites/common_site_config.json",
             r#"{"release_bench": true, "restart_supervisor_on_update": 1, "webserver_port": 8000, "my_app_key": 1, "encryption_key": "x"}"#,
@@ -418,6 +469,14 @@ mod tests {
         assert_eq!(find(&checks, "process manager").level, Level::Warn);
         let keys = find(&checks, "config keys");
         assert!(keys.detail.contains("my_app_key") && keys.detail.contains("encryption_key"));
+        assert_eq!(keys.level, Level::Warn);
+        let notes = find(&checks, "app notes");
+        assert_eq!(notes.level, Level::Warn);
+        assert!(notes.detail.contains("1 untracked"));
+        assert_eq!(
+            environment_origin(&bench.path("env")).as_deref(),
+            Some("/elsewhere/bench/env")
+        );
         assert!(!keys.detail.contains("webserver_port"));
         let procfile = find(&checks, "Procfile");
         assert_eq!(procfile.level, Level::Warn);
