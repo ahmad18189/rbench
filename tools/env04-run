@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# ENV-04, both parts in one run (dev container): build a bench with rbench at the locked
+# versions and compare it with the stock-built baseline (tools/env04-locked), then give that
+# bench one site and try incompatible wheels with stock Bench and rbench (tools/env04-wheel).
+#
+# Usage: tools/env04-run <stock bench exe> <rbench exe> <work dir> <out dir>
+# Passwords come from $DB_ROOT_PASSWORD and /benches/.admin-pw; they are never on a command
+# line that a run record keeps.
+set -u
+stock=$1 rbench=$2 work=$3 out=$(realpath -m "$4")
+here=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$out"
+"$here/env04-locked" "$rbench" "$work" "$out/locked" "$here/../baseline/python-lock.txt" "$here/../baseline/wheel-tags.txt" || exit 1
+
+cd "$work" || exit 1
+for key in db_host:$DB_HOST redis_cache:$REDIS_CACHE redis_queue:$REDIS_QUEUE redis_socketio:$REDIS_CACHE; do
+	"$rbench" set-config -g "${key%%:*}" "${key#*:}" > /dev/null || exit 1
+done
+site=env04.localhost db=env04_site
+mariadb -h "$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" -e "drop database if exists $db; drop user if exists '$db'@'%'" 2> /dev/null
+"$rbench" new-site $site --db-name $db --db-root-username root --db-root-password "$DB_ROOT_PASSWORD" \
+	--admin-password "$(cat /benches/.admin-pw)" --mariadb-user-host-login-scope=% > "$out/new-site.txt" 2>&1 < /dev/null \
+	|| { echo "new-site failed"; tail -5 "$out/new-site.txt"; exit 1; }
+echo "site $site created on the rbench-built bench"
+"$here/env04-wheel" "$stock" "$rbench" "$work" $site "$out/wheel"
