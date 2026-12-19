@@ -366,9 +366,29 @@ def jinja_global(symbol):
 			"detail": f"frappe.{name} in the template namespace"}
 
 
+# A method path called over HTTP may be redirected by an app's `override_whitelisted_methods`
+# hook before it is looked up (frappe:frappe/handler.py: a name without a dot is a function of
+# frappe.handler). Frappe's own hooks keep the old file paths this way.
+OVERRIDES = {}
+for app in ["frappe", *APPS]:
+	path = os.path.join(bench, "apps", app, app, "hooks.py")
+	for node in ast.parse(open(path, encoding="utf-8").read()).body:
+		if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "override_whitelisted_methods" for t in node.targets):
+			try:
+				for old, new in ast.literal_eval(node.value).items():
+					OVERRIDES[old] = (new if "." in new else f"frappe.handler.{new}", app)
+			except ValueError:
+				pass
+
 results = {}
 for symbol in sorted(uses):
 	result = resolve(symbol)
+	if result["status"] != "resolved" and symbol in OVERRIDES:
+		target, app = OVERRIDES[symbol]
+		redirected = resolve(target)
+		if redirected["status"] == "resolved":
+			redirected["detail"] = f"redirected to {target} by override_whitelisted_methods in {app}/hooks.py"
+			result = redirected
 	if result["status"] != "resolved" and uses[symbol]["kinds"] == {"jinja"}:
 		result = jinja_global(symbol) or result
 	results[symbol] = result
