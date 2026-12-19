@@ -1,9 +1,9 @@
 {
  "db_name": "upd_one",
- "db_password": "a1moCZhe96Kflp5y",
+ "db_password": "<redacted>",
  "db_type": "mariadb",
  "db_user": "upd_one",
- "flow_server_secret": "0284205a010efe410477415a1b72ec1eb4e2e19131daccd0",
+ "flow_server_secret": "<redacted>",
  "host_name": "25",
  "installed_apps": [
   "frappe",

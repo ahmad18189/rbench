@@ -31,7 +31,12 @@ except Exception as e: print("BAD", type(e).__name__)' "$file" >> "$out/$label.r
 	( for i in $(seq "$rounds"); do "${b[@]}" "$i" > /dev/null 2>> "$out/$label.b.err" || echo "exit $?" >> "$out/$label.b.err"; done ) &
 	local wb=$!
 	wait $wa $wb; touch "$out/$label.stop"; wait $reader; rm -f "$out/$label.stop"
-	cp "$file" "$out/$label.final.json"
+	# The copy keeps every key but blanks secret values: these files are published as evidence.
+	python3 -I -c 'import json, re, sys
+c = json.load(open(sys.argv[1]))
+for k in c:
+	if re.search("password|secret|encryption_key|api_key|token", k, re.I) and c[k]: c[k] = "<redacted>"
+json.dump(c, open(sys.argv[2], "w"), indent=1)' "$file" "$out/$label.final.json"
 	python3 -I - "$file" "$rounds" "$out/$label.reads" "$key_a" <<-'PY' | tee "$out/$label.result"
 	import json, sys
 	c = json.load(open(sys.argv[1])); n = int(sys.argv[2]); reads = open(sys.argv[3]).read().split("\n")
