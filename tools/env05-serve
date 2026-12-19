@@ -121,9 +121,12 @@ try:
 	ref = re.compile(r"""(?:src|href)\s*=\s*["']([^"']+)["']""")
 	imp = re.compile(r"""(?:\bimport\s*(?:[\w*{}\s,$]+\s*from\s*)?|\bimport\s*\(\s*|\bexport\s*[\w*{}\s,$]*\s*from\s*)["']([^"']+\.(?:m?js|css))["']""")
 	report = {}
+	csrf = None
 	for title, route in PAGES.items():
 		status, html, ctype = get(route)
 		html = html.decode(errors="replace")
+		found = re.search(r'csrf_token\W{1,6}([0-9a-f]{16,})', html)
+		csrf = csrf or (found and found.group(1))
 		# The page carries the session's CSRF token: never written to the evidence.
 		saved = re.sub(r'(csrf_token\W{1,6})[0-9a-f]{16,}', r'\1<redacted>', html)
 		open(os.path.join(out, f"page{route.replace('/', '-')}.html"), "w").write(saved)
@@ -160,8 +163,16 @@ try:
 		check(f"{title}: every file and import is served, with the manifest's digest", not bad, f"{len(seen)} files, {in_manifest} in the manifest" + (f"; {bad[:5]}" if bad else ""))
 		report[route] = {"files": sorted(seen), "problems": bad, "not_in_manifest": unrecorded}
 	json.dump(report, open(os.path.join(out, "served.json"), "w"), indent=1)
-	status, _, _ = get("/api/method/logout")
-	check("signed out, ending the session", status == 200)
+	# logout is POST only (frappe:frappe/handler.py:116) and checks the CSRF token
+	# (frappe:frappe/auth.py:86-94).
+	req = urllib.request.Request(base + "/api/method/logout", data=b"", headers={"Host": a.site, "X-Frappe-CSRF-Token": csrf or ""})
+	try:
+		with opener.open(req, timeout=120) as r:
+			status = r.status
+	except urllib.error.HTTPError as e:
+		status = e.code
+	del csrf
+	check("signed out, ending the session", status == 200 and get("/api/method/frappe.auth.get_logged_user")[0] != 200)
 finally:
 	os.killpg(server.pid, signal.SIGTERM)
 	try:
