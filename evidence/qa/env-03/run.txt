@@ -1,0 +1,28 @@
+PASS  rbench fetches CRM by URL and branch: version-16
+PASS  rbench fetches a local repository
+PASS  rbench keeps the upstream remote: file:///benches/mirrors/crm
+PASS  rbench keeps apps.txt's order and appends: frappe trialapp crm
+PASS  rbench installs CRM on the used site only
+PASS  rbench refuses to remove CRM
+PASS  rbench's refusal names the used site and not the unused one: Checking if app installed on active sites...; rbench: Cannot remove, app is installed on site: one.localhost. Nothing was removed.
+PASS  rbench leaves the code, apps.txt and packages unchanged
+PASS  rbench's undo restores apps.txt
+same  get-app crm by URL and branch: exit: stock 0 / rbench 0
+same  get-app local repository: exit: stock 0 / rbench 0
+same  crm: branch: stock "version-16" / rbench "version-16"
+same  local: folder name: stock true / rbench true
+same  local: remote: stock "upstream\t<tmp>/qa_local (fetch)\nupstream\t<tmp>/qa_local (push)" / rbench "upstream\t<tmp>/qa_local (fetch)\nupstream\t<tmp>/qa_local (push)"
+same  apps.txt order: stock ["frappe", "trialapp", "crm"] / rbench ["frappe", "trialapp", "crm"]
+same  install-app crm on the used site: exit: stock 0 / rbench 0
+same  list-apps after install: stock "{\n \"one.localhost\": [\n  \"frappe\",\n  \"trialapp\",\n  \"crm\"\n ],\n \"two.localhost\": [\n  \"frappe\",\n  \"trialapp\"\n ]\n}" / rbench "{\n \"one.localhost\": [\n  \"frappe\",\n  \"trialapp\",\n  \"crm\"\n ],\n \"two.localhost\": [\n  \"frappe\",\n  \"trialapp\"\n ]\n}"
+same  remove-app crm: names the used site: stock true / rbench true
+same  remove-app crm: names the unused site: stock false / rbench false
+same  code, apps.txt and packages unchanged: stock true / rbench true
+same  undone: apps.txt as before: stock true / rbench true
+same  remove-app crm fails: stock exit 1 / rbench exit 1
+same  crm remote: stock file:///benches/mirrors/crm / rbench file:///benches/mirrors/crm
+stock report: ['Checking if app installed on active sites...', 'ERROR: Cannot remove, app is installed on site: one.localhost', '    raise ValidationError(f"Cannot remove, app is installed on site: {site}")', 'bench.exceptions.ValidationError: Cannot remove, app is installed on site: one.localhost']
+rbench report: ['Checking if app installed on active sites...', 'rbench: Cannot remove, app is installed on site: one.localhost. Nothing was removed.']
+
+9 passed, 0 failed; 14 same, 0 differ
+

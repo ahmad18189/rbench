@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, viewport-fit=cover maximum-scale=1.0, user-scalable=no"
+		/>
+		<title>Frappe HR</title>
+
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="Frappe HR" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="white" />
+		<!-- required for setting the status bar bg as white -->
+		<meta name="theme-color" content="#fff" />
+
+		<!-- PWA -->
+		<link
+			rel="icon"
+			type="image/png"
+			sizes="196x196"
+			href="/assets/hrms/manifest/favicon-196.png"
+		/>
+		<link
+			rel="apple-touch-icon"
+			href="/assets/hrms/manifest/apple-icon-180.png"
+		/>
+
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2048-2732.jpg"
+			media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2732-2048.jpg"
+			media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1668-2388.jpg"
+			media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2388-1668.jpg"
+			media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1536-2048.jpg"
+			media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2048-1536.jpg"
+			media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1668-2224.jpg"
+			media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2224-1668.jpg"
+			media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1620-2160.jpg"
+			media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2160-1620.jpg"
+			media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1290-2796.jpg"
+			media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2796-1290.jpg"
+			media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1179-2556.jpg"
+			media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2556-1179.jpg"
+			media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1284-2778.jpg"
+			media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2778-1284.jpg"
+			media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1170-2532.jpg"
+			media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2532-1170.jpg"
+			media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1125-2436.jpg"
+			media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2436-1125.jpg"
+			media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1242-2688.jpg"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2688-1242.jpg"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-828-1792.jpg"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1792-828.jpg"
+			media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1242-2208.jpg"
+			media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-2208-1242.jpg"
+			media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-750-1334.jpg"
+			media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1334-750.jpg"
+			media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-640-1136.jpg"
+			media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			href="/assets/hrms/manifest/apple-splash-1136-640.jpg"
+			media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+		/>
+		<script type="module" crossorigin src="/assets/hrms/frontend/assets/index-DZ-bUhfe.js"></script>
+		<link rel="modulepreload" crossorigin href="/assets/hrms/frontend/assets/frappe-ui-DCs81Cw-.js">
+		<link rel="stylesheet" crossorigin href="/assets/hrms/frontend/assets/frappe-ui-IZoKCQSt.css">
+		<link rel="stylesheet" crossorigin href="/assets/hrms/frontend/assets/index-C-hbl__b.css">
+	<link rel="manifest" href="/assets/hrms/frontend/manifest.webmanifest"></head>
+	<body class="antialiased">
+		<div id="app"></div>
+		<div id="modals"></div>
+		<div id="popovers"></div>
+
+		<script>
+			window.csrf_token = "<redacted>"
+			window.site_name = 'baseline-b.localhost'
+			if (!window.frappe) window.frappe = {}
+			frappe.boot = {'site_name': 'baseline-b.localhost', 'socketio_port': 9001, 'push_relay_server_url': '', 'default_route': '/hrms', 'lang': 'en', 'layout_direction': 'ltr', '__messages': {'Antigua and Barbuda': 'Antigua & Barbuda', 'Bolivia, Plurinational State of': 'Bolivia', 'Bonaire, Sint Eustatius and Saba': 'Caribbean Netherlands', 'Bosnia and Herzegovina': 'Bosnia & Herzegovina', 'Brunei Darussalam': 'Brunei', 'Congo': 'Congo - Brazzaville', 'Congo, The Democratic Republic of the': 'Congo - Kinshasa', 'Czech Republic': 'Czechia', 'Falkland Islands (Malvinas)': 'Falkland Islands', 'Heard Island and McDonald Islands': 'Heard & McDonald Islands', 'Holy See (Vatican City State)': 'Vatican City', 'Hong Kong': 'Hong Kong SAR China', 'Ivory Coast': 'Côte d’Ivoire', 'Korea, Democratic Peoples Republic of': 'North Korea', 'Korea, Republic of': 'South Korea', 'Lao Peoples Democratic Republic': 'Laos', 'Macao': 'Macao SAR China', 'Macedonia': 'North Macedonia', 'Micronesia, Federated States of': 'Micronesia', 'Moldova, Republic of': 'Moldova', 'Myanmar': 'Myanmar (Burma)', 'Palestinian Territory, Occupied': 'Palestinian Territories', 'Pitcairn': 'Pitcairn Islands', 'Russian Federation': 'Russia', 'Saint Barthélemy': 'St. Barthélemy', 'Saint Helena, Ascension and Tristan da Cunha': 'St. Helena', 'Saint Kitts and Nevis': 'St. Kitts & Nevis', 'Saint Lucia': 'St. Lucia', 'Saint Martin (French part)': 'St. Martin', 'Saint Pierre and Miquelon': 'St. Pierre & Miquelon', 'Saint Vincent and the Grenadines': 'St. Vincent & Grenadines', 'Sao Tome and Principe': 'São Tomé & Príncipe', 'Sint Maarten (Dutch part)': 'Sint Maarten', 'South Georgia and the South Sandwich Islands': 'South Georgia & South Sandwich Islands', 'Svalbard and Jan Mayen': 'Svalbard & Jan Mayen', 'Swaziland': 'Eswatini', 'Trinidad and Tobago': 'Trinidad & Tobago', 'Turks and Caicos Islands': 'Turks & Caicos Islands', 'United States Minor Outlying Islands': 'U.S. Outlying Islands', 'Venezuela, Bolivarian Republic of': 'Venezuela', 'Virgin Islands, British': 'British Virgin Islands', 'Virgin Islands, U.S.': 'U.S. Virgin Islands', 'Wallis and Futuna': 'Wallis & Futuna'}}
+		</script>
+
+	</body>
+</html>

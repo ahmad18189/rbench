@@ -1,0 +1,22 @@
+## exit=1
+Bench: /benches/env02/clone
+
+  warn  environment    env/bin/python -> /usr/local/bin/python3.14 (Python 3.14.11); the environment was created at another path: /benches/env04/q/env
+                       -> scripts in env/bin may point at the old path. Rebuild it: rbench migrate-env python3
+  ok    app frappe     branch version-16 at e3c5247
+  FAIL  app erpnext    branch version-16 at 316a03a; edited tracked files (2): erpnext/hooks.py, islands/yarn.lock
+                       -> rbench update refuses while these are uncommitted, as Bench does. Commit, stash or undo them: git -C apps/erpnext status
+  warn  app crm        branch version-16 at 77a694a, 1 untracked files
+                       -> update leaves untracked files as they are, and they are not part of the app's code. See them with: git -C apps/crm status
+  FAIL  app hrms       on no branch (detached at 5853ecb)
+                       -> rbench update refuses this. Put it on a branch: git -C apps/hrms switch BRANCH
+  FAIL  release bench  release_bench is set in common_site_config.json
+                       -> rbench update refuses a release bench, as Bench does
+  warn  config keys    2 keys are not one Bench defines: db_host, qa_unknown_key
+                       -> rbench keeps them as they are. Frappe or an app may read them; check that something still does
+  warn  Procfile       6 entries, 5 of them call `bench`, which `rbench start` runs as rbench; custom entries: qa_custom
+                       -> `rbench start` runs them as written. `rbench setup procfile --yes` would remove them
+
+1 ok, 4 warnings, 3 failures
+
+Blockers to clear before `rbench update` will run (FAIL above): 3. Nothing was changed.

@@ -1,0 +1,11 @@
+pass  get-frappe-commands exits 0 with nothing on stderr
+pass  get-frappe-commands gives a JSON list of names: 198 commands
+pass  get-frappe-help exits 0
+pass  stock --help shows the helper's framework commands exactly
+pass  rbench --help shows the helper's framework commands exactly
+pass  every discovered command's --help is the same direct, through stock and through rbench: 198 of 198 the same
+pass  site-command: exit, stdout and stderr the same three ways: exit 0/0/0
+pass  unknown-command: exit, stdout and stderr the same three ways: exit 2/2/2
+pass  stock runs framework commands with the bench's env/bin/python: /benches/ref/env/bin/python
+pass  rbench runs framework commands with the bench's env/bin/python: /benches/ref/env/bin/python
+pass  each forwarded call leaves one record naming its provider: ["reference", "reference"]

@@ -1,0 +1,35 @@
+{
+ "get-app crm by URL and branch: exit": 0,
+ "get-app local repository: exit": 0,
+ "crm: remote": "file:///benches/mirrors/crm",
+ "crm: branch": "version-16",
+ "local: folder name": true,
+ "local: remote": "upstream\t<tmp>/qa_local (fetch)\nupstream\t<tmp>/qa_local (push)",
+ "apps.txt order": [
+  "frappe",
+  "trialapp",
+  "crm"
+ ],
+ "apps.txt keeps the old order and appends": true,
+ "install-app crm on the used site: exit": 0,
+ "list-apps after install": "{\n \"one.localhost\": [\n  \"frappe\",\n  \"trialapp\",\n  \"crm\"\n ],\n \"two.localhost\": [\n  \"frappe\",\n  \"trialapp\"\n ]\n}",
+ "remove-app crm: exit": 1,
+ "remove-app crm: names the used site": true,
+ "remove-app crm: names the unused site": false,
+ "remove-app crm: report": [
+  "Checking if app installed on active sites...",
+  "ERROR: Cannot remove, app is installed on site: one.localhost",
+  "    raise ValidationError(f\"Cannot remove, app is installed on site: {site}\")",
+  "bench.exceptions.ValidationError: Cannot remove, app is installed on site: one.localhost"
+ ],
+ "code, apps.txt and packages unchanged": true,
+ "fingerprint": {
+  "crm_head": "77a694a4e0c6820781923654da9b48237ec53b96",
+  "crm_status": "",
+  "crm_files": "f737e56ffab15ed912a26de599890dd68cef97a40c04886a85f2f37b0442a20c",
+  "crm_file_count": 1468,
+  "apps_txt": "frappe\ntrialapp\ncrm",
+  "freeze": "fc126d303d967e98355d2c2105c1b6a0cb63a4dc4d55dd33638840e58a83cb7e"
+ },
+ "undone: apps.txt as before": true
+}

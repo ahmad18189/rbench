@@ -1,0 +1,25 @@
+PASS  the server answers
+PASS  signed in as Administrator
+PASS  Desk (framework bundles): /app is served: status 200
+PASS  Desk (framework bundles): the page loads its own built files: 11 from /assets/frappe/dist/
+PASS  Desk (framework bundles): nothing loaded from another host
+PASS  Desk (framework bundles): every file and import is served, with the manifest's digest: 27 files, 15 in the manifest
+PASS  ERPNext banking: /banking is served: status 200
+PASS  ERPNext banking: the page loads its own built files: 14 from /assets/erpnext/banking/
+PASS  ERPNext banking: nothing loaded from another host
+PASS  ERPNext banking: every file and import is served, with the manifest's digest: 15 files, 14 in the manifest
+PASS  CRM frontend: /crm is served: status 200
+PASS  CRM frontend: the page loads its own built files: 55 from /assets/crm/frontend/
+PASS  CRM frontend: nothing loaded from another host
+PASS  CRM frontend: every file and import is served, with the manifest's digest: 91 files, 91 in the manifest
+PASS  HRMS frontend: /hrms is served: status 200
+PASS  HRMS frontend: the page loads its own built files: 5 from /assets/hrms/frontend/
+PASS  HRMS frontend: nothing loaded from another host
+PASS  HRMS frontend: every file and import is served, with the manifest's digest: 124 files, 124 in the manifest
+PASS  HRMS roster: /hr/roster is served: status 200
+PASS  HRMS roster: the page loads its own built files: 3 from /assets/hrms/roster/
+PASS  HRMS roster: nothing loaded from another host
+PASS  HRMS roster: every file and import is served, with the manifest's digest: 4 files, 4 in the manifest
+PASS  signed out, ending the session
+
+23 passed, 0 failed

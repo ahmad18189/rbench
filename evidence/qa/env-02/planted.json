@@ -1,0 +1,9 @@
+{
+ "edited tree (tracked)": "erpnext/hooks.py",
+ "edited tree (untracked)": "crm",
+ "app on no branch": "hrms",
+ "virtual environment from another path": "/benches/env04/q",
+ "release restriction": "release_bench",
+ "unknown config key": "qa_unknown_key",
+ "custom Procfile entry": "qa_custom"
+}

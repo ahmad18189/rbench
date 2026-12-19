@@ -1,0 +1,18 @@
+{
+ "before": {
+  "crm_head": "77a694a4e0c6820781923654da9b48237ec53b96",
+  "crm_status": "",
+  "crm_files": "f737e56ffab15ed912a26de599890dd68cef97a40c04886a85f2f37b0442a20c",
+  "crm_file_count": 1468,
+  "apps_txt": "frappe\ntrialapp\ncrm",
+  "freeze": "fc126d303d967e98355d2c2105c1b6a0cb63a4dc4d55dd33638840e58a83cb7e"
+ },
+ "after": {
+  "crm_head": "77a694a4e0c6820781923654da9b48237ec53b96",
+  "crm_status": "",
+  "crm_files": "f737e56ffab15ed912a26de599890dd68cef97a40c04886a85f2f37b0442a20c",
+  "crm_file_count": 1468,
+  "apps_txt": "frappe\ntrialapp\ncrm",
+  "freeze": "fc126d303d967e98355d2c2105c1b6a0cb63a4dc4d55dd33638840e58a83cb7e"
+ }
+}

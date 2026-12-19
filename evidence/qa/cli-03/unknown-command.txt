@@ -1,0 +1,18 @@
+## direct exit=2
+### stdout
+
+### stderr
+Error: No such command: no-such-command.
+
+## stock exit=2
+### stdout
+
+### stderr
+Error: No such command: no-such-command.
+
+## rbench exit=2
+### stdout
+
+### stderr
+Error: No such command: no-such-command.
+

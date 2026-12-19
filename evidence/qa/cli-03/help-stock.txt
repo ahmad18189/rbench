@@ -1,0 +1,159 @@
+## stock exit=0
+### stdout
+Usage:  [OPTIONS] COMMAND [ARGS]...
+
+Options:
+  --version
+  --use-feature TEXT
+  -v, --verbose
+  --help              Show this message and exit.
+
+Commands:
+  app-cache                View or remove items belonging to bench...
+  backup-all-sites         Backup all sites in current bench
+  completions              Install shell completion for bench (bash or zsh).
+  config                   Change bench configuration
+  disable-production       Disables production environment for the bench.
+  download-translations    Download latest translations
+  drop
+  exclude-app              Exclude app from updating
+  find                     Finds benches recursively from location
+  get                      Clone an app from the internet or filesystem...
+  get-app                  Clone an app from the internet or filesystem...
+  include-app              Include app for updating
+  init                     Initialize a new bench instance in the...
+  install                  Install system dependencies for setting up...
+  migrate-env              Migrate Virtual Environment to desired Python...
+  new-app                  Create a new Frappe application under apps folder
+  pip                      For pip help use `bench pip help [COMMAND]` or...
+  remote-reset-url         Reset app remote url to frappe official
+  remote-set-url           Set app remote url
+  remote-urls              Show apps remote url
+  remove                   Completely remove app from bench and re-build...
+  remove-app               Completely remove app from bench and re-build...
+  renew-lets-encrypt       Sets Up latest cron and Renew Let's Encrypt...
+  restart                  Restart supervisor processes or systemd units
+  retry-upgrade            Retry a failed upgrade
+  rm                       Completely remove app from bench and re-build...
+  set-mariadb-host         Set MariaDB host for bench
+  set-nginx-port           Set NGINX port for site
+  set-redis-cache-host     Set Redis cache host for bench
+  set-redis-queue-host     Set Redis queue host for bench
+  set-redis-socketio-host  Set Redis socketio host for bench
+  set-ssl-certificate      Set SSL certificate path for site
+  set-ssl-key              Set SSL certificate private key path for site
+  set-url-root             Set URL root for site
+  setup                    Setup command group for enabling setting up a...
+  socketio                 Run the realtime (socketio) server.
+  src                      Prints bench source folder path, which can be...
+  start                    Start Frappe development processes
+  switch-to-branch         Switch all apps to specified branch, or...
+  switch-to-develop        Switch frappe and erpnext to develop branch
+  update                   Performs an update operation on current bench.
+  validate-dependencies    Validates that all requirements specified in...
+
+
+Framework commands:
+
+  add-database-index          Adds a new DB index and creates a property...
+  add-system-manager          Add a new system manager to a site
+  add-to-email-queue          Add an email to the Email Queue
+  add-to-hosts                Add site to hosts
+  add-user                    Add user to a site
+  backup                      Backup
+  browse                      Opens the site on web browser
+  build                       Compile JS and CSS source files
+  build-message-files         Build message files for translation
+  build-search-index          Rebuild search index used by global search.
+  build-studio-app            Build the studio app
+  bulk-rename                 Rename multiple records via CSV file
+  bypass-patch                Bypass a patch permanently instead of...
+  clear-cache                 Clear cache, doctype cache and defaults
+  clear-log-table             If any logtype table grows too large then...
+  clear-website-cache         Clear website cache
+  compile-po-to-mo            Translation: compile PO files to MO files
+  console                     Start ipython console for a site
+  convert-sidebar-fixtures    Convert an app's old workspace_sidebar...
+  create-patch                Creates a new patch interactively
+  create-po-file              Translation: create a new PO file for a locale
+  create-rq-users             Create Redis Queue users and add to acl and...
+  data-import                 Import documents in bulk from CSV or XLSX...
+  db-console                  Enter into the Database console for given...
+  describe-database-table     Describes various statistics about the table.
+  destroy-all-sessions        Clear sessions of all users (logs them out)
+  disable-scheduler           Disable scheduler
+  disable-user                Disable a user account on site.
+  doctor                      Get diagnostic info about background workers
+  drop-site                   Remove a site from database and filesystem.
+  enable-scheduler            Enable scheduler
+  execute                     Execute a function
+  export-csv                  Export data import template with data for...
+  export-doc                  Export a single document to csv
+  export-fixtures             Export fixtures
+  export-json                 Export doclist as json to the given path,...
+  flow-server                 Manage the bench-local Flow server daemon.
+  generate-pot-file           Translation: generate POT file
+  get-untranslated            Get untranslated strings for language
+  import-doc                  Import (insert/update) doclist.
+  import-translations         Update translated strings
+  install-app                 Install a new app to site, supports...
+  jupyter                     Start an interactive jupyter notebook
+  list-apps                   List apps in site.
+  list-sites                  List all the sites in current bench
+  make-app                    Creates a boilerplate app
+  mariadb                     Enter into mariadb console for a given site.
+  migrate                     Run patches, sync schema and rebuild...
+  migrate-csv-to-po           Translation: migrate from CSV files (old)...
+  migrate-to                  Migrates site to the specified provider
+  migrate-translations        Migrate target-app-specific translations...
+  new-language                Create lang-code.csv for given app
+  new-site                    Create a new site
+  ngrok                       Start a ngrok tunnel to your local...
+  partial-restore             Refer to https://frappeframework.com/docs
+  postgres                    Enter into postgres console for a given site.
+  publish-realtime            Publish realtime event from bench
+  purge-jobs                  Purge any pending periodic tasks, if event...
+  ready-for-migration         Refer to https://frappeframework.com/docs
+  rebuild-global-search       Setup help table in the current site...
+  reinstall                   Reinstall site ie.
+  reload-doc                  Reload schema for a DocType
+  reload-doctype              Reload schema for a DocType
+  remove-from-installed-apps  Remove app from site's installed-apps list
+  request                     Run a request as an admin
+  reset-perms                 Reset permissions for all doctypes
+  restore                     Restore site database from an sql file
+  run-parallel-tests          Refer to https://frappeframework.com/docs
+  run-patch                   Run a particular patch
+  run-tests                   Run python unit-tests
+  run-ui-tests                Run UI tests with Playwright, or with...
+  schedule                    Start scheduler process which is...
+  scheduler                   Control scheduler state.
+  serve                       Start development web server
+  set-admin-password          Set Administrator password for a site
+  set-config                  Insert/Update a value in site_config.json
+  set-last-active-for-user    Set users last active date to current datetime
+  set-maintenance-mode        Put the site in maintenance mode for upgrades.
+  set-password                Set password for a user on a site
+  setup-chrome                Refer to https://frappeframework.com/docs
+  show-config                 Print configuration file to STDOUT in...
+  show-pending-jobs           Get diagnostic info about background jobs
+  sqlite                      Enter into sqlite console for a given site.
+  start-recording             Start Frappe Recorder.
+  stop-recording              Stop Frappe Recorder.
+  sync-desktop-icons          Refer to https://frappeframework.com/docs
+  transform-database          Change tables' internal settings changing...
+  trigger-scheduler-event     Trigger a scheduler event
+  trim-database               Remove database tables for deleted DocTypes.
+  trim-tables                 Remove columns from tables where fields are...
+  uninstall-app               Remove app and linked modules from site
+  update-po-files             Translation: sync PO files with POT file.
+  update-translations         Update translated strings
+  use                         Set a default site
+  version                     Show the versions of all the installed apps.
+  watch                       Watch and compile JS and CSS files as and...
+  watch-studio                Watch studio folders and sync changed JSON...
+  worker                      Start a background worker
+  worker-pool                 Start a pool of background workers
+
+### stderr
+

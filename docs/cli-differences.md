@@ -71,6 +71,7 @@ Bench's `setup` group has 24 subcommands; `rbench` has 11 (`supervisor`, `nginx`
 | `switch-to-branch` on several apps | checks and switches app by app, so a refusal on a later app leaves earlier ones switched | fetches and checks every app, then switches | Refuse before changing anything |
 | `switch-to-branch` with uncommitted changes in an app | discards them (`git checkout -f`) | refuses | Local work is not thrown away silently |
 | `switch-to-branch --upgrade` across a major version | installs requirements, backs up, migrates and builds straight away | switches, then names `rbench update --requirements --patch --build` | The migration goes through the journaled update, which can resume and roll back |
+| `remove-app` when a site uses the app | `ERROR: Cannot remove, app is installed on site: SITE` and a Python traceback, exit 1 (`bench:bench/utils/bench.py:648-650`) | `Cannot remove, app is installed on site: SITE. Nothing was removed.` and the `uninstall-app` command to run first, exit 1 | Same outcome and site named; readable (ENV-03) |
 | `remove-app` when it cannot tell which sites use the app | falls back to another check, then removes | refuses unless `--force` | Not knowing is not the same as not installed |
 | After `remove-app`, `new-app` | restarts supervisor or systemd, possibly with sudo | names `rbench restart` | rbench never calls sudo |
 | `migrate-env` when the new environment cannot be built | bench is left without a working environment | the old environment is put back | Tried with Python 3.13, which Frappe 16 rejects |

@@ -1,0 +1,12 @@
+## rbench exit=0
+### stdout
+Apps in this namespace:
+frappe
+
+In [1]: EXE=/benches/ref/env/bin/python
+
+In [2]: Do you really want to exit ([y]/n)? 
+
+
+### stderr
+

@@ -1,0 +1,157 @@
+{
+ "actor": "Claude (agent) in the dev container, for the owner",
+ "artifacts": "https://github.com/ahmad18189/rbench/tree/main/evidence/qa/cli-03",
+ "case": "T-CLI-03",
+ "diff": "summary.json",
+ "ended": "2026-12-19T18:58:42+00:00",
+ "exit_status": 0,
+ "fixture": "bench /benches/ref (Frappe 16.66.0), site trial.localhost",
+ "invocation": {
+  "argv": [
+   "python3",
+   "tools/cli03-bridge",
+   "--stock",
+   "/benches/.bench-cli/bin/bench",
+   "--rbench",
+   "/target/release/rbench",
+   "--bench",
+   "/benches/ref",
+   "--site",
+   "trial.localhost",
+   "--out",
+   "evidence/qa/cli-03"
+  ],
+  "cwd": "/workspace"
+ },
+ "outputs": {
+  "direct-get-frappe-commands.txt": "f4ab11d462de6e014be8dcae7d2cf84e397e28aaece74c82e0ba8428da71bcd2",
+  "direct-get-frappe-help.txt": "9ffffe1a0ed65907744d5bc1ac2a6cc3a41e9790d7120583f551cfa01c005fd9",
+  "help-rbench.txt": "f72d8759f9caddc98d38a9e44cf6a9a1a4260622b6ae34dc90a0623de90bffab",
+  "help-stock.txt": "f57a3b000ec12afd3ed678ee38912c11b5f5627fa96367d2fa290e3d45b9ae9e",
+  "interpreter-rbench.txt": "379aff1257df4c2511ecda811e81180a0242ec1eed297b79a09bbf3558663a51",
+  "interpreter-stock.txt": "43fd65ba8f421e9f266a41b4453e0af00b204251294edb2abd5bf411ada94e8d",
+  "run.txt": "7a1396f7b77fed82150ae6a3cc7be4046fabc230e2ad48ce83899e266c920960",
+  "site-command.txt": "ea7eeb38fc5800a08ce6061b5cdd019554110b0ece9076b7aba4cdf282fc83cf",
+  "summary.json": "069ae0f0854d2d1d2fe5d799755ac36282881afcc36e11ccc8a6bed4f79f7704",
+  "unknown-command.txt": "2c9431a7cf7b6e28c9dffb905b0ba61b7aa19d3be651ff10e41772325abf99b6"
+ },
+ "pair": "B against A, and against the helper called directly",
+ "reference": "frappe.utils.bench_helper called directly from sites/ with env/bin/python; stock Bench 5.31.1 (/benches/.bench-cli/bin/bench)",
+ "release": {
+  "baseline": {
+   "profile": {
+    "distribution": "Debian 13.8 (trixie)",
+    "gcc": "14.2.0",
+    "git": "2.47.3",
+    "images": {
+     "mariadb:11.8": "sha256:c4124d1afa875e47f2892edf26b482fa54f796e2f342d3717a04ca091a22a9bd",
+     "node:24-trixie-slim": "sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7",
+     "python:3.14-slim-trixie": "sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e",
+     "redis:7-alpine": "sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f",
+     "rust:1.100.1-slim-trixie": "sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578"
+    },
+    "locks": {
+     "javascript": "baseline/js-lock.json",
+     "python": "baseline/python-lock.txt",
+     "wheel_tags": "baseline/wheel-tags.txt"
+    },
+    "mariadb": "11.8.9",
+    "native_libraries": {
+     "libc6": "2.41-12+deb13u6",
+     "libffi8": "3.4.8-2",
+     "libmariadb-dev": "1:11.8.9+ds-0+deb13u1",
+     "libmariadb3": "1:11.8.9+ds-0+deb13u1",
+     "libssl3t64": "3.5.10-1~deb13u1",
+     "zlib1g": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+    },
+    "nginx": "1.26.3",
+    "node": "24.24.0",
+    "not_pinned": [
+     "Debian packages installed by apt in the image (versions recorded above for the libraries the apps link against, but apt is not pointed at a snapshot)",
+     "browser and fonts (none installed yet; needed from G3 for Desk checks)"
+    ],
+    "npm": "11.21.3",
+    "os": "linux-x86_64",
+    "os_note": "Runs recorded so far are linux-arm64 in Docker and linux-x86_64 under emulation; see baseline/README.md.",
+    "pkg_config": "1.8.1",
+    "python": "3.14.11",
+    "redis_server_in_image": "8.0.2",
+    "redis_service": "7.4.12",
+    "rust": "1.100.1",
+    "supervisor": "4.2.5",
+    "uv": "0.13.15",
+    "yarn": "1.22.22"
+   },
+   "repositories": {
+    "bench": {
+     "commit": "660bc2898500dc33828056c1228e5a1d538573b1",
+     "ref": "v5.31.1",
+     "role": "Reference CLI",
+     "url": "https://github.com/frappe/bench",
+     "version": "5.31.1"
+    },
+    "crm": {
+     "commit": "77a694a4e0c6820781923654da9b48237ec53b96",
+     "constraints": {
+      "frappe": ">=16.0.0,<17.0.0"
+     },
+     "ref": "version-16",
+     "role": "Application, used unchanged",
+     "url": "https://github.com/frappe/crm",
+     "version": "16.9.0"
+    },
+    "erpnext": {
+     "commit": "316a03a7b660b672b40f23c75c920128a924669e",
+     "constraints": {
+      "frappe": ">=16.60.0,<17.0.0"
+     },
+     "ref": "version-16",
+     "role": "Application, used unchanged",
+     "url": "https://github.com/frappe/erpnext",
+     "version": "16.63.0"
+    },
+    "frappe": {
+     "commit": "e3c5247fffaa20697c84d6acbda7e3d493c01d21",
+     "constraints": {
+      "python": "3.14.x"
+     },
+     "ref": "version-16",
+     "role": "Reference server",
+     "url": "https://github.com/frappe/frappe",
+     "version": "16.66.0"
+    },
+    "hrms": {
+     "commit": "5853ecbd9564134305cd8ea47323f2c273f4840a",
+     "constraints": {
+      "erpnext": ">=16.50.0,<17.0.0",
+      "frappe": ">=16.60.0,<17.0.0"
+     },
+     "ref": "version-16",
+     "role": "Application, used unchanged",
+     "url": "https://github.com/frappe/hrms",
+     "version": "16.60.3"
+    }
+   },
+   "reviewed": "2026-12-15",
+   "schema": 2,
+   "status": "frozen for linux-arm64 in Docker; candidate for linux-x86_64 (see baseline/README.md)"
+  },
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "platform": {
+   "machine": "aarch64",
+   "release": "6.10.14-linuxkit",
+   "system": "Linux"
+  },
+  "rbench_binary": {
+   "path": "/target/release/rbench",
+   "sha256": "3fbcbbbd865b50d287ab869aa1c8b9a720b226bb6f7fbc89b1e7869986aa7960",
+   "version": "rbench 0.1.1\ncompatibility target: bench 5.31.1"
+  },
+  "rbench_commit": "a59fd79c98df98cd8392feb9c2c0c64e5493c6b7",
+  "rbench_tree": "https://github.com/ahmad18189/rbench/tree/a59fd79c98df98cd8392feb9c2c0c64e5493c6b7"
+ },
+ "requirement": "CLI-03",
+ "reviewer": "the owner: not yet signed",
+ "started": "2026-12-19T18:46:11+00:00",
+ "status": "candidate"
+}

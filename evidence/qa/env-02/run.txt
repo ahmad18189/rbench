@@ -1,0 +1,10 @@
+pass  inputs byte-identical before and after: 225288 files
+pass  --json parses
+pass  reports edited tree (tracked): app erpnext: branch version-16 at 316a03a; edited tracked files (2): erpnext/hooks.py, islands/yarn.lock
+pass  reports edited tree (untracked): app crm: branch version-16 at 77a694a, 1 untracked files
+pass  reports app on no branch: app hrms: on no branch (detached at 5853ecb)
+pass  reports virtual environment from another path: environment: env/bin/python -> /usr/local/bin/python3.14 (Python 3.14.11); the environment was created at another path: /benches/env0
+pass  reports release restriction: release bench: release_bench is set in common_site_config.json
+pass  reports unknown config key: config keys: 2 keys are not one Bench defines: db_host, qa_unknown_key
+pass  reports custom Procfile entry: Procfile: 6 entries, 5 of them call `bench`, which `rbench start` runs as rbench; custom entries: qa_custom
+pass  the text report says the same

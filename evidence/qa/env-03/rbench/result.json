@@ -1,0 +1,33 @@
+{
+ "get-app crm by URL and branch: exit": 0,
+ "get-app local repository: exit": 0,
+ "crm: remote": "file:///benches/mirrors/crm",
+ "crm: branch": "version-16",
+ "local: folder name": true,
+ "local: remote": "upstream\t<tmp>/qa_local (fetch)\nupstream\t<tmp>/qa_local (push)",
+ "apps.txt order": [
+  "frappe",
+  "trialapp",
+  "crm"
+ ],
+ "apps.txt keeps the old order and appends": true,
+ "install-app crm on the used site: exit": 0,
+ "list-apps after install": "{\n \"one.localhost\": [\n  \"frappe\",\n  \"trialapp\",\n  \"crm\"\n ],\n \"two.localhost\": [\n  \"frappe\",\n  \"trialapp\"\n ]\n}",
+ "remove-app crm: exit": 1,
+ "remove-app crm: names the used site": true,
+ "remove-app crm: names the unused site": false,
+ "remove-app crm: report": [
+  "Checking if app installed on active sites...",
+  "rbench: Cannot remove, app is installed on site: one.localhost. Nothing was removed."
+ ],
+ "code, apps.txt and packages unchanged": true,
+ "fingerprint": {
+  "crm_head": "77a694a4e0c6820781923654da9b48237ec53b96",
+  "crm_status": "",
+  "crm_files": "70e52681674a7128252fb7cb73f195980e50a58f952ba6aabddc48dfd01c50f3",
+  "crm_file_count": 1467,
+  "apps_txt": "frappe\ntrialapp\ncrm",
+  "freeze": "504931640255fb8ec3597732440367571d559579a10d748cb3cf5f9226503aba"
+ },
+ "undone: apps.txt as before": true
+}

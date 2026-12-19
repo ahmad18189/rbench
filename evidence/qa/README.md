@@ -8,6 +8,10 @@ is refused if a JSON output holds a secret value.
 
 | Folder | Requirements | Result |
 |---|---|---|
+| [cli-03](cli-03) | CLI-03 | the helper's modes directly and through both tools: 198/198 commands the same (11/11) |
+| [env-02](env-02) | ENV-02 | `self adopt` on a copied bench with seven planted blockers: all reported, inputs unchanged (10/10) |
+| [env-03](env-03) | ENV-03 | CRM on one of two sites: removal refused with the site named, code unchanged; same as stock (9/9, 14/14) |
+| [env-05-serve](env-05-serve) | ENV-05 | the five frontends served from a cold cache, every file and import with the manifest's digest (23/23) |
 | [env-04](env-04) | ENV-04 | 231/231 packages and wheel tags as the baseline; incompatible wheels fail alike and change nothing (9/9) |
 | [env-06](env-06) | ENV-06 | rbench: all reads parsed and every key kept in both files; stock Bench: 2 half-written reads of `common_site_config.json` in 2,231 |
 | [pair-b](pair-b) | CLI-01, 02, 03, 04, 06 | 28 of 31 cases the same as stock; the 3 others are documented differences (`docs/cli-differences.md`) |
