@@ -106,6 +106,8 @@ these commands.
 | A command that is not supported | | refused with the reason, never passed on silently |
 | Mistyped site or option | Python error | a "did you mean" hint |
 | Health of the bench itself | | `rbench self doctor` |
+| Two programs changing the config at once | a reader can see half a file (seen 2 times in 2,231 reads) | locked and replaced in one step; never seen half written |
+| `init` on a folder that already has a bench | prints an error, exits 0 | the same error, exits 1, so scripts see the failure |
 
 The Bench column comes from reading the Bench 5.31.1 source. Every difference, with its reason, is
 in [docs/cli-differences.md](docs/cli-differences.md). Colours, banner and tagline can be changed:
@@ -113,20 +115,34 @@ see [Change how it looks](docs/manual.md#change-how-it-looks) in the manual.
 
 ## Status
 
-**A preview for test machines. Do not put it near production.** Nothing is qualified yet: results
-below are single runs, mostly on Linux arm64 in Docker, with no outside review.
+**A preview for test machines. Do not put it near production.** The results below are single
+runs on Linux arm64 in Docker. The ones marked passed were compared with stock Bench, recorded
+with every input and output, and signed off by the project owner; nobody outside the project has
+reviewed them yet.
+
+**The G1 gate** (the first of the SRS's release gates) is not closed. 12 of its 23 requirements
+have passed:
+
+| | Requirements |
+| --- | --- |
+| Passed | CLI-01, CLI-02, CLI-04, CLI-05, CLI-06 (the command line), ENV-01, ENV-04, ENV-06 (benches, packages, config), BOT-01, BOT-02, BOT-04, BOT-06 (creating a site, in RFrappe) |
+| Still to compare | CLI-03 (calling Frappe's helper directly), ENV-02 (adopting an existing bench), ENV-03 (an app on one of two sites), ENV-05 (assets in a browser) |
+| Needs the new framework's runtime | BOT-03, BOT-05, ARC-01 to ARC-06 |
+
+Each result, with its run record, is in [requirements/g1-results.md](requirements/g1-results.md)
+and [evidence/qa](evidence/qa/README.md).
 
 | Area | Result so far |
 | --- | --- |
 | Bench's own commands | 35 of 39 run; `install`, `renew-lets-encrypt`, `download-translations` and `src` are refused with a reason. `setup` has 11 of 24 subcommands; the other 13 are refused: 10 need root, and `env`, `socketio` and `manager` are not built yet |
 | Framework and app commands | handed to Frappe unchanged; help matched stock Bench for all 99. Of 38 cases run on an ERPNext site, 32 were identical, 2 differed only in a memory address, and 4 were compared on exit status alone |
-| `init` and `get-app` | every Bench option is accepted. The bench matched stock Bench on what was compared (layout, five generated files, git state, Python packages), not on every file. Of 46 steps run with the eleven extra options, 31 were the same and 15 differ on purpose, where stock Bench prompts or breaks |
+| `init` and `get-app` | every Bench option is accepted. The bench matched stock Bench on what was compared (layout, permissions, five generated files, git state, Python packages, and each tool opening the other's bench), not on every file. Of 46 steps run with the eleven extra options, 31 were the same and 15 differ on purpose, where stock Bench prompts or breaks |
 | `start`, `restart` | an ERPNext site ran and answered the same probes as under `bench start` |
 | `update` | journal, resume and rollback: 29 of 29 checks on two sites; 21 of 21 on a site with ERPNext, CRM and HRMS, including restore after a failed migration |
 | ERPNext, CRM and HRMS together | installed and started with `rbench` only; one record saved per app. No business flows tested |
 | Linux x86-64 | emulated, and only the runs that need no database |
 | Production setup | generated files match stock Bench; not run end to end on a server |
-| Tests | 107 unit and integration tests pass |
+| Tests | 103 unit and integration tests pass |
 
 The full account, with the evidence for each line, is in [docs/status.md](docs/status.md). The
 pinned versions (Bench 5.31.1, Frappe 16.66.0, ERPNext 16.63.0, CRM 16.9.0, HRMS 16.60.3) and two
