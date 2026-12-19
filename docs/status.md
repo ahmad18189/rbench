@@ -50,8 +50,9 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   log, the Single settings with their defaults, the users and basic records of `after_install`,
   and the installed-apps record, Flow's tools, scheduled jobs and dashboards. Every table of a
   Rust-built Frappe database now has as many rows as a stock install's, and every compared row
-  is identical. Left for M4: the site files (BOT-01) and building a whole site with Rust that
-  Desk signs in to. The rest of the initial records and
+  is identical. Site creation (BOT-01) is done as well: `frappe-new-site` makes the
+  folders, config, encryption key, database and database user. Left for M4: building a whole
+  site with Rust that Desk signs in to (the G1 exit check). The rest of the initial records and
   the site files come next.
 - The prototype (decision 0001) runs on mysqlclient, Frappe 16's default driver, and on PyMySQL:
   the probes pass on both, and 28 query cases through stock `frappe.db.sql` and the prototype give
