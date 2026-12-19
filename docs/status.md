@@ -35,6 +35,9 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   cold rebuild of the four apps with no network finished, all four application frontends were
   whole, and all 536 compared files matched the stock online build. Not checked in a browser. See
   [evidence/env-05](../evidence/env-05/README.md).
+- The prototype (decision 0001) runs on mysqlclient, Frappe 16's default driver, and on PyMySQL:
+  the probes pass on both, and 28 query cases through stock `frappe.db.sql` and the prototype give
+  the same values, types and errors on each driver. See [evidence/m3-2](../evidence/m3-2/README.md).
 - Symbol ledger (PY-01, static part): 1,061 server-side names the three apps use from `frappe`,
   each resolved in stock Frappe 16.66.0 with its type, defining module, signature and size; 117
   hooks with their readers; 63 browser RPC paths. The definitions named directly come to 32,461

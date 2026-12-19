@@ -1,0 +1,30 @@
+#!/bin/bash
+# M3.2 comparison: the same queries through stock Frappe 16 and the prototype, on both drivers.
+set -e
+cd /tmp
+O=/benches/m32; mkdir -p $O
+cfg=/benches/baseline/b/sites/trace.localhost/site_config.json
+cp $cfg $O/site_config.bak
+restore() { cp $O/site_config.bak $cfg; }
+trap restore EXIT
+run() {  # driver flag, label
+  python3 -c "import json,sys; p=sys.argv[1]; c=json.load(open(sys.argv[3])); c['use_mysqlclient']=int(sys.argv[2]); json.dump(c,open(p,'w'),indent=1)" $cfg $1 $O/site_config.bak
+  /benches/baseline/b/env/bin/python /workspace/tools/m32-driver-cases.py trace.localhost /benches/baseline/b/sites $O/stock-$2.json 2>/dev/null
+  /target/venv/bin/python /workspace/tools/m32-driver-cases.py trace.localhost /benches/baseline/b/sites $O/prototype-$2.json
+}
+run 1 mysqlclient
+run 0 pymysql
+restore
+python3 - <<'PY'
+import json
+lines=[]
+for label in ("mysqlclient","pymysql"):
+    s=json.load(open(f"/benches/m32/stock-{label}.json")); p=json.load(open(f"/benches/m32/prototype-{label}.json"))
+    lines.append(f"{label}: stock {s['database']} over {s['driver']}; prototype {p['database']}")
+    diff=[]
+    for a,b in zip(s["cases"],p["cases"]):
+        x={k:v for k,v in a.items() if k!="query"}; y={k:v for k,v in b.items() if k!="query"}
+        if x!=y: diff.append(f"  differs: {a['case']}: stock {json.dumps(x,ensure_ascii=False)} prototype {json.dumps(y,ensure_ascii=False)}")
+    lines.append(f"  {len(s['cases'])-len(diff)} of {len(s['cases'])} cases the same"); lines+=diff
+open("/benches/m32/summary.txt","w").write("\n".join(lines)+"\n"); print("\n".join(lines))
+PY
