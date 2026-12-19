@@ -32,12 +32,12 @@ ASSUMPTIONS = {
 	# The traced run is a lower bound. The upper scope is all of Frappe's Python outside tests
 	# and patches; the real surface lies between.
 	"days_per_month": 21,
-	# Scenario "declared reuse": stock Python outside the core is reused openly, listed in the M3.4
-	# inventory with origin and licence, and adapted to the new core instead of rewritten. Only an
-	# owner decision makes this allowed (SRS p.4 permits declared "small support modules"; a hidden
-	# copy fails). Adapted stock lines per engineer-day:
-	"core_prefixes": ("frappe/model/", "frappe/__init__.py"),
-	"adapted_lines_per_day": (100, 200),
+	# The chosen plan (owner decisions D8 and D9, 19 Dec 2026): all of Frappe is rebuilt in Rust,
+	# with a thin Python layer only where the apps import or subclass it (the `frappe` modules they
+	# import and the Document class they subclass). The layer is sized as a share of the lines of
+	# the definitions the apps name directly (32,467, evidence/py-01), at the Python rate.
+	"named_definition_lines": 32467,
+	"python_layer_share": (0.10, 0.20),
 }
 
 
@@ -79,24 +79,22 @@ out = ["Assumptions:"]
 for key, value in ASSUMPTIONS.items():
 	out.append(f"  {key}: {value if key != 'rust_prefixes' else ', '.join(value)}")
 out.append("")
+out.append("earlier plan, Rust kernels and fresh Python (not chosen):")
 for label, rows in (("traced surface (lower bound)", traced), ("all Frappe Python outside tests and patches (upper scope)", everything)):
 	rust, python = split(rows)
 	low, high = months(rust, python, slow=False), months(rust, python, slow=True)
 	out.append(f"{label}: {rust + python} lines; Rust kernels {rust}, fresh Python {python}")
 	out.append(f"  engineer-months: {low:.0f} to {high:.0f}")
-rust, python = split(traced)
-core = sum(lines for path, lines in traced if owner(path) == "python" and path.startswith(ASSUMPTIONS["core_prefixes"]))
-core += round(dict(traced).get("frappe/model/document.py", 0) * (1 - ASSUMPTIONS["document_rust_share"]))
-adapted = python - core
-
-
-def reuse_months(slow):
+def all_rust_months(lines, slow):
 	i = 0 if slow else 1
-	days = rust / ASSUMPTIONS["rust_lines_per_day"][i] + core / ASSUMPTIONS["python_lines_per_day"][i]
-	days += adapted / ASSUMPTIONS["adapted_lines_per_day"][i]
+	layer = ASSUMPTIONS["named_definition_lines"] * ASSUMPTIONS["python_layer_share"][1 if slow else 0]
+	days = lines / ASSUMPTIONS["rust_lines_per_day"][i] + layer / ASSUMPTIONS["python_lines_per_day"][i]
 	return days * (1 + ASSUMPTIONS["overhead"][1 if slow else 0]) / ASSUMPTIONS["days_per_month"]
 
 
-out.append(f"declared reuse, traced surface: Rust kernels {rust}, fresh core Python {core}, adapted stock Python {adapted}")
-out.append(f"  engineer-months: {reuse_months(False):.0f} to {reuse_months(True):.0f}")
+out.append("")
+out.append("chosen plan, all of Frappe in Rust with a thin Python layer (D8, D9):")
+for label, rows in (("traced surface (lower bound)", traced), ("all Frappe Python outside tests and patches (upper scope)", everything)):
+	lines = sum(l for _, l in rows)
+	out.append(f"  {label}: {lines} lines in Rust; engineer-months {all_rust_months(lines, False):.0f} to {all_rust_months(lines, True):.0f}")
 print("\n".join(out))

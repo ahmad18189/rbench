@@ -35,11 +35,12 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   cold rebuild of the four apps with no network finished, all four application frontends were
   whole, and all 536 compared files matched the stock online build. Not checked in a browser. See
   [evidence/env-05](../evidence/env-05/README.md).
-- M3 (size of the framework work) is done. The document lifecycle stays a Python class with its
-  step order in Python and its decisions in Rust kernels ([decision 0002](decisions/0002-document-lifecycle-ownership.md)).
-  The replacement rewrites Frappe's Python and reuses its client, templates and data as they are
-  ([inventory](../evidence/m3-4/README.md)). The estimate is 113 to 267 engineer-months for the
-  traced surface, or 64 to 152 if stock Python outside the core may be reused openly
+- M3 (size of the framework work) is done. By the owner's decisions, all of Frappe is rebuilt in
+  Rust with a thin Python layer where the apps import or subclass it, and Rust owns the order of
+  the document steps, calling each back through the Python object so app overrides still run
+  ([decision 0002](decisions/0002-document-lifecycle-ownership.md)). Frappe's client, templates and
+  data are reused as they are ([inventory](../evidence/m3-4/README.md)). The estimate is 191 to 460
+  engineer-months for the traced surface, 423 to 1,011 for all of Frappe
   ([estimate](../evidence/m3-5/README.md)).
 - The prototype (decision 0001) runs on mysqlclient, Frappe 16's default driver, and on PyMySQL:
   the probes pass on both, and 28 query cases through stock `frappe.db.sql` and the prototype give
