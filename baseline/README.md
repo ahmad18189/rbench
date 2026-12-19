@@ -81,7 +81,7 @@ Things stock software does at the pinned commits that a comparison must expect. 
 ## Inventories
 
 - `frappe-symbols.csv`: the first pass, Python only (`tools/symbol-inventory`). Superseded by the
-  symbol ledger in [evidence/py-01](../evidence/py-01/README.md), which adds hooks, strings,
+  symbol ledger in [evidence/py-01 in RFrappe](https://github.com/ahmad18189/rfrappe/blob/main/evidence/py-01/README.md), which adds hooks, strings,
   templates and browser RPC and resolves each name in stock Frappe.
 - Commands: the 99 framework and app commands and Bench's 39 are listed in `evidence/pair-b-all`.
 

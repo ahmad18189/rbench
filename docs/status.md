@@ -35,16 +35,18 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   cold rebuild of the four apps with no network finished, all four application frontends were
   whole, and all 536 compared files matched the stock online build. Not checked in a browser. See
   [evidence/env-05](../evidence/env-05/README.md).
+- The framework work below moved to its own repo, [RFrappe](https://github.com/ahmad18189/rfrappe), on 2026-12-19, with its
+  history; the evidence links point there.
 - M3 (size of the framework work) is done. By the owner's decisions, all of Frappe is rebuilt in
   Rust with a thin Python layer where the apps import or subclass it, and Rust owns the order of
   the document steps, calling each back through the Python object so app overrides still run
-  ([decision 0002](decisions/0002-document-lifecycle-ownership.md)). Frappe's client, templates and
-  data are reused as they are ([inventory](../evidence/m3-4/README.md)). The estimate is 191 to 460
+  ([decision 0002](https://github.com/ahmad18189/rfrappe/blob/main/docs/decisions/0002-document-lifecycle-ownership.md)). Frappe's client, templates and
+  data are reused as they are ([inventory](https://github.com/ahmad18189/rfrappe/blob/main/evidence/m3-4/README.md)). The estimate is 191 to 460
   engineer-months for the traced surface, 423 to 1,011 for all of Frappe
-  ([estimate](../evidence/m3-5/README.md)).
-- M4 (empty site) has started. Frappe's core schema is now built in Rust: on an empty database
+  ([estimate](https://github.com/ahmad18189/rfrappe/blob/main/evidence/m3-5/README.md)).
+- M4 (empty site) is done. Frappe's core schema is now built in Rust: on an empty database
   the new code makes the same 293 tables as a stock install, with no differences, and the same
-  4,591 metadata rows ([evidence](../evidence/m4/README.md)). It also imports a changed DocType
+  4,591 metadata rows ([evidence](https://github.com/ahmad18189/rfrappe/blob/main/evidence/m4/README.md)). It also imports a changed DocType
   file the way `migrate` does. All five parts of the initial records are done too: the 89 record
   files in Frappe's modules and the 29 Roles, the countries, currencies, languages and patch
   log, the Single settings with their defaults, the users and basic records of `after_install`,
@@ -54,11 +56,10 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   folders, config, encryption key, database and database user. M4's exit check passed too: a site
   created and built by Rust, served by stock Frappe, signs in, completes setup and boots into
   Desk as a stock site does. For the G1 gate, BOT-05, BOT-06, the ARC and ENV requirements and
-  the BOT-02 and BOT-03 verification cases are still to do. The rest of the initial records and
-  the site files come next.
+  the BOT-02 and BOT-03 verification cases are still to do.
 - The prototype (decision 0001) runs on mysqlclient, Frappe 16's default driver, and on PyMySQL:
   the probes pass on both, and 28 query cases through stock `frappe.db.sql` and the prototype give
-  the same values, types and errors on each driver. See [evidence/m3-2](../evidence/m3-2/README.md).
+  the same values, types and errors on each driver. See [evidence/m3-2](https://github.com/ahmad18189/rfrappe/blob/main/evidence/m3-2/README.md).
 - Symbol ledger (PY-01, static part): 1,061 server-side names the three apps use from `frappe`,
   each resolved in stock Frappe 16.66.0 with its type, defining module, signature and size; 117
   hooks with their readers; 63 browser RPC paths. The definitions named directly come to 32,461
@@ -66,7 +67,7 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   use does not hit, is missing from Frappe itself (a defect of the reference). A traced run of install, two
   migrates, 22 web requests, 116 scheduled jobs, the worker and 165 app tests shows 3,948 Frappe
   functions running, 87,398 lines, 45% of Frappe outside tests and patches. See
-  [evidence/py-01](../evidence/py-01/README.md) and [its runtime part](../evidence/py-01/runtime/README.md).
+  [evidence/py-01](https://github.com/ahmad18189/rfrappe/blob/main/evidence/py-01/README.md) and [its runtime part](https://github.com/ahmad18189/rfrappe/blob/main/evidence/py-01/runtime/README.md).
 - `rbench self adopt` (ENV-02) inspects an existing bench without changing it and lists what would
   block rbench. Covered by a test that compares every file before and after; tried on the four-app
   bench. Not yet tried on a bench that stock Bench has run in production.
@@ -159,7 +160,7 @@ What exists is the start of the first engineering milestone (SRS p.31), CLI side
 - the shared operation record, with secret option values redacted (SRS p.3)
 
 There is also a prototype of the framework side, built to test decision
-[0001](decisions/0001-http-and-worker-hosting.md): a Rust extension module (`frappe._core`)
+[0001](https://github.com/ahmad18189/rfrappe/blob/main/docs/decisions/0001-http-and-worker-hosting.md): a Rust extension module (`frappe._core`)
 inside a minimal `frappe` Python package. It proves a re-entrant controller save in one Rust-owned
 transaction and 12 related probes against a real MariaDB (13 of 13 recorded as passing in the
 decision record, one run, Linux arm64). Rust decides the order of steps and owns the transaction

@@ -141,9 +141,8 @@ cargo test --workspace
 ```
 
 Layout, Docker setup, the requirement gates and open decisions are in
-[docs/development.md](docs/development.md). This is also the start of a larger experiment, a Rust
-core for the Frappe framework; so far that is a prototype only, described in
-[docs/status.md](docs/status.md).
+[docs/development.md](docs/development.md). The Rust framework that runs under it is a separate
+project, [RFrappe](https://github.com/ahmad18189/rfrappe) (beta); [docs/status.md](docs/status.md) says where both stand.
 
 ## Licence
 

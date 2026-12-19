@@ -527,7 +527,7 @@ writes them. Not every file in a bench was compared.
 
 - [Project README](../README.md), [status in detail](status.md), [working on rbench](development.md).
 - [Differences from Bench](cli-differences.md): every place `rbench` behaves differently, and why.
-- [Decision 0001](decisions/0001-http-and-worker-hosting.md): how the Rust core will sit inside Frappe's Python workers.
+- [Decision 0001](https://github.com/ahmad18189/rfrappe/blob/main/docs/decisions/0001-http-and-worker-hosting.md): how the Rust core will sit inside Frappe's Python workers.
 - The [requirements register](../requirements/register.csv). The specification it refers to is not
   published here.
 - Evidence: [handing commands to Frappe](../evidence/pair-b/README.md),

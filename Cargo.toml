@@ -4,8 +4,6 @@ members = [
     "crates/bench-protocol",
     "crates/bench-workspace",
     "crates/rbench",
-    "crates/frappe-core",
-    "crates/frappe-py",
 ]
 
 [workspace.package]
