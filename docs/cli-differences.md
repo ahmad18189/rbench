@@ -88,7 +88,8 @@ Bench's `setup` group has 24 subcommands; `rbench` has 11 (`supervisor`, `nginx`
 | `setup requirements --dev`, `setup env`, `setup socketio`, `setup manager` | implemented | refused, exit 2 | Not implemented |
 | `setup sudoers`, `fonts`, `firewall`, `ssh-port`, `fail2ban`, `lets-encrypt`, `wildcard-ssl`, `systemd`, `role`, `reload-nginx` | implemented, with sudo | refused, exit 2 | Need root; rbench never calls sudo |
 | Hints | none | extra `rbench: hint:` lines on stderr when stderr is a terminal (`RBENCH_HINTS=1`/`0` forces it) | Guidance for operators; piped and scripted output is unchanged |
-| `--help`, `--version` | Bench's own text | rbench's own text | Identifies the implementation |
+| `--help`, `--version` | Bench's own text | rbench's own text; `--version` shows rbench's version and the Bench version it targets on separate lines | Identifies the implementation (SRS CLI-01); command help, `version` and the framework's help are unchanged (`evidence/qa/pair-b`) |
+| A framework command (`--site X list-apps`, `migrate`) outside any bench | prints `WARN: Command not being executed in bench directory` on stdout, then fails on its own options (`No such option: --site`), exit 2 | refused on stderr, naming the folder and what a bench needs, exit 1 | SRS CLI-01 asks for an actionable failure; nothing is run (`evidence/qa/pair-b`, cases `outside-*`) |
 
 ## Commands rbench adds under `self`
 
