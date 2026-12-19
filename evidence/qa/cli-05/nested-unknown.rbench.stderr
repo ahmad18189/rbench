@@ -1,0 +1,4 @@
+Usage: bench  fix-group [OPTIONS] COMMAND [ARGS]...
+Try 'bench  fix-group --help' for help.
+
+Error: No such command 'nope'.

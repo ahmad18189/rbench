@@ -1,0 +1,7 @@
+Usage: bench  fix-hello [OPTIONS] NAME
+
+  Say hello.
+
+Options:
+  --shout
+  --help   Show this message and exit.

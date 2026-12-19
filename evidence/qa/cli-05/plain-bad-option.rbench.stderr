@@ -1,0 +1,4 @@
+Usage: bench  fix-hello [OPTIONS] NAME
+Try 'bench  fix-hello --help' for help.
+
+Error: No such option '--nope'.
