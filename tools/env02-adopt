@@ -43,7 +43,8 @@ def sh(*argv, cwd=None):
 
 if os.path.exists(clone):
 	shutil.rmtree(clone)
-shutil.copytree(a.source, clone, symlinks=True)
+# cp -a keeps modes, links and special files such as the flow server's socket.
+subprocess.run(["cp", "-a", a.source.rstrip("/"), clone], check=True)
 
 # The planted blockers.
 erp = os.path.join(clone, "apps/erpnext")
