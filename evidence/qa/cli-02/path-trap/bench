@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "bench $*" >> "/workspace/evidence/qa/cli-02/path-trap.log"
+exit 99

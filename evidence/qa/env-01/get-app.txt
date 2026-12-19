@@ -1,0 +1,261 @@
+## stock exit=0 argv=["get-app", "--branch", "version-16", "file:///benches/mirrors/erpnext", "--skip-assets"]
+### stdout
+Getting erpnext
+$ git clone file:///benches/mirrors/erpnext --branch version-16 --depth 1 --origin upstream
+Ignoring dependencies of file:///benches/mirrors/erpnext. To install dependencies use --resolve-deps
+Installing erpnext
+$ uv pip install --quiet -e <ROOT>/b/apps/erpnext  --python <ROOT>/b/env/bin/python
+$ yarn install --check-files
+yarn install v1.22.22
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+$ cd banking && yarn install && cd ../islands && yarn install
+yarn install v1.22.22
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+Done in <T>s.
+yarn install v1.22.22
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+success Saved lockfile.
+$ patch-package --patch-dir node_modules/@framework/ui/patches
+patch-package 8.0.1
+Applying patches...
+reka-ui@2.10.1 ✔
+Done in <T>s.
+Done in <T>s.
+$ supervisorctl restart frappe:
+unix:///var/run/supervisor.sock no such file
+WARN: restarting supervisor group `frappe:` failed. Use `bench restart` to retry.
+
+### stderr
+Cloning into 'erpnext'...
+Updating files:  19% (1149/5826)
+Updating files:  20% (1166/5826)
+Updating files:  21% (1224/5826)
+Updating files:  22% (1282/5826)
+Updating files:  23% (1340/5826)
+Updating files:  24% (1399/5826)
+Updating files:  25% (1457/5826)
+Updating files:  26% (1515/5826)
+Updating files:  27% (1574/5826)
+Updating files:  28% (1632/5826)
+Updating files:  29% (1690/5826)
+Updating files:  30% (1748/5826)
+Updating files:  31% (1807/5826)
+Updating files:  32% (1865/5826)
+Updating files:  33% (1923/5826)
+Updating files:  34% (1981/5826)
+Updating files:  35% (2040/5826)
+Updating files:  36% (2098/5826)
+Updating files:  37% (2156/5826)
+Updating files:  38% (2214/5826)
+Updating files:  39% (2273/5826)
+Updating files:  40% (2331/5826)
+Updating files:  40% (2373/5826)
+Updating files:  41% (2389/5826)
+Updating files:  41% (2432/5826)
+Updating files:  41% (2446/5826)
+Updating files:  42% (2447/5826)
+Updating files:  42% (2459/5826)
+Updating files:  43% (2506/5826)
+Updating files:  44% (2564/5826)
+Updating files:  45% (2622/5826)
+Updating files:  46% (2680/5826)
+Updating files:  46% (2737/5826)
+Updating files:  47% (2739/5826)
+Updating files:  48% (2797/5826)
+Updating files:  49% (2855/5826)
+Updating files:  50% (2913/5826)
+Updating files:  51% (2972/5826)
+Updating files:  52% (3030/5826)
+Updating files:  53% (3088/5826)
+Updating files:  54% (3147/5826)
+Updating files:  55% (3205/5826)
+Updating files:  56% (3263/5826)
+Updating files:  57% (3321/5826)
+Updating files:  58% (3380/5826)
+Updating files:  59% (3438/5826)
+Updating files:  60% (3496/5826)
+Updating files:  61% (3554/5826)
+Updating files:  62% (3613/5826)
+Updating files:  63% (3671/5826)
+Updating files:  64% (3729/5826)
+Updating files:  65% (3787/5826)
+Updating files:  65% (3809/5826)
+Updating files:  66% (3846/5826)
+Updating files:  67% (3904/5826)
+Updating files:  68% (3962/5826)
+Updating files:  69% (4020/5826)
+Updating files:  70% (4079/5826)
+Updating files:  71% (4137/5826)
+Updating files:  71% (4147/5826)
+Updating files:  72% (4195/5826)
+Updating files:  73% (4253/5826)
+Updating files:  74% (4312/5826)
+Updating files:  75% (4370/5826)
+Updating files:  76% (4428/5826)
+Updating files:  77% (4487/5826)
+Updating files:  78% (4545/5826)
+Updating files:  79% (4603/5826)
+Updating files:  80% (4661/5826)
+Updating files:  81% (4720/5826)
+Updating files:  82% (4778/5826)
+Updating files:  83% (4836/5826)
+Updating files:  84% (4894/5826)
+Updating files:  85% (4953/5826)
+Updating files:  86% (5011/5826)
+Updating files:  87% (5069/5826)
+Updating files:  87% (5093/5826)
+Updating files:  88% (5127/5826)
+Updating files:  89% (5186/5826)
+Updating files:  90% (5244/5826)
+Updating files:  91% (5302/5826)
+Updating files:  92% (5360/5826)
+Updating files:  93% (5419/5826)
+Updating files:  94% (5477/5826)
+Updating files:  95% (5535/5826)
+Updating files:  96% (5593/5826)
+Updating files:  97% (5652/5826)
+Updating files:  98% (5710/5826)
+Updating files:  99% (5768/5826)
+Updating files: 100% (5826/5826)
+Updating files: 100% (5826/5826), done.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning @framework/ui > @vue-flow/core@1.48.2: This package moved to a new home. Please use @xyflow/vue from now on https://vueflow.dev/learn/troubleshooting/migrate-to-v2
+INFO: A newer version of bench is available: 5.31.1 → 5.32.0
+
+## rbench exit=0 argv=["get-app", "--branch", "version-16", "file:///benches/mirrors/erpnext", "--skip-assets"]
+### stdout
+Getting erpnext
+$ git clone file:///benches/mirrors/erpnext --branch version-16 --depth 1 --origin upstream
+Ignoring dependencies of file:///benches/mirrors/erpnext. To install dependencies use --resolve-deps
+Installing erpnext
+$ uv pip install --quiet -e <ROOT>/b/apps/erpnext  --python <ROOT>/b/env/bin/python
+$ yarn install --check-files
+yarn install v1.22.22
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+$ cd banking && yarn install && cd ../islands && yarn install
+yarn install v1.22.22
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+Done in <T>s.
+yarn install v1.22.22
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+success Saved lockfile.
+$ patch-package --patch-dir node_modules/@framework/ui/patches
+patch-package 8.0.1
+Applying patches...
+reka-ui@2.10.1 ✔
+Done in <T>s.
+Done in <T>s.
+
+### stderr
+Cloning into 'erpnext'...
+Updating files:  34% (2036/5826)
+Updating files:  35% (2040/5826)
+Updating files:  36% (2098/5826)
+Updating files:  37% (2156/5826)
+Updating files:  38% (2214/5826)
+Updating files:  39% (2273/5826)
+Updating files:  40% (2331/5826)
+Updating files:  41% (2389/5826)
+Updating files:  41% (2433/5826)
+Updating files:  41% (2446/5826)
+Updating files:  42% (2447/5826)
+Updating files:  42% (2458/5826)
+Updating files:  43% (2506/5826)
+Updating files:  44% (2564/5826)
+Updating files:  45% (2622/5826)
+Updating files:  46% (2680/5826)
+Updating files:  47% (2739/5826)
+Updating files:  48% (2797/5826)
+Updating files:  49% (2855/5826)
+Updating files:  50% (2913/5826)
+Updating files:  51% (2972/5826)
+Updating files:  52% (3030/5826)
+Updating files:  53% (3088/5826)
+Updating files:  54% (3147/5826)
+Updating files:  55% (3205/5826)
+Updating files:  56% (3263/5826)
+Updating files:  57% (3321/5826)
+Updating files:  58% (3380/5826)
+Updating files:  59% (3438/5826)
+Updating files:  60% (3496/5826)
+Updating files:  61% (3554/5826)
+Updating files:  62% (3613/5826)
+Updating files:  63% (3671/5826)
+Updating files:  64% (3729/5826)
+Updating files:  65% (3787/5826)
+Updating files:  66% (3846/5826)
+Updating files:  67% (3904/5826)
+Updating files:  68% (3962/5826)
+Updating files:  69% (4020/5826)
+Updating files:  70% (4079/5826)
+Updating files:  71% (4137/5826)
+Updating files:  72% (4195/5826)
+Updating files:  73% (4253/5826)
+Updating files:  74% (4312/5826)
+Updating files:  75% (4370/5826)
+Updating files:  76% (4428/5826)
+Updating files:  77% (4487/5826)
+Updating files:  78% (4545/5826)
+Updating files:  78% (4549/5826)
+Updating files:  79% (4603/5826)
+Updating files:  80% (4661/5826)
+Updating files:  81% (4720/5826)
+Updating files:  82% (4778/5826)
+Updating files:  83% (4836/5826)
+Updating files:  84% (4894/5826)
+Updating files:  85% (4953/5826)
+Updating files:  86% (5011/5826)
+Updating files:  87% (5069/5826)
+Updating files:  88% (5127/5826)
+Updating files:  89% (5186/5826)
+Updating files:  90% (5244/5826)
+Updating files:  91% (5302/5826)
+Updating files:  92% (5360/5826)
+Updating files:  93% (5419/5826)
+Updating files:  94% (5477/5826)
+Updating files:  95% (5535/5826)
+Updating files:  96% (5593/5826)
+Updating files:  97% (5652/5826)
+Updating files:  98% (5710/5826)
+Updating files:  99% (5768/5826)
+Updating files: 100% (5826/5826)
+Updating files: 100% (5826/5826), done.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning Workspaces can only be enabled in private projects.
+warning @framework/ui > @vue-flow/core@1.48.2: This package moved to a new home. Please use @xyflow/vue from now on https://vueflow.dev/learn/troubleshooting/migrate-to-v2
+

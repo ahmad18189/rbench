@@ -1,0 +1,18 @@
+init           exit 0/0  stdout=DIFF  stderr=DIFF
+get-app        exit 0/0  stdout=DIFF  stderr=DIFF
+get-app-again  exit 1/1  stdout=DIFF  stderr=DIFF
+init-existing  exit 0/1  stdout=DIFF  stderr=DIFF
+list-apps      exit 0/0  stdout=same  stderr=same
+state stock opens both benches alike   same
+state rbench opens both benches alike  same
+state layout                           same
+state permissions                      same
+state python_packages                  same
+state python_version                   same
+state Procfile                         same
+state patches.txt                      same
+state sites/apps.txt                   same
+state sites/apps.json                  same
+state sites/common_site_config.json    same
+state apps/erpnext                     same
+state apps/frappe                      same

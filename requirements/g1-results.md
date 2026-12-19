@@ -18,10 +18,10 @@ container. The SRS profile is x86-64; whether arm64 runs count is an owner decis
 | Result | IDs |
 |---|---|
 | Passed, signed off by the owner 2026-12-19, manifest below | BOT-01, BOT-02, BOT-04, BOT-06 |
-| Candidate with a QA-04 record, awaiting sign-off | CLI-01, CLI-04, CLI-05, CLI-06, ENV-06 |
+| Candidate with a QA-04 record, awaiting sign-off | CLI-01, CLI-02, CLI-04, CLI-05, CLI-06, ENV-01, ENV-06 |
 | Rerun in progress | ENV-04 |
-| Partial: named cases missing | CLI-03, ENV-01, ENV-05 |
-| Not met | CLI-02, ENV-02, ENV-03 |
+| Partial: named cases missing | CLI-03, ENV-05 |
+| Not met | ENV-02, ENV-03 |
 | Fails its check | BOT-03 |
 | Open: needs RFrappe's runtime (M5 to M8) | ARC-01, ARC-02, ARC-03, ARC-04, ARC-05, ARC-06, BOT-05 |
 
@@ -78,12 +78,12 @@ uncommitted tree and refuses to record secret values.
 | ID | Where it stands | Evidence |
 |---|---|---|
 | CLI-01 | **Candidate.** From the bench root, `sites/` and an app folder: the same as stock. Outside any bench, both refuse; rbench says why, and stock fails on an unrelated option error (documented in `docs/cli-differences.md`). `--version` shows the implementation and target versions on separate lines. | `qa/pair-b` |
-| CLI-02 | Not met: no trace yet of one owner, one execution and no recursion through PATH for `init`, `migrate` and a custom Click command. The operations log (`logs/rbench.operations.jsonl`) records the provider of each call; a trace case is to be written. | |
-| CLI-03 | Partial. `version`, the framework group's help and a site command's help are the same as stock; rbench's top-level help differs by design (documented). Missing: calls to `get-frappe-commands` and `get-frappe-help` from `sites/`, and a per-call record of which helper served the call. | `qa/pair-b` |
+| CLI-02 | **Candidate.** `init`, `migrate` and a custom Click command, through both tools with a PATH trap in front: neither tool reached `bench` or `rbench` on PATH; the custom command ran once, in the process that was started (both hand over with exec); `migrate` migrated the site once; rbench wrote one operations record per call, owner `replacement` for `init` and `reference` (the bench's frappe helper) for the other two. With its handoff counter at the limit rbench refuses and runs nothing. | `qa/cli-02` |
+| CLI-03 | Partial. `version`, the framework group's help and a site command's help are the same as stock; rbench's top-level help differs by design (documented). Each forwarded call's record now names the helper that served it (`reference` or `replacement`). Missing: calling `get-frappe-commands` and `get-frappe-help` directly from `sites/` and comparing the parsed discovery JSON. | `qa/pair-b`, `qa/cli-02` |
 | CLI-04 | **Candidate.** All 10 selector cases are the same as stock: `--site all`, `FRAPPE_SITE`, the flag over the variable, no selection, an unknown name, `default_site` alone, unknown, under `FRAPPE_SITE` and under `--site`, and `currentsite.txt`. The handler's Click context gets the same sites as stock when selectors conflict: `--site` over `FRAPPE_SITE` over `default_site`. | `qa/pair-b`, `qa/cli-05` |
 | CLI-05 | **Candidate.** 21 of 21 cases the same as stock: a nested command, the duplicate name in both app orders, a broken transitive import, the missing optional module, and the context options. | `qa/cli-05` |
 | CLI-06 | **Candidate.** The same as stock: real UTF-8 in argv, a shell script with quoting and UTF-8, a script that must not report success, redirected input to the console, a prompt answered "n" and one at end of input, an exception's exit status, and SIGINT to a running command (both exit 1, no process left). | `qa/pair-b`, `qa/cli-06-sigint` |
-| ENV-01 | Partial: file permissions and owners are not compared. Needs a fresh `init`, which needs PyPI. | `pair-b-ops` |
+| ENV-01 | **Candidate.** A bench built by stock Bench and one built by rbench with the same commands are the same on disk: layout, permissions (mode, owner, group), the five generated files, each app's commit, branch, remotes and files, and the Python packages. Each tool opens the other's bench alike. Printed output differs only where documented (`init` on an existing bench exits 1, no supervisor restart, no online update check) and in git's progress counter. | `qa/env-01` |
 | ENV-02 | Not met: no evidence beyond a unit test. | |
 | ENV-03 | Not met: the two-site CRM scenario ran on rbench only, with no dependency report. | |
 | ENV-04 | Rerun blocked: rebuilding the bench at the locked versions needs PyPI. The 2026-12-16 comparison (231/231) has no record. | `env-04` |

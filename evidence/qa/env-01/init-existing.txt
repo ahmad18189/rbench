@@ -1,0 +1,13 @@
+## stock exit=0 argv=["init", "b", "--skip-redis-config-generation", "--no-backups"]
+### stdout
+ERROR: Bench instance already exists at b
+
+### stderr
+INFO: A newer version of bench is available: 5.31.1 → 5.32.0
+
+## rbench exit=1 argv=["init", "b", "--skip-redis-config-generation", "--no-backups"]
+### stdout
+
+### stderr
+rbench: Bench instance already exists at <ROOT>/b
+

@@ -1,0 +1,7 @@
+stock  migrate  pass exit 0  pass no PATH recursion (trap not reached)  pass migrated the site once
+stock  custom   pass exit 0  pass no PATH recursion (trap not reached)  pass ran once  pass in the process that was started
+stock  init     pass exit 0  pass no PATH recursion (trap not reached)
+rbench migrate  pass exit 0  pass no PATH recursion (trap not reached)  pass migrated the site once  pass one record  pass owner reference at stage dispatched
+rbench custom   pass exit 0  pass no PATH recursion (trap not reached)  pass ran once  pass in the process that was started  pass one record  pass owner reference at stage dispatched
+rbench init     pass exit 0  pass no PATH recursion (trap not reached)  pass one record  pass owner replacement at stage finished
+rbench depth-limit pass refused  pass nothing ran  pass no record  pass no PATH recursion

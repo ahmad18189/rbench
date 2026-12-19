@@ -1,0 +1,161 @@
+{
+ "actor": "Claude (agent) in the dev container, for the owner",
+ "artifacts": "https://github.com/ahmad18189/rbench/tree/main/evidence/qa/cli-02",
+ "case": "T-CLI-02",
+ "diff": "summary.json",
+ "ended": "2026-12-19T18:17:51+00:00",
+ "exit_status": 0,
+ "fixture": "bench /benches/ref (Frappe 16.66.0), site trial.localhost, a fixture app with one Click command; init of a new bench from the Frappe mirror",
+ "invocation": {
+  "argv": [
+   "python3",
+   "tools/cli02-trace",
+   "--stock",
+   "/benches/.bench-cli/bin/bench",
+   "--rbench",
+   "/target/release/rbench",
+   "--bench",
+   "/benches/ref",
+   "--site",
+   "trial.localhost",
+   "--frappe",
+   "file:///benches/mirrors/frappe",
+   "--out",
+   "evidence/qa/cli-02"
+  ],
+  "cwd": "/workspace"
+ },
+ "outputs": {
+  "custom.rbench.txt": "cfe43af5e4705d7d78a12e0880f1afd2f1e9c70a7db7b083adf1181d5626a205",
+  "custom.stock.txt": "48305ff65cc1443d6fcce4cb27428b3b39264a9379787a8cc4278fac9ef29e34",
+  "depth-limit.rbench.txt": "5543cd328d7dfe5a04aa81779d09060c3cb18fb792e0936a311d9ef1a2880fbc",
+  "init.rbench.txt": "b3e736326edbfbc9ce2ad0aa9d374b4763d4618f379d150ff683bb3e6ba77936",
+  "init.stock.txt": "d5138e184ed3bf16de352b593a2bd7bc8ae5f6a990b5de09ce97c047cdab2cb2",
+  "migrate.rbench.txt": "5a1a0ef44c4458ba03a98daea1bd239aa258a652550544ab7f6f244bfb6e0eb8",
+  "migrate.stock.txt": "67c9188e5fa551a35ee304f37efa9495aaf8024d02fb494a350c020701588588",
+  "path-trap/bench": "26fb71a859d3d58f9d30a31ddf68cf05e2864ed5487db77fa3bc6e737f729695",
+  "path-trap/rbench": "da518576364ff392985e3be557d4bcf0cc20eceb08aee2d16aad9ce4da9113dd",
+  "qa-trace.pids": "a235fc9c3c6e84edd17fa157dd2a2ae2b54e7886a0d25106d11dcf5056fe28c2",
+  "run.txt": "24d9ae54857fdd6ed17dc6d7b6da8481756025d1daa6068f8f545c8e927afaa4",
+  "summary.json": "a171c9f98653d88e90335ac56414f346f539e02df79477bdd1c65b49d0c82dd4"
+ },
+ "pair": "B against A",
+ "reference": "stock Bench 5.31.1 (/benches/.bench-cli/bin/bench), recorded alongside",
+ "release": {
+  "baseline": {
+   "profile": {
+    "distribution": "Debian 13.8 (trixie)",
+    "gcc": "14.2.0",
+    "git": "2.47.3",
+    "images": {
+     "mariadb:11.8": "sha256:c4124d1afa875e47f2892edf26b482fa54f796e2f342d3717a04ca091a22a9bd",
+     "node:24-trixie-slim": "sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7",
+     "python:3.14-slim-trixie": "sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e",
+     "redis:7-alpine": "sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f",
+     "rust:1.100.1-slim-trixie": "sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578"
+    },
+    "locks": {
+     "javascript": "baseline/js-lock.json",
+     "python": "baseline/python-lock.txt",
+     "wheel_tags": "baseline/wheel-tags.txt"
+    },
+    "mariadb": "11.8.9",
+    "native_libraries": {
+     "libc6": "2.41-12+deb13u6",
+     "libffi8": "3.4.8-2",
+     "libmariadb-dev": "1:11.8.9+ds-0+deb13u1",
+     "libmariadb3": "1:11.8.9+ds-0+deb13u1",
+     "libssl3t64": "3.5.10-1~deb13u1",
+     "zlib1g": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+    },
+    "nginx": "1.26.3",
+    "node": "24.24.0",
+    "not_pinned": [
+     "Debian packages installed by apt in the image (versions recorded above for the libraries the apps link against, but apt is not pointed at a snapshot)",
+     "browser and fonts (none installed yet; needed from G3 for Desk checks)"
+    ],
+    "npm": "11.21.3",
+    "os": "linux-x86_64",
+    "os_note": "Runs recorded so far are linux-arm64 in Docker and linux-x86_64 under emulation; see baseline/README.md.",
+    "pkg_config": "1.8.1",
+    "python": "3.14.11",
+    "redis_server_in_image": "8.0.2",
+    "redis_service": "7.4.12",
+    "rust": "1.100.1",
+    "supervisor": "4.2.5",
+    "uv": "0.13.15",
+    "yarn": "1.22.22"
+   },
+   "repositories": {
+    "bench": {
+     "commit": "660bc2898500dc33828056c1228e5a1d538573b1",
+     "ref": "v5.31.1",
+     "role": "Reference CLI",
+     "url": "https://github.com/frappe/bench",
+     "version": "5.31.1"
+    },
+    "crm": {
+     "commit": "77a694a4e0c6820781923654da9b48237ec53b96",
+     "constraints": {
+      "frappe": ">=16.0.0,<17.0.0"
+     },
+     "ref": "version-16",
+     "role": "Application, used unchanged",
+     "url": "https://github.com/frappe/crm",
+     "version": "16.9.0"
+    },
+    "erpnext": {
+     "commit": "316a03a7b660b672b40f23c75c920128a924669e",
+     "constraints": {
+      "frappe": ">=16.60.0,<17.0.0"
+     },
+     "ref": "version-16",
+     "role": "Application, used unchanged",
+     "url": "https://github.com/frappe/erpnext",
+     "version": "16.63.0"
+    },
+    "frappe": {
+     "commit": "e3c5247fffaa20697c84d6acbda7e3d493c01d21",
+     "constraints": {
+      "python": "3.14.x"
+     },
+     "ref": "version-16",
+     "role": "Reference server",
+     "url": "https://github.com/frappe/frappe",
+     "version": "16.66.0"
+    },
+    "hrms": {
+     "commit": "5853ecbd9564134305cd8ea47323f2c273f4840a",
+     "constraints": {
+      "erpnext": ">=16.50.0,<17.0.0",
+      "frappe": ">=16.60.0,<17.0.0"
+     },
+     "ref": "version-16",
+     "role": "Application, used unchanged",
+     "url": "https://github.com/frappe/hrms",
+     "version": "16.60.3"
+    }
+   },
+   "reviewed": "2026-12-15",
+   "schema": 2,
+   "status": "frozen for linux-arm64 in Docker; candidate for linux-x86_64 (see baseline/README.md)"
+  },
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "platform": {
+   "machine": "aarch64",
+   "release": "6.10.14-linuxkit",
+   "system": "Linux"
+  },
+  "rbench_binary": {
+   "path": "/target/release/rbench",
+   "sha256": "3fbcbbbd865b50d287ab869aa1c8b9a720b226bb6f7fbc89b1e7869986aa7960",
+   "version": "rbench 0.1.1\ncompatibility target: bench 5.31.1"
+  },
+  "rbench_commit": "681d59528ac7db729b2b61a4dd6529034d711703",
+  "rbench_tree": "https://github.com/ahmad18189/rbench/tree/681d59528ac7db729b2b61a4dd6529034d711703"
+ },
+ "requirement": "CLI-02",
+ "reviewer": "the owner: not yet signed",
+ "started": "2026-12-19T18:08:58+00:00",
+ "status": "candidate"
+}

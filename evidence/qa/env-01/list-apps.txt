@@ -1,0 +1,10 @@
+## stock exit=0 argv=["list-apps"]
+### stdout
+
+### stderr
+
+## rbench exit=0 argv=["list-apps"]
+### stdout
+
+### stderr
+

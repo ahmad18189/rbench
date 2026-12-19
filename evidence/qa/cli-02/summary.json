@@ -1,0 +1,170 @@
+[
+ {
+  "tool": "stock",
+  "call": "migrate",
+  "exit": 0,
+  "started_pid": 27951,
+  "pids": [],
+  "records": [],
+  "trapped": "",
+  "checks": {
+   "exit 0": true,
+   "no PATH recursion (trap not reached)": true,
+   "migrated the site once": true
+  }
+ },
+ {
+  "tool": "stock",
+  "call": "custom",
+  "exit": 0,
+  "started_pid": 27973,
+  "pids": [
+   "27973"
+  ],
+  "records": [],
+  "trapped": "",
+  "checks": {
+   "exit 0": true,
+   "no PATH recursion (trap not reached)": true,
+   "ran once": true,
+   "in the process that was started": true
+  }
+ },
+ {
+  "tool": "stock",
+  "call": "init",
+  "exit": 0,
+  "started_pid": 27976,
+  "pids": [],
+  "records": [],
+  "trapped": "",
+  "checks": {
+   "exit 0": true,
+   "no PATH recursion (trap not reached)": true
+  }
+ },
+ {
+  "tool": "rbench",
+  "call": "migrate",
+  "exit": 0,
+  "started_pid": 28277,
+  "pids": [],
+  "records": [
+   {
+    "protocol_version": 1,
+    "operation_id": "op-18f2ba5d21d18c3d-6e75",
+    "site": "trial.localhost",
+    "command": [
+     "--site",
+     "trial.localhost",
+     "migrate"
+    ],
+    "caller": "rbench",
+    "release_digest": null,
+    "stage": "dispatched",
+    "outcome": "pending",
+    "error_class": null,
+    "retry": "unknown",
+    "provider": "reference"
+   }
+  ],
+  "trapped": "",
+  "checks": {
+   "exit 0": true,
+   "no PATH recursion (trap not reached)": true,
+   "migrated the site once": true,
+   "one record": true,
+   "owner reference at stage dispatched": true
+  }
+ },
+ {
+  "tool": "rbench",
+  "call": "custom",
+  "exit": 0,
+  "started_pid": 28283,
+  "pids": [
+   "28283"
+  ],
+  "records": [
+   {
+    "protocol_version": 1,
+    "operation_id": "op-18f2ba6b5d9fa859-6e7b",
+    "site": "trial.localhost",
+    "command": [
+     "--site",
+     "trial.localhost",
+     "qa-trace"
+    ],
+    "caller": "rbench",
+    "release_digest": null,
+    "stage": "dispatched",
+    "outcome": "pending",
+    "error_class": null,
+    "retry": "unknown",
+    "provider": "reference"
+   }
+  ],
+  "trapped": "",
+  "checks": {
+   "exit 0": true,
+   "no PATH recursion (trap not reached)": true,
+   "ran once": true,
+   "in the process that was started": true,
+   "one record": true,
+   "owner reference at stage dispatched": true
+  }
+ },
+ {
+  "tool": "rbench",
+  "call": "init",
+  "exit": 0,
+  "started_pid": 28284,
+  "pids": [],
+  "records": [
+   {
+    "protocol_version": 1,
+    "operation_id": "op-18f2ba80a9060ceb-6e7c",
+    "site": null,
+    "command": [
+     "init",
+     "tb",
+     "--frappe-path",
+     "file:///benches/mirrors/frappe",
+     "--frappe-branch",
+     "version-16",
+     "--python",
+     "python3",
+     "--skip-redis-config-generation",
+     "--skip-assets",
+     "--no-backups"
+    ],
+    "caller": "rbench",
+    "release_digest": null,
+    "stage": "finished",
+    "outcome": "succeeded",
+    "error_class": null,
+    "retry": "unknown",
+    "provider": "replacement"
+   }
+  ],
+  "trapped": "",
+  "checks": {
+   "exit 0": true,
+   "no PATH recursion (trap not reached)": true,
+   "one record": true,
+   "owner replacement at stage finished": true
+  }
+ },
+ {
+  "tool": "rbench",
+  "call": "depth-limit",
+  "exit": 1,
+  "checks": {
+   "refused": true,
+   "nothing ran": true,
+   "no record": true,
+   "no PATH recursion": true
+  },
+  "output": "rbench: refusing to dispatch: 8 nested handoffs between rbench and the frappe helper (is `bench` on PATH pointing back at rbench?)\n"
+ }
+]

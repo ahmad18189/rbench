@@ -1,0 +1,2 @@
+## rbench exit=0 argv=["--site", "trial.localhost", "qa-trace"]
+qa-trace ran

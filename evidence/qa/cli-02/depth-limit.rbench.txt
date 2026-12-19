@@ -1,0 +1,2 @@
+## rbench exit=1 argv=["--site", "trial.localhost", "qa-trace"]
+rbench: refusing to dispatch: 8 nested handoffs between rbench and the frappe helper (is `bench` on PATH pointing back at rbench?)
