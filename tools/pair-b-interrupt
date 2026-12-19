@@ -3,7 +3,9 @@
 that each CLI exits with the same status and leaves no process behind.
 
 Usage: [OUT=dir] tools/pair-b-interrupt <bench dir> <site> <executable>...
-The command is `execute time.sleep --args [60]`; the signal goes 6 s after the start.
+The command is `execute frappe.ping` whose --args sleep 60 s as Frappe evaluates them
+(frappe:frappe/commands/utils.py:292; get_attr refuses modules outside the apps); the signal
+goes to the process group 6 s after the start.
 """
 
 import os
@@ -19,7 +21,7 @@ if out_dir:
 results = []
 for executable in executables:
 	process = subprocess.Popen(
-		[executable, "--site", site, "execute", "time.sleep", "--args", "[60]"],
+		[executable, "--site", site, "execute", "frappe.ping", "--args", "[__import__('time').sleep(60)]"],
 		cwd=bench,
 		start_new_session=True,
 		stdout=subprocess.PIPE,
