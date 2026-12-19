@@ -127,6 +127,20 @@ case_ nested-unknown fix-group nope
 case_ context-default fix-context
 case_ context-site --site a.localhost fix-context
 case_ context-force-verbose --site a.localhost --force --verbose fix-context
+# CLI-04: the handler context when selectors conflict. default_site is set in
+# common_site_config.json for the one case only.
+with_default() { # with_default <site> <case_ args...>
+	local site=$1; shift
+	cp sites/common_site_config.json "$out/.common.keep"
+	python3 -I -c 'import json,sys; f="sites/common_site_config.json"; c=json.load(open(f)); c["default_site"]=sys.argv[1]; json.dump(c,open(f,"w"),indent=1)' "$site"
+	"$@"
+	cp "$out/.common.keep" sites/common_site_config.json; rm -f "$out/.common.keep"
+}
+FRAPPE_SITE=b.localhost case_ context-env-site fix-context
+FRAPPE_SITE=b.localhost case_ context-flag-beats-env --site a.localhost fix-context
+with_default c.localhost case_ context-default-site fix-context
+FRAPPE_SITE=b.localhost with_default c.localhost case_ context-env-beats-default fix-context
+with_default c.localhost case_ context-flag-beats-default --site a.localhost fix-context
 # --profile prints timing tables after the command's own line; only that line is compared.
 before=$fail
 case_ context-profile --site a.localhost --profile fix-context > /dev/null
