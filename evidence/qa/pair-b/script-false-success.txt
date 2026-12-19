@@ -1,0 +1,130 @@
+## stock exit=1
+### stdout
+pong
+Traceback (most recent call last):
+  File "/benches/ref/apps/frappe/frappe/commands/utils.py", line 310, in execute
+    ret = frappe.get_attr(method)(*fn_args, **fn_kwargs)
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 160, in throw
+    msgprint(
+    ~~~~~~~~^
+    	msg,
+     ^^^^
+    ...<7 lines>...
+    	allow_dangerous_html=allow_dangerous_html,
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 119, in msgprint
+    _raise_exception()
+    ~~~~~~~~~~~~~~~~^^
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 59, in _raise_exception
+    raise exc
+frappe.exceptions.ValidationError: boom
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/benches/ref/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "/benches/ref/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/benches/ref/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/ref/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
+    return callback(*args, **kwargs)
+  File "/benches/ref/env/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+  File "/benches/ref/apps/frappe/frappe/commands/__init__.py", line 28, in _func
+    ret = f(ctx.obj, *args, **kwargs)
+  File "/benches/ref/apps/frappe/frappe/commands/utils.py", line 318, in execute
+    ret = eval(code, globals(), locals())  # nosemgrep
+  File "<bench execute>", line 1, in <module>
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 160, in throw
+    msgprint(
+    ~~~~~~~~^
+    	msg,
+     ^^^^
+    ...<7 lines>...
+    	allow_dangerous_html=allow_dangerous_html,
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 119, in msgprint
+    _raise_exception()
+    ~~~~~~~~~~~~~~~~^^
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 59, in _raise_exception
+    raise exc
+frappe.exceptions.ValidationError: boom
+
+boom
+
+### stderr
+
+## rbench exit=1
+### stdout
+pong
+Traceback (most recent call last):
+  File "/benches/ref/apps/frappe/frappe/commands/utils.py", line 310, in execute
+    ret = frappe.get_attr(method)(*fn_args, **fn_kwargs)
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 160, in throw
+    msgprint(
+    ~~~~~~~~^
+    	msg,
+     ^^^^
+    ...<7 lines>...
+    	allow_dangerous_html=allow_dangerous_html,
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 119, in msgprint
+    _raise_exception()
+    ~~~~~~~~~~~~~~~~^^
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 59, in _raise_exception
+    raise exc
+frappe.exceptions.ValidationError: boom
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/benches/ref/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "/benches/ref/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/benches/ref/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/benches/ref/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
+    return callback(*args, **kwargs)
+  File "/benches/ref/env/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+  File "/benches/ref/apps/frappe/frappe/commands/__init__.py", line 28, in _func
+    ret = f(ctx.obj, *args, **kwargs)
+  File "/benches/ref/apps/frappe/frappe/commands/utils.py", line 318, in execute
+    ret = eval(code, globals(), locals())  # nosemgrep
+  File "<bench execute>", line 1, in <module>
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 160, in throw
+    msgprint(
+    ~~~~~~~~^
+    	msg,
+     ^^^^
+    ...<7 lines>...
+    	allow_dangerous_html=allow_dangerous_html,
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 119, in msgprint
+    _raise_exception()
+    ~~~~~~~~~~~~~~~~^^
+  File "/benches/ref/apps/frappe/frappe/utils/messages.py", line 59, in _raise_exception
+    raise exc
+frappe.exceptions.ValidationError: boom
+
+boom
+
+### stderr
+

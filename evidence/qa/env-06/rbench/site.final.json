@@ -1,0 +1,23 @@
+{
+ "db_name": "upd_one",
+ "db_password": "<redacted>",
+ "db_type": "mariadb",
+ "db_user": "upd_one",
+ "flow_server_secret": "<redacted>",
+ "host_name": "100",
+ "installed_apps": [
+  "frappe",
+  "trialapp"
+ ],
+ "race_b": "100",
+ "third_party_key": {
+  "nested": [
+   1,
+   2.5,
+   true,
+   null,
+   "text"
+  ]
+ },
+ "typed_port": 8123
+}

@@ -1,0 +1,16 @@
+## stock exit=0
+### stdout
+
+WARNING: currentsite.txt is not supported anymore for setting default site. Use following command to set it as default site.
+$ bench use trial.localhost
+
+### stderr
+
+## rbench exit=0
+### stdout
+
+WARNING: currentsite.txt is not supported anymore for setting default site. Use following command to set it as default site.
+$ bench use trial.localhost
+
+### stderr
+

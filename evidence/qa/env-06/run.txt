@@ -1,0 +1,29 @@
+common_site_config.json: 'bench config set-common-config' against 'set-config -g'
+  reads: 2229 parsed, 2 unparsable; race_a=100 race_b='100'
+  FAIL  reads parsed
+  pass  writer A's last value kept
+  pass  writer B's last value kept
+  pass  third-party key kept
+  pass  typed value kept
+site_config.json: 'bench set-url-root' against 'set-config'
+  reads: 2586 parsed, 0 unparsable; host_name='100' race_b='100'
+  pass  reads parsed
+  pass  writer A's last value kept
+  pass  writer B's last value kept
+  pass  third-party key kept
+  pass  typed value kept
+common_site_config.json: 'rbench config set-common-config' against 'set-config -g'
+  reads: 1889 parsed, 0 unparsable; race_a=100 race_b='100'
+  pass  reads parsed
+  pass  writer A's last value kept
+  pass  writer B's last value kept
+  pass  third-party key kept
+  pass  typed value kept
+site_config.json: 'rbench set-url-root' against 'set-config'
+  reads: 2312 parsed, 0 unparsable; host_name='100' race_b='100'
+  pass  reads parsed
+  pass  writer A's last value kept
+  pass  writer B's last value kept
+  pass  third-party key kept
+  pass  typed value kept
+stock exit 1, rbench exit 0

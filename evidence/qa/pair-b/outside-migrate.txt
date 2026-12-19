@@ -1,0 +1,16 @@
+## stock exit=2
+### stdout
+WARN: Command not being executed in bench directory
+
+### stderr
+Usage: bench [OPTIONS] COMMAND [ARGS]...
+Try 'bench --help' for help.
+
+Error: No such option: --site
+
+## rbench exit=1
+### stdout
+
+### stderr
+rbench: /tmp/pair-b-outside-insa2hni is not inside a bench workspace (need apps, sites, config, logs, config/pids in it or a parent directory)
+

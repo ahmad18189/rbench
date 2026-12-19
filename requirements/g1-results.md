@@ -18,8 +18,9 @@ container. The SRS profile is x86-64; whether arm64 runs count is an owner decis
 | Result | IDs |
 |---|---|
 | Passed, signed off by the owner 2026-12-19, manifest below | BOT-01, BOT-02, BOT-04, BOT-06 |
-| Candidate on the comparison, manifest missing (rerun needed at a commit) | CLI-05, ENV-04, ENV-06 |
-| Partial: named cases missing | CLI-01, CLI-03, CLI-04, CLI-06, ENV-01, ENV-05 |
+| Candidate with a QA-04 record, awaiting sign-off | CLI-01, CLI-06, ENV-06 |
+| Rerun blocked on PyPI downloads | CLI-05, ENV-04 |
+| Partial: named cases missing | CLI-03, CLI-04, ENV-01, ENV-05 |
 | Not met | CLI-02, ENV-02, ENV-03 |
 | Fails its check | BOT-03 |
 | Open: needs RFrappe's runtime (M5 to M8) | ARC-01, ARC-02, ARC-03, ARC-04, ARC-05, ARC-06, BOT-05 |
@@ -69,25 +70,33 @@ That needs ERPNext installed on a replacement site, so it is open.
 ## CLI and ENV (rbench, `evidence/`)
 
 Audited by the compat-qa persona against each SRS pass condition, then checked in part by hand.
+Reruns from 2026-12-19 are in `evidence/qa/`, each with a QA-04 record (`manifest.json`: case,
+pair, fixture, reference, rbench commit and binary, actor, invocation, outputs with SHA-256,
+status, times, reviewer). They were made with `tools/qa-run`, which refuses to run on an
+uncommitted tree and refuses to record secret values.
 
-| ID | What is missing |
-|---|---|
-| CLI-01 | No run from a folder outside a bench. Implementation and target versions are not shown separately. |
-| CLI-02 | No trace of which side owns each command, how many times it ran, and that it never went back through PATH. |
-| CLI-03 | `get-frappe-help` never called; `get-frappe-commands` output never compared; `pair-b-all` is stale (from before many commands were built) and needs a rerun. |
-| CLI-04 | `default_site` precedence and the legacy `currentsite.txt` warning are not compared. |
-| CLI-05 | Comparison done (21/21). Manifest missing. |
-| CLI-06 | No redirected input, prompts or shell-script replay. The `pair-b` "UTF-8" case sends ASCII escapes: `tools/pair-b-compare:40` uses `json.dumps` with its ASCII default. |
-| ENV-01 | File permissions and owners are not compared. |
-| ENV-02 | No evidence beyond a unit test. |
-| ENV-03 | The two-site CRM scenario ran on rbench only, with no dependency report. |
-| ENV-04 | Comparison done (231/231 distributions and wheel tags). Manifest missing. |
-| ENV-05 | Assets equal (536/536), but nothing was served or loaded in a browser. |
-| ENV-06 | Comparison done. Manifest missing. The race is weak: 25 rounds, and stock lost nothing either. |
+| ID | Where it stands | Evidence |
+|---|---|---|
+| CLI-01 | **Candidate.** From the bench root, `sites/` and an app folder: the same as stock. Outside any bench, both refuse; rbench says why, and stock fails on an unrelated option error (documented in `docs/cli-differences.md`). `--version` shows the implementation and target versions on separate lines. | `qa/pair-b` |
+| CLI-02 | Not met: no trace yet of one owner, one execution and no recursion through PATH for `init`, `migrate` and a custom Click command. The operations log (`logs/rbench.operations.jsonl`) records the provider of each call; a trace case is to be written. | |
+| CLI-03 | Partial. `version`, the framework group's help and a site command's help are the same as stock; rbench's top-level help differs by design (documented). Missing: calls to `get-frappe-commands` and `get-frappe-help` from `sites/`, and a per-call record of which helper served the call. | `qa/pair-b` |
+| CLI-04 | Partial. All 10 selector cases are the same as stock: `--site all`, `FRAPPE_SITE`, the flag over the variable, no selection, an unknown name, `default_site` alone, unknown, under `FRAPPE_SITE` and under `--site`, and `currentsite.txt`. Missing: inspecting the handler context, which needs the Click fixture apps (see CLI-05). | `qa/pair-b` |
+| CLI-05 | Rerun blocked: building the fixture apps needs `flit-core` from PyPI, and the container has no package cache. The 2026-12-15 comparison (21/21) has no record. | `pair-b-click` |
+| CLI-06 | **Candidate.** The same as stock: real UTF-8 in argv, a shell script with quoting and UTF-8, a script that must not report success, redirected input to the console, a prompt answered "n" and one at end of input, an exception's exit status, and SIGINT to a running command (both exit 1, no process left). | `qa/pair-b`, `qa/cli-06-sigint` |
+| ENV-01 | Partial: file permissions and owners are not compared. Needs a fresh `init`, which needs PyPI. | `pair-b-ops` |
+| ENV-02 | Not met: no evidence beyond a unit test. | |
+| ENV-03 | Not met: the two-site CRM scenario ran on rbench only, with no dependency report. | |
+| ENV-04 | Rerun blocked: rebuilding the bench at the locked versions needs PyPI. The 2026-12-16 comparison (231/231) has no record. | `env-04` |
+| ENV-05 | Partial: assets equal (536/536), but nothing was served or loaded in a browser. | `env-05` |
+| ENV-06 | **Candidate.** 100 rounds per writer. Stock Bench's reader saw a half-written `common_site_config.json` twice in 2,231 reads (exit 1). rbench: every one of 4,201 reads parsed, both writers' last values, the typed value and the third-party key kept, in both files. | `qa/env-06` |
 
-"Manifest missing" means the run recorded no case ID, actor, reviewer or rbench commit. Several
-`pair-b` runs used an uncommitted debug build, so a manifest can't be written after the fact.
-They need a rerun at a recorded commit.
+Fixed along the way:
+- The `pair-b` "UTF-8" case had sent ASCII escapes (`json.dumps`); it now sends UTF-8.
+- The SIGINT tool slept in a function that doesn't exist at the pinned commit, so nothing was
+  ever interrupted; it now sleeps inside the framework process.
+- `evidence/env-06/*/site.final.json` held a test site's database password and Flow secret.
+  Both were rotated on that site (the published password is refused), the files are blanked,
+  and the tools now keep such values out.
 
 ## ARC (RFrappe prototype)
 

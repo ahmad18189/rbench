@@ -1,0 +1,14 @@
+## stock exit=1
+### stdout
+This will bypass the patch 'qa.not_a_patch' forever and register it as successful.
+Are you sure you want to continue? [y/N]: 
+### stderr
+Aborted!
+
+## rbench exit=1
+### stdout
+This will bypass the patch 'qa.not_a_patch' forever and register it as successful.
+Are you sure you want to continue? [y/N]: 
+### stderr
+Aborted!
+

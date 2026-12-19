@@ -1,0 +1,14 @@
+## stock exit=0
+### stdout
+two words \u0634\u0631\u0643\u0629 \u0130stanbul
+rc=0
+
+### stderr
+
+## rbench exit=0
+### stdout
+two words \u0634\u0631\u0643\u0629 \u0130stanbul
+rc=0
+
+### stderr
+

@@ -1,0 +1,12 @@
+## stock exit=2
+### stdout
+
+### stderr
+Error: No such command: frappe.
+
+## rbench exit=2
+### stdout
+
+### stderr
+Error: No such command: frappe.
+

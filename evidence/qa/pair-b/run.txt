@@ -1,0 +1,31 @@
+root-list-apps           CLI-01  exit 0/0  same
+sites-dir-list-apps      CLI-01  exit 0/0  same
+app-dir-list-apps        CLI-01  exit 0/0  same
+outside-list-apps        CLI-01  exit 2/1  DIFFERS in exit, stdout, stderr
+outside-migrate          CLI-01  exit 2/1  DIFFERS in exit, stdout, stderr
+version                  CLI-03  exit 0/0  same
+help                     CLI-03  exit 0/0  DIFFERS in stdout
+frappe-group-help        CLI-03  exit 2/2  same
+site-command-help        CLI-03  exit 0/0  same
+site-all                 CLI-04  exit 0/0  same
+env-site                 CLI-04  exit 0/0  same
+flag-beats-env           CLI-04  exit 0/0  same
+no-site-selected         CLI-04  exit 0/0  same
+unknown-site             CLI-04  exit 2/2  same
+default-site             CLI-04  exit 0/0  same
+default-site-unknown     CLI-04  exit 2/2  same
+env-beats-default-site   CLI-04  exit 0/0  same
+flag-beats-default-site  CLI-04  exit 0/0  same
+currentsite-txt          CLI-04  exit 0/0  same
+unknown-command          CLI-02  exit 2/2  same
+app-group-form           CLI-05  exit 2/2  same
+verbose-flag             CLI-06  exit 0/0  same
+execute                  CLI-06  exit 0/0  same
+execute-utf8-spaces      CLI-06  exit 0/0  same
+execute-raises           CLI-06  exit 1/1  same
+console-stdin            CLI-06  exit 0/0  same
+prompt-answered-no       CLI-06  exit 1/1  same
+prompt-at-eof            CLI-06  exit 1/1  same
+script-quoting           CLI-06  exit 0/0  same
+script-false-success     CLI-06  exit 1/1  same
+migrate                  CLI-02  exit 0/0  same

@@ -1,0 +1,2 @@
+bench    running_before_signal=True exit=1 after 1.0s leaked_processes=False
+rbench   running_before_signal=True exit=1 after 0.8s leaked_processes=False

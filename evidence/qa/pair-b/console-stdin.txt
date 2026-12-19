@@ -1,0 +1,28 @@
+## stock exit=0
+### stdout
+Apps in this namespace:
+frappe
+
+In [1]: trial.localhost
+
+In [2]: two words شركة İstanbul
+
+In [3]: Do you really want to exit ([y]/n)? 
+
+
+### stderr
+
+## rbench exit=0
+### stdout
+Apps in this namespace:
+frappe
+
+In [1]: trial.localhost
+
+In [2]: two words شركة İstanbul
+
+In [3]: Do you really want to exit ([y]/n)? 
+
+
+### stderr
+
