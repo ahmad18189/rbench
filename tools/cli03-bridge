@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""CLI-03: the frappe.utils.bench_helper bridge, called directly and through both tools.
+
+Usage (dev container):
+  tools/cli03-bridge --stock EXE --rbench EXE --bench DIR --site SITE --out DIR
+
+1. Each helper mode is called directly from sites/ with the bench's own interpreter, as both
+   tools call it (bench:bench/cli.py:192-220): `get-frappe-commands` (its JSON is parsed),
+   `get-frappe-help`, and `frappe` with --help, with a site command and with an unknown command.
+   Exit status, stdout and stderr are kept.
+2. Help: the "Framework commands:" part of each tool's `--help` must be exactly the part of
+   `get-frappe-help` after "Commands:", which is how stock Bench builds it (bench/cli.py:211-220).
+3. Discovery: for every command `get-frappe-commands` lists, `<command> --help` through stock
+   Bench and through rbench must equal the direct `frappe <command> --help`, in exit status,
+   stdout and stderr. So must a site command and an unknown command.
+4. Interpreter: a command run through each tool reports sys.executable; it must be the bench's
+   env/bin/python.
+5. Bridge boundary: each call rbench forwards leaves one operations record naming the provider.
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+
+p = argparse.ArgumentParser()
+for name in ("stock", "rbench", "bench", "site", "out"):
+	p.add_argument(f"--{name}", required=True)
+a = p.parse_args()
+out = os.path.abspath(a.out)
+os.makedirs(out, exist_ok=True)
+bench = os.path.abspath(a.bench)
+sites = os.path.join(bench, "sites")
+py = os.path.join(bench, "env", "bin", "python")
+ops_log = os.path.join(bench, "logs", "rbench.operations.jsonl")
+ENV = {k: v for k, v in os.environ.items() if k not in ("FRAPPE_SITE", "RBENCH_DISPATCH_DEPTH")}
+
+
+def run(argv, cwd, stdin=b""):
+	done = subprocess.run(argv, cwd=cwd, env=ENV, capture_output=True, input=stdin, timeout=600)
+	return {"exit": done.returncode, "stdout": done.stdout.decode(errors="replace"), "stderr": done.stderr.decode(errors="replace")}
+
+
+def helper(*args):
+	return run([py, "-m", "frappe.utils.bench_helper", *args], sites)
+
+
+def through(exe, *args, stdin=b""):
+	return run([exe, *args], bench, stdin)
+
+
+def save(name, results):
+	with open(os.path.join(out, f"{name}.txt"), "w") as f:
+		for label, r in results.items():
+			f.write(f"## {label} exit={r['exit']}\n### stdout\n{r['stdout']}\n### stderr\n{r['stderr']}\n")
+
+
+checks = {}
+ok = True
+
+
+def check(name, passed, detail=""):
+	global ok
+	checks[name] = {"pass": bool(passed), "detail": detail}
+	ok &= bool(passed)
+	print(f"{'pass' if passed else 'FAIL'}  {name}" + (f": {detail}" if detail else ""))
+
+
+# 1. The modes, directly.
+commands_raw = helper("get-frappe-commands")
+save("direct-get-frappe-commands", {"direct": commands_raw})
+try:
+	commands = json.loads(commands_raw["stdout"])
+	parsed = isinstance(commands, list) and all(isinstance(c, str) for c in commands)
+except ValueError:
+	commands, parsed = [], False
+check("get-frappe-commands exits 0 with nothing on stderr", commands_raw["exit"] == 0 and commands_raw["stderr"] == "")
+check("get-frappe-commands gives a JSON list of names", parsed and commands, f"{len(commands)} commands")
+help_raw = helper("get-frappe-help")
+save("direct-get-frappe-help", {"direct": help_raw})
+check("get-frappe-help exits 0", help_raw["exit"] == 0 and "Commands:" in help_raw["stdout"])
+
+# 2. Each tool's framework help is the helper's.
+expected = "\n\nFramework commands:\n" + help_raw["stdout"].split("Commands:", 1)[1]
+for label, exe in (("stock", a.stock), ("rbench", a.rbench)):
+	r = through(exe, "--help")
+	save(f"help-{label}", {label: r})
+	part = r["stdout"][r["stdout"].find("\n\nFramework commands:\n"):] if "\n\nFramework commands:\n" in r["stdout"] else ""
+	# print() adds one newline after the text.
+	check(f"{label} --help shows the helper's framework commands exactly", part in (expected, expected + "\n"))
+
+# 3. Every discovered command, three ways.
+differ = []
+for command in commands:
+	direct = helper("frappe", command, "--help")
+	results = {"direct": direct, "stock": through(a.stock, command, "--help"), "rbench": through(a.rbench, command, "--help")}
+	if not (results["direct"] == results["stock"] == results["rbench"]):
+		differ.append(command)
+		save(f"command-{command}", results)
+check("every discovered command's --help is the same direct, through stock and through rbench", not differ, f"{len(commands) - len(differ)} of {len(commands)} the same" + (f"; differ: {differ}" if differ else ""))
+for name, args in (("site-command", ["--site", a.site, "list-apps"]), ("unknown-command", ["no-such-command"])):
+	results = {"direct": helper("frappe", *args), "stock": through(a.stock, *args), "rbench": through(a.rbench, *args)}
+	save(name, results)
+	same = results["direct"] == results["stock"] == results["rbench"]
+	check(f"{name}: exit, stdout and stderr the same three ways", same, f"exit {results['direct']['exit']}/{results['stock']['exit']}/{results['rbench']['exit']}")
+
+# 4. The interpreter each tool runs the command under.
+for label, exe in (("stock", a.stock), ("rbench", a.rbench)):
+	r = through(exe, "--site", a.site, "console", stdin=b"import sys; print('EXE=' + sys.executable)\n")
+	save(f"interpreter-{label}", {label: r})
+	seen = [line.split("EXE=", 1)[1].strip() for line in r["stdout"].splitlines() if "EXE=" in line and "print(" not in line]
+	check(f"{label} runs framework commands with the bench's env/bin/python", seen and os.path.realpath(seen[0]) == os.path.realpath(py), seen[0] if seen else "not printed")
+
+# 5. One record per forwarded call, with its provider.
+before = len(open(ops_log).readlines()) if os.path.exists(ops_log) else 0
+through(a.rbench, "--site", a.site, "list-apps")
+through(a.rbench, "--site", a.site, "list-apps", "--help")
+new = [json.loads(line) for line in open(ops_log).readlines()[before:]]
+check("each forwarded call leaves one record naming its provider", len(new) == 2 and all(r["provider"] == "reference" for r in new), json.dumps([r["provider"] for r in new]))
+
+json.dump({"commands": commands, "checks": checks}, open(os.path.join(out, "summary.json"), "w"), indent=1)
+sys.exit(0 if ok else 1)
