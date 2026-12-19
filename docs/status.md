@@ -55,8 +55,15 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   is identical. Site creation (BOT-01) is done as well: `frappe-new-site` makes the
   folders, config, encryption key, database and database user. M4's exit check passed too: a site
   created and built by Rust, served by stock Frappe, signs in, completes setup and boots into
-  Desk as a stock site does. For the G1 gate, BOT-05, BOT-06, the ARC and ENV requirements and
-  the BOT-02 and BOT-03 verification cases are still to do.
+  Desk as a stock site does. Recovery (BOT-06) is built: an interrupted build is quarantined,
+  then retried or cleaned up without touching other sites.
+- G1 is not closed. Every G1 requirement was checked against its SRS pass condition on
+  2026-12-19; see [requirements/g1-results.md](../requirements/g1-results.md).
+  - BOT-01, BOT-02, BOT-04 and BOT-06 are candidates for the owner's sign-off.
+  - BOT-03 fails on the replacement.
+  - CLI-05, ENV-04 and ENV-06 need a rerun with a manifest; the other CLI and ENV rows need
+    named cases.
+  - ARC-01 to ARC-06 and BOT-05 need RFrappe's runtime (M5 to M8).
 - The prototype (decision 0001) runs on mysqlclient, Frappe 16's default driver, and on PyMySQL:
   the probes pass on both, and 28 query cases through stock `frappe.db.sql` and the prototype give
   the same values, types and errors on each driver. See [evidence/m3-2](https://github.com/ahmad18189/rfrappe/blob/main/evidence/m3-2/README.md).
