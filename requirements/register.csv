@@ -29,12 +29,12 @@ UPD-03,Coordinated bench update and recovery,Quiesce,Release engineering,G4,8,T-
 UPD-04,Coordinated bench update and recovery,Apply,Release engineering,G4,8,T-UPD-04,implemented
 UPD-05,Coordinated bench update and recovery,Failure,Release engineering,G4,8,T-UPD-05,implemented
 UPD-06,Coordinated bench update and recovery,Recovery,Release engineering,G4,8,T-UPD-06,implemented
-BOT-01,Bootstrapping the first site,Site creation,Platform,G1,9,T-BOT-01,unverified
-BOT-02,Bootstrapping the first site,Metadata seed,Platform,G1,9,T-BOT-02,unverified
+BOT-01,Bootstrapping the first site,Site creation,Platform,G1,9,T-BOT-01,passed
+BOT-02,Bootstrapping the first site,Metadata seed,Platform,G1,9,T-BOT-02,passed
 BOT-03,Bootstrapping the first site,Core catalog,Platform,G1,9,T-BOT-03,unverified
-BOT-04,Bootstrapping the first site,Initial state,Platform,G1,9,T-BOT-04,unverified
+BOT-04,Bootstrapping the first site,Initial state,Platform,G1,9,T-BOT-04,passed
 BOT-05,Bootstrapping the first site,Site context,Platform,G1,9,T-BOT-05,unverified
-BOT-06,Bootstrapping the first site,Recovery,Platform,G1,9,T-BOT-06,unverified
+BOT-06,Bootstrapping the first site,Recovery,Platform,G1,9,T-BOT-06,passed
 INS-01,Installing unmodified applications,Acquisition,Release engineering,G2,10,T-INS-01,unverified
 INS-02,Installing unmodified applications,Dependencies,Release engineering,G2,10,T-INS-02,unverified
 INS-03,Installing unmodified applications,Build isolation,Release engineering,G2,10,T-INS-03,unverified

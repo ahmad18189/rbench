@@ -5,8 +5,8 @@ replacement site. ARC, BOT, CLI and ENV pass." The owner chose the literal readi
 BOT, CLI and ENV requirement must pass under QA-04, a comparison against the reference with an
 input manifest, signed off by a reviewer. Until D6 names reviewers, the reviewer is the owner.
 
-**G1 is not closed.** Nothing below is marked passed in `register.csv`. That happens only after
-the owner signs off each candidate.
+**G1 is not closed.** On 2026-12-19 the owner signed off BOT-01, BOT-02, BOT-04 and BOT-06, and
+they are marked passed in `register.csv`. Nothing else is marked passed.
 
 Pairs: A stock CLI + stock framework, B rbench + stock framework, C stock CLI + replacement
 framework, D rbench + replacement framework. Reference releases: `baseline.json` (Frappe
@@ -17,7 +17,7 @@ container. The SRS profile is x86-64; whether arm64 runs count is an owner decis
 
 | Result | IDs |
 |---|---|
-| Candidate for passed, manifest below | BOT-01, BOT-02, BOT-04, BOT-06 |
+| Passed, signed off by the owner 2026-12-19, manifest below | BOT-01, BOT-02, BOT-04, BOT-06 |
 | Candidate on the comparison, manifest missing (rerun needed at a commit) | CLI-05, ENV-04, ENV-06 |
 | Partial: named cases missing | CLI-01, CLI-03, CLI-04, CLI-06, ENV-01, ENV-05 |
 | Not met | CLI-02, ENV-02, ENV-03 |
@@ -99,7 +99,7 @@ show the design can work; they do not pass ARC-04 or ARC-05. ARC-02 (one provide
 build and target versions, refusing a second provider) is not built: the package reports
 version 0.0.0.
 
-## QA-04 manifests for the BOT candidates
+## QA-04 manifests for the passed BOT requirements
 
 | Field | BOT-01 | BOT-02 | BOT-04 | BOT-06 |
 |---|---|---|---|---|
@@ -110,8 +110,9 @@ version 0.0.0.
 | Actor | Claude (agent) in the dev container, for the owner | same | same | same |
 | Invocation | `evidence/m4/site-create.sh` | `evidence/m4/bot02-check.sh` | `evidence/m4/install-compare.sh`, `g1-flow.py` | `evidence/m4/bot06-check.sh`, `bot06-stock.sh` |
 | Outputs and diff | `site-create-final.txt` | `bot02-final.txt`, `bot02-ops-*.json` | `g1-compare-final.txt`, `install-compare-final.txt` | `bot06-final.txt`, `bot06-stock-final.txt` |
-| Status | candidate | candidate | candidate | candidate |
+| Status | passed | passed | passed | passed |
 | Timestamp | 2026-12-19 | 2026-12-19 | 2026-12-19 | 2026-12-19 |
-| Reviewer | the owner: not yet signed | the owner: not yet signed | the owner: not yet signed | the owner: not yet signed |
+| Reviewer | the owner, signed 2026-12-19 | the owner, signed 2026-12-19 | the owner, signed 2026-12-19 | the owner, signed 2026-12-19 |
 
-Platform for all four: Linux arm64.
+Platform for all four: Linux arm64. The sign-off accepts these results on arm64; whether the
+x86-64 profile needs its own run is still open.

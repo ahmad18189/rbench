@@ -59,7 +59,7 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   then retried or cleaned up without touching other sites.
 - G1 is not closed. Every G1 requirement was checked against its SRS pass condition on
   2026-12-19; see [requirements/g1-results.md](../requirements/g1-results.md).
-  - BOT-01, BOT-02, BOT-04 and BOT-06 are candidates for the owner's sign-off.
+  - BOT-01, BOT-02, BOT-04 and BOT-06 passed, signed off by the owner on 2026-12-19.
   - BOT-03 fails on the replacement.
   - CLI-05, ENV-04 and ENV-06 need a rerun with a manifest; the other CLI and ENV rows need
     named cases.
