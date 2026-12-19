@@ -51,8 +51,10 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   and the installed-apps record, Flow's tools, scheduled jobs and dashboards. Every table of a
   Rust-built Frappe database now has as many rows as a stock install's, and every compared row
   is identical. Site creation (BOT-01) is done as well: `frappe-new-site` makes the
-  folders, config, encryption key, database and database user. Left for M4: building a whole
-  site with Rust that Desk signs in to (the G1 exit check). The rest of the initial records and
+  folders, config, encryption key, database and database user. M4's exit check passed too: a site
+  created and built by Rust, served by stock Frappe, signs in, completes setup and boots into
+  Desk as a stock site does. For the G1 gate, BOT-05, BOT-06, the ARC and ENV requirements and
+  the BOT-02 and BOT-03 verification cases are still to do. The rest of the initial records and
   the site files come next.
 - The prototype (decision 0001) runs on mysqlclient, Frappe 16's default driver, and on PyMySQL:
   the probes pass on both, and 28 query cases through stock `frappe.db.sql` and the prototype give
