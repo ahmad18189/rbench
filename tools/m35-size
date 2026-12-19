@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Size of the Frappe Python that runs, as scenarios are added in milestone order (M3.5).
+
+    tools/m35-size <trace dir> <frappe source root> <out.csv>
+
+Reads the traces of tools/trace-run. For each step of the milestone order (install and migrate,
+then web requests, then scheduled jobs and the worker, then tests) it reports the Frappe functions
+and lines that run so far, outside tests and patches, in total and per package. Lines are source
+spans of the functions, merged per file, as in tools/runtime-ledger.
+"""
+
+import collections
+import csv
+import glob
+import json
+import os
+import sys
+
+trace_dir, frappe_root, out = sys.argv[1:4]
+STEPS = [
+	("M4-M7 install and migrate", {"install", "migrate"}),
+	("M8 web requests", {"http"}),
+	("M8 scheduled jobs and worker", {"jobs", "worker"}),
+	("app tests (slice)", {"tests"}),
+]
+
+by_scenario = collections.defaultdict(dict)
+for path in glob.glob(os.path.join(trace_dir, "*.json")):
+	with open(path) as handle:
+		data = json.load(handle)
+	if isinstance(data, dict) and "frappe_functions" in data:
+		by_scenario[data["scenario"]].update(data["frappe_functions"])
+
+
+def framework(path):
+	parts = path.split("/")
+	return path.endswith(".py") and "tests" not in parts and "patches" not in parts and not parts[-1].startswith("test_")
+
+
+def size(keys, lines_of):
+	spans = collections.defaultdict(list)
+	for key in keys:
+		path, first, qualname = key.split(":", 2)
+		if not framework(path) or qualname == "<module>" or not lines_of[key]:
+			continue
+		spans[path].append((min(int(first), lines_of[key][0]), lines_of[key][-1]))
+	per_file = {}
+	for path, intervals in spans.items():
+		total, end = 0, -1
+		for start, stop in sorted(intervals):
+			if start > end:
+				total += stop - start + 1
+				end = stop
+			elif stop > end:
+				total += stop - end
+				end = stop
+		per_file[path] = total
+	return per_file
+
+
+lines_of = {}
+for functions in by_scenario.values():
+	lines_of.update(functions)
+
+rows = []
+seen = set()
+previous = {}
+for label, scenarios in STEPS:
+	for scenario in scenarios:
+		seen.update(by_scenario.get(scenario, {}))
+	per_file = size(seen, lines_of)
+	packages = collections.Counter()
+	for path, count in per_file.items():
+		parts = path.split("/")
+		packages[".".join(parts[:2]) if len(parts) > 2 else "frappe (top level)"] += count
+	total = sum(per_file.values())
+	functions = sum(1 for k in seen if framework(k.split(":", 1)[0]) and not k.endswith(":<module>"))
+	rows.append((label, functions, total, total - sum(previous.values()), packages))
+	previous = per_file
+
+with open(out, "w", newline="") as handle:
+	writer = csv.writer(handle, lineterminator="\n")
+	names = sorted({p for row in rows for p in row[4]}, key=lambda p: -rows[-1][4][p])
+	writer.writerow(["cumulative step", "functions", "lines", "lines added", *names])
+	for label, functions, total, added, packages in rows:
+		writer.writerow([label, functions, total, added, *(packages.get(p, 0) for p in names)])
+with open(out.replace(".csv", "-files.csv"), "w", newline="") as handle:
+	writer = csv.writer(handle, lineterminator="\n")
+	writer.writerow(["file", "lines of the functions that ran"])
+	for path, count in sorted(previous.items(), key=lambda kv: -kv[1]):
+		writer.writerow([path, count])
+for label, functions, total, added, packages in rows:
+	print(f"{label}: {functions} functions, {total} lines (+{added}); top: "
+		+ ", ".join(f"{p} {n}" for p, n in packages.most_common(6)))

@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""Inventory of stock Frappe: what the replacement reuses as it is, rewrites or leaves out (M3.4).
+
+SRS p.4: "The release inventory must identify any reused Desk assets, templates, core definitions
+and small support modules, including origin and license. A hidden copy of the original server
+fails acceptance." This lists every file git tracks in the pinned Frappe, with a planned treatment,
+its licence and checksum, and adds the third-party packages from Frappe's own SBOM collector
+(frappe:frappe/utils/sbom/collector.py:83).
+
+Run with the stock bench's interpreter, from its sites folder, on a site of that bench:
+
+    <bench>/env/bin/python tools/reuse-inventory <site> <out dir>
+
+The treatments are the plan for the replacement, not a measurement: they follow SRS p.4 (app
+controllers stay Python, Desk and templates may be reused) and the ledgers in evidence/py-01.
+"""
+
+import collections
+import csv
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+site, out = sys.argv[1:3]
+out = os.path.abspath(out)
+os.makedirs(out, exist_ok=True)
+root = os.path.realpath(os.path.join("..", "apps", "frappe"))
+files = [f for f in subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0") if f]
+commit = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+
+# Licences: Frappe's own, then every folder that carries its own licence file, then Frappe's list of
+# vendored libraries (frappe:frappe/utils/sbom/vendored_libraries.json).
+with open(os.path.join(root, "frappe", "utils", "sbom", "vendored_libraries.json")) as handle:
+	vendored = {lib["path"]: lib for lib in json.load(handle)}
+
+
+def licence_of_text(text):
+	head = text[:600].lower()
+	for needle, name in (("mit license", "MIT"), ("permission is hereby granted, free of charge", "MIT"),
+			("sil open font license", "OFL-1.1"), ("apache license", "Apache-2.0"), ("bsd", "BSD"),
+			("creative commons", "CC"), ("isc license", "ISC")):
+		if needle in head:
+			return name
+	return "see file"
+
+
+licence_dirs = {}
+for name in files:
+	base = os.path.basename(name).lower()
+	if os.path.splitext(base)[0] in ("license", "licence", "copying") and "/" in name:
+		with open(os.path.join(root, name), errors="replace") as handle:
+			licence_dirs[os.path.dirname(name)] = (licence_of_text(handle.read()), name)
+
+
+def licence_for(path):
+	if path.startswith("frappe/public/css/fonts/fontawesome/"):
+		# its LICENSE: the font under SIL OFL 1.1, the CSS, LESS and Sass under MIT
+		font = path.endswith((".woff", ".woff2", ".ttf", ".eot", ".otf", ".svg"))
+		return ("OFL-1.1" if font else "MIT"), "vendored Font Awesome, licence in frappe/public/css/fonts/fontawesome/LICENSE"
+	for prefix, lib in vendored.items():
+		if path == prefix or path.startswith(prefix.rstrip("/") + "/"):
+			return lib["license"], f"vendored {lib['name']} {lib.get('version', '')}".strip()
+	folder = os.path.dirname(path)
+	while folder:
+		if folder in licence_dirs:
+			return licence_dirs[folder][0], f"vendored, licence in {licence_dirs[folder][1]}"
+		folder = os.path.dirname(folder)
+	return "MIT", "Frappe (LICENSE)"
+
+
+DEFINITION_KINDS = collections.Counter()
+
+
+def json_kind(path):
+	try:
+		with open(os.path.join(root, path), encoding="utf-8") as handle:
+			data = json.load(handle)
+	except (ValueError, OSError):
+		return None
+	if isinstance(data, dict) and isinstance(data.get("doctype"), str):
+		return data["doctype"]
+	if isinstance(data, list) and data and isinstance(data[0], dict) and isinstance(data[0].get("doctype"), str):
+		return data[0]["doctype"]
+	return None
+
+
+FRONTENDS = ("ui/", "studio/frontend/", "flow/", "frappe/public/", "frappe/studio/frontend")
+NOT_SHIPPED_TOP = {".github", "playwright", ".vscode", ".devcontainer"}
+
+
+def treat(path):
+	"""(category, treatment) for one file."""
+	parts = path.split("/")
+	extension = os.path.splitext(path)[1].lower()
+	name = parts[-1]
+	if path == "LICENSE":
+		return "licence", "shipped with the reused files"
+	if parts[0] in NOT_SHIPPED_TOP or parts[0] == ".guard" or name == "CODEOWNERS" or extension == ".db-shm" or extension == ".db-wal":
+		return "repository tooling and docs", "not shipped"
+	if extension == ".db" and "sqlite" in parts:
+		return "data (SQLite seed)", "not shipped (SQLite is outside the supported profile, D1)"
+	if name.endswith("._py"):
+		return "code templates (boilerplate)", "reused as is"
+	if parts[0] in NOT_SHIPPED_TOP or name.startswith(".") or (len(parts) == 1 and extension in (".md", ".toml", ".cfg", ".yml", ".yaml", ".txt") and name != "requirements.txt"):
+		return "repository tooling and docs", "not shipped"
+	if "tests" in parts or name.startswith("test_") or name.endswith((".test.js", ".spec.ts", ".spec.js", ".test.ts")):
+		return "tests", "not shipped (stock tests become the comparison suite)"
+	if extension == ".py":
+		if "patches" in parts:
+			return "patches", "rewrite or retire (upgrade work decides)"
+		return "Python framework", "rewrite (Rust core under a new Python package)"
+	if extension == ".md":
+		return "docs", "not shipped"
+	if name in ("package.json", "yarn.lock") or extension in (".mjs", ".cjs") or name.startswith(("vite.config", "tsconfig", "tailwind.config", "postcss.config", "esbuild")):
+		return "frontend build config", "reused as is (Node build)"
+	if path.startswith(FRONTENDS) or "/public/" in path:
+		if extension in (".js", ".ts", ".vue", ".jsx", ".tsx"):
+			return "Desk and frontend code", "reused as is"
+		if extension in (".css", ".scss", ".less"):
+			return "Desk and frontend styles", "reused as is"
+		if extension in (".html",):
+			return "Desk client templates", "reused as is"
+		return "images, icons, fonts, sounds", "reused as is"
+	if extension in (".html", ".jinja", ".j2", ".xml") or "templates" in parts or parts[:2] == ["frappe", "www"]:
+		return "server templates (Jinja)", "reused as is"
+	if extension in (".js", ".ts", ".vue", ".css", ".scss"):
+		return "Desk and frontend code", "reused as is"  # doctype form scripts beside their JSON
+	if extension == ".json":
+		kind = json_kind(path)
+		if kind:
+			DEFINITION_KINDS[kind] += 1
+			return f"core definition ({kind})", "reused as is"
+		return "data (JSON)", "reused as is"
+	if extension in (".po", ".pot", ".csv", ".mo"):
+		return "translations and seed data", "reused as is"
+	if extension in (".svg", ".png", ".jpg", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".mp3", ".wav"):
+		return "images, icons, fonts, sounds", "reused as is"
+	if name in ("requirements.txt",) or extension in (".txt", ".sql", ".raw"):
+		return "data (other)", "reused as is"
+	return "other", "review"
+
+
+rows = []
+for path in sorted(files):
+	full = os.path.join(root, path)
+	if not os.path.isfile(full):
+		continue
+	with open(full, "rb") as handle:
+		content = handle.read()
+	category, treatment = treat(path)
+	licence, origin = licence_for(path)
+	lines = content.count(b"\n") if path.endswith((".py", ".js", ".ts", ".vue", ".html", ".css", ".scss")) else ""
+	rows.append([path, category, treatment, len(content), lines, hashlib.sha256(content).hexdigest(), licence, origin])
+
+with open(os.path.join(out, "inventory.csv"), "w", newline="") as handle:
+	writer = csv.writer(handle, lineterminator="\n")
+	writer.writerow(["path", "category", "treatment", "bytes", "lines", "sha256", "licence", "origin"])
+	writer.writerows(rows)
+
+# Third-party packages, from stock Frappe's own collector.
+import frappe  # noqa: E402
+
+frappe.init(site)
+frappe.connect()
+try:
+	from frappe.utils.sbom.collector import collect
+	from frappe.utils.sbom.spdx import to_spdx
+
+	inventory = collect(["frappe"])
+	spdx = to_spdx(inventory, site)
+finally:
+	frappe.destroy()
+with open(os.path.join(out, "frappe-sbom.spdx.json"), "w") as handle:
+	json.dump(spdx, handle, indent=1, sort_keys=True)
+packages = [p for p in spdx.get("packages", []) if p.get("name") != "frappe"]
+def licence_of(package):
+	for key in ("licenseConcluded", "licenseDeclared"):
+		if package.get(key) and package[key] != "NOASSERTION":
+			return package[key]
+	return "NOASSERTION"
+
+
+licences = collections.Counter(licence_of(p) for p in packages)
+
+
+def ecosystem(package):
+	for ref in package.get("externalRefs", []):
+		locator = ref.get("referenceLocator", "")
+		if locator.startswith("pkg:"):
+			return locator[4:].split("/", 1)[0]
+	return "vendored" if "vendored" in json.dumps(package).lower() else "?"
+
+
+by_ecosystem = collections.Counter(ecosystem(p) for p in packages)
+with open(os.path.join(out, "third-party.csv"), "w", newline="") as handle:
+	writer = csv.writer(handle, lineterminator="\n")
+	writer.writerow(["name", "version", "ecosystem", "licence"])
+	for p in sorted(packages, key=lambda p: (ecosystem(p), p.get("name", ""))):
+		writer.writerow([p.get("name"), p.get("versionInfo"), ecosystem(p), licence_of(p)])
+
+summary = collections.defaultdict(lambda: [0, 0, 0])
+for path, category, treatment, size, lines, *_ in rows:
+	key = (treatment, category.split(" (")[0] if category.startswith("core definition") else category)
+	summary[key][0] += 1
+	summary[key][1] += size
+	summary[key][2] += lines or 0
+own_licences = collections.Counter((r[6], r[7]) for r in rows)
+text = [f"Frappe {commit[:7]}: {len(rows)} tracked files"]
+for treatment in sorted({k[0] for k in summary}):
+	files_ = sum(v[0] for k, v in summary.items() if k[0] == treatment)
+	text.append(f"{treatment}: {files_} files")
+	for (t, category), (count, size, lines) in sorted(summary.items(), key=lambda kv: -kv[1][0]):
+		if t == treatment:
+			text.append(f"  {category}: {count} files, {size // 1024} KiB" + (f", {lines} lines" if lines else ""))
+text.append("core definitions by kind: " + ", ".join(f"{k} {n}" for k, n in DEFINITION_KINDS.most_common()))
+text.append("licences of the tracked files: " + "; ".join(f"{l} ({o}) {n}" for (l, o), n in own_licences.most_common()))
+text.append(f"third-party packages (stock SBOM): {len(packages)}: " + ", ".join(f"{k} {n}" for k, n in by_ecosystem.most_common()))
+text.append("their licences: " + ", ".join(f"{k} {n}" for k, n in licences.most_common()))
+with open(os.path.join(out, "summary.txt"), "w") as handle:
+	handle.write("\n".join(text) + "\n")
+print("\n".join(text))

@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""The M3.5 estimate: size of the framework work, split by owner, and effort under stated rates.
+
+    tools/m35-estimate evidence/m3-5/size-by-step-files.csv evidence/m3-4/inventory.csv
+
+Every number it prints comes from the measured inputs and the ASSUMPTIONS below. Change an
+assumption and run it again; nothing else is hidden.
+"""
+
+import csv
+import sys
+
+files_csv, inventory_csv = sys.argv[1:3]
+
+ASSUMPTIONS = {
+	# Who owns which stock file (decisions 0001, 0002 and ARC-01): Rust kernels, or fresh Python.
+	"rust_prefixes": (
+		"frappe/database/", "frappe/query_builder/", "frappe/model/meta.py", "frappe/model/naming.py",
+		"frappe/model/db_query.py", "frappe/model/sync.py", "frappe/permissions.py", "frappe/utils/redis_wrapper.py",
+		"frappe/cache_manager.py", "frappe/sessions.py", "frappe/auth.py", "frappe/utils/background_jobs.py",
+		"frappe/utils/scheduler.py", "frappe/installer.py", "frappe/migrate.py", "frappe/modules/import_file.py",
+		"frappe/app.py", "frappe/api/", "frappe/handler.py", "frappe/rate_limiter.py", "frappe/monitor.py",
+	),
+	# Document stays a Python class; its validation, transition and SQL kernels move to Rust (0002).
+	"document_rust_share": 0.5,
+	# Stock lines reproduced, compared and passing, per engineer-day, including their tests.
+	"rust_lines_per_day": (15, 30),
+	"python_lines_per_day": (30, 60),
+	# Work that grows with the whole, not with lines: comparison harness, probes, gate evidence,
+	# upgrade and rollback drills, security review, performance work.
+	"overhead": (0.35, 0.60),
+	# The traced run is a lower bound. The upper scope is all of Frappe's Python outside tests
+	# and patches; the real surface lies between.
+	"days_per_month": 21,
+	# Scenario "declared reuse": stock Python outside the core is reused openly, listed in the M3.4
+	# inventory with origin and licence, and adapted to the new core instead of rewritten. Only an
+	# owner decision makes this allowed (SRS p.4 permits declared "small support modules"; a hidden
+	# copy fails). Adapted stock lines per engineer-day:
+	"core_prefixes": ("frappe/model/", "frappe/__init__.py"),
+	"adapted_lines_per_day": (100, 200),
+}
+
+
+def owner(path):
+	if path == "frappe/model/document.py":
+		return "split"
+	return "rust" if path.startswith(ASSUMPTIONS["rust_prefixes"]) else "python"
+
+
+def split(rows):
+	rust = python = 0
+	for path, lines in rows:
+		kind = owner(path)
+		if kind == "rust":
+			rust += lines
+		elif kind == "python":
+			python += lines
+		else:
+			rust += lines * ASSUMPTIONS["document_rust_share"]
+			python += lines * (1 - ASSUMPTIONS["document_rust_share"])
+	return round(rust), round(python)
+
+
+with open(files_csv) as handle:
+	traced = [(r["file"], int(r["lines of the functions that ran"])) for r in csv.DictReader(handle)]
+with open(inventory_csv) as handle:
+	everything = [(r["path"], int(r["lines"] or 0)) for r in csv.DictReader(handle)
+		if r["category"] == "Python framework" and r["path"].startswith("frappe/")]
+
+
+def months(rust, python, slow):
+	index = 0 if slow else 1
+	days = rust / ASSUMPTIONS["rust_lines_per_day"][index] + python / ASSUMPTIONS["python_lines_per_day"][index]
+	days *= 1 + ASSUMPTIONS["overhead"][1 if slow else 0]
+	return days / ASSUMPTIONS["days_per_month"]
+
+
+out = ["Assumptions:"]
+for key, value in ASSUMPTIONS.items():
+	out.append(f"  {key}: {value if key != 'rust_prefixes' else ', '.join(value)}")
+out.append("")
+for label, rows in (("traced surface (lower bound)", traced), ("all Frappe Python outside tests and patches (upper scope)", everything)):
+	rust, python = split(rows)
+	low, high = months(rust, python, slow=False), months(rust, python, slow=True)
+	out.append(f"{label}: {rust + python} lines; Rust kernels {rust}, fresh Python {python}")
+	out.append(f"  engineer-months: {low:.0f} to {high:.0f}")
+rust, python = split(traced)
+core = sum(lines for path, lines in traced if owner(path) == "python" and path.startswith(ASSUMPTIONS["core_prefixes"]))
+core += round(dict(traced).get("frappe/model/document.py", 0) * (1 - ASSUMPTIONS["document_rust_share"]))
+adapted = python - core
+
+
+def reuse_months(slow):
+	i = 0 if slow else 1
+	days = rust / ASSUMPTIONS["rust_lines_per_day"][i] + core / ASSUMPTIONS["python_lines_per_day"][i]
+	days += adapted / ASSUMPTIONS["adapted_lines_per_day"][i]
+	return days * (1 + ASSUMPTIONS["overhead"][1 if slow else 0]) / ASSUMPTIONS["days_per_month"]
+
+
+out.append(f"declared reuse, traced surface: Rust kernels {rust}, fresh core Python {core}, adapted stock Python {adapted}")
+out.append(f"  engineer-months: {reuse_months(False):.0f} to {reuse_months(True):.0f}")
+print("\n".join(out))
