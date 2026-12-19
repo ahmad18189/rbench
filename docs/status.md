@@ -39,8 +39,10 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   each resolved in stock Frappe 16.66.0 with its type, defining module, signature and size; 117
   hooks with their readers; 63 browser RPC paths. The definitions named directly come to 32,461
   lines, a floor for the size of the framework work. One name HRMS can reach, in a fallback normal
-  use does not hit, is missing from Frappe itself (a defect of the reference). Runtime resolution is not done. See
-  [evidence/py-01](../evidence/py-01/README.md).
+  use does not hit, is missing from Frappe itself (a defect of the reference). A traced run of install, two
+  migrates, 22 web requests, 116 scheduled jobs, the worker and 165 app tests shows 3,948 Frappe
+  functions running, 87,398 lines, 45% of Frappe outside tests and patches. See
+  [evidence/py-01](../evidence/py-01/README.md) and [its runtime part](../evidence/py-01/runtime/README.md).
 - `rbench self adopt` (ENV-02) inspects an existing bench without changing it and lists what would
   block rbench. Covered by a test that compares every file before and after; tried on the four-app
   bench. Not yet tried on a bench that stock Bench has run in production.

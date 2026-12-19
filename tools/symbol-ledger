@@ -216,7 +216,8 @@ finally:
 # frappe.db, frappe.qb and the rest are request-local proxies; their class is declared in
 # frappe:frappe/__init__.py:105-121. Members of the dict-like ones are keys set at run time.
 PROXIES = {
-	"db": "frappe.database.mariadb.database:MariaDBDatabase",
+	# the default driver (frappe:frappe/database/__init__.py:78-83); PyMySQL is deprecated
+	"db": "frappe.database.mariadb.mysqlclient:MariaDBDatabase",
 	"qb": "frappe.query_builder.builder:MariaDB",
 	"request": "werkzeug.wrappers:Request",
 	# set when a site is initialised (frappe:frappe/__init__.py:77-78, 351-352)

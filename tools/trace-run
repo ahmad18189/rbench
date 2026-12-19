@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Run a Frappe command or script under a tracer and record what Frappe code runs (PY-01, runtime).
+
+Run it with the bench's own interpreter, from the bench's sites folder:
+
+    <bench>/env/bin/python tools/trace-run <out.json> <scenario> frappe   --site S migrate
+    <bench>/env/bin/python tools/trace-run <out.json> <scenario> script   path/to/script.py [args]
+
+`frappe ...` runs the same entry point stock `bench --site S ...` runs
+(frappe:frappe/utils/bench_helper.py), in this process.
+
+What it records, with sys.monitoring (no change to any app or to Frappe):
+- every Frappe function that starts (the closure that really runs);
+- every call made from ERPNext, HRMS or CRM code to a Frappe callable, with the call site, so names
+  built at run time (frappe.get_attr(...), getattr(frappe, name), hooks) are seen;
+- every hook name read through frappe.get_hooks, and every dotted path given to frappe.get_attr.
+
+The output is one JSON file per process; tools/runtime-ledger merges them.
+"""
+
+import atexit
+import json
+import os
+import runpy
+import sys
+import types
+
+out_path, scenario, mode, *rest = sys.argv[1:]
+if mode not in ("frappe", "script"):
+	sys.exit("mode must be frappe or script")
+
+apps_root = os.path.realpath(os.path.join(os.getcwd(), "..", "apps"))
+FRAPPE = os.path.join(apps_root, "frappe", "frappe") + os.sep
+APPS = {app: os.path.join(apps_root, app, app) + os.sep for app in ("erpnext", "hrms", "crm")}
+
+mon = sys.monitoring
+TOOL = mon.PROFILER_ID
+mon.use_tool_id(TOOL, "rbench-trace")
+
+frappe_codes = {}  # code -> (file, qualname, first line)
+app_codes = set()
+direct = {}  # (callee key) -> {app: count, "sites": set}
+hooks_read = {}
+attrs_got = {}
+DISABLE = mon.DISABLE
+
+
+def where(filename):
+	if filename.startswith(FRAPPE):
+		return "frappe"
+	for app, root in APPS.items():
+		if filename.startswith(root):
+			return app
+	return None
+
+
+def on_start(code, offset):
+	owner = where(code.co_filename)
+	if owner == "frappe":
+		frappe_codes[code] = None
+	elif owner:
+		app_codes.add(code)
+		mon.set_local_events(TOOL, code, mon.events.CALL)
+	return DISABLE
+
+
+def callee_code(obj):
+	"""The code object a call runs, for functions, bound methods and classes."""
+	if isinstance(obj, types.MethodType):
+		obj = obj.__func__
+	code = getattr(obj, "__code__", None)
+	if code is None and isinstance(obj, type):
+		init = obj.__dict__.get("__init__") or getattr(obj, "__init__", None)
+		code = getattr(init, "__code__", None)
+	return code
+
+
+def on_call(code, offset, callable_, arg0):
+	if code not in app_codes:
+		return
+	while hasattr(callable_, "__wrapped__"):  # frappe.whitelist and functools.wraps wrappers
+		callable_ = callable_.__wrapped__
+	target = callee_code(callable_)
+	if target is None or not target.co_filename.startswith(FRAPPE) or not target.co_filename.endswith(".py"):
+		return
+	if isinstance(callable_, type):
+		key = ("class", callable_.__module__, callable_.__qualname__)
+	else:
+		function = getattr(callable_, "__func__", callable_)
+		key = ("function", getattr(function, "__module__", "?"), getattr(function, "__qualname__", target.co_name))
+	entry = direct.get(key)
+	if entry is None:
+		entry = direct[key] = {"calls": 0, "apps": {}, "sites": set()}
+	entry["calls"] += 1
+	app = where(code.co_filename)
+	entry["apps"][app] = entry["apps"].get(app, 0) + 1
+	if len(entry["sites"]) < 5:
+		line = next((l for start, end, l in code.co_lines() if start <= offset < end), code.co_firstlineno)
+		entry["sites"].add(f"{app}:{os.path.relpath(code.co_filename, apps_root)}:{line}")
+
+
+mon.register_callback(TOOL, mon.events.PY_START, on_start)
+mon.register_callback(TOOL, mon.events.CALL, on_call)
+
+
+def wrap_frappe():
+	import frappe
+
+	get_hooks, get_attr = frappe.get_hooks, frappe.get_attr
+
+	def traced_get_hooks(hook=None, *args, **kwargs):
+		key = "(all hooks)" if hook is None else str(hook)
+		hooks_read[key] = hooks_read.get(key, 0) + 1
+		return get_hooks(hook, *args, **kwargs)
+
+	def traced_get_attr(method_string):
+		key = str(method_string)
+		attrs_got[key] = attrs_got.get(key, 0) + 1
+		return get_attr(method_string)
+
+	traced_get_hooks.__wrapped__ = get_hooks
+	traced_get_attr.__wrapped__ = get_attr
+	frappe.get_hooks, frappe.get_attr = traced_get_hooks, traced_get_attr
+
+
+def lines_of(code):
+	return sorted({line for _, _, line in code.co_lines() if line is not None})
+
+
+def dump():
+	mon.set_events(TOOL, 0)
+	functions = {}
+	for code in frappe_codes:
+		path = os.path.relpath(code.co_filename, os.path.join(apps_root, "frappe"))
+		functions[f"{path}:{code.co_firstlineno}:{code.co_qualname}"] = lines_of(code)
+	record = {
+		"scenario": scenario,
+		"argv": [mode, *rest],
+		"pid": os.getpid(),
+		"forked_from": record_fork.get("parent"),
+		"frappe_functions": functions,
+		"direct_calls": [
+			{"kind": k[0], "module": k[1], "name": k[2], "calls": v["calls"], "apps": v["apps"], "sites": sorted(v["sites"])}
+			for k, v in direct.items()
+		],
+		"hooks_read": hooks_read,
+		"get_attr": attrs_got,
+	}
+	target = out_path if not os.path.exists(out_path) else f"{out_path[:-5]}.{os.getpid()}.json"
+	with open(target + ".part", "w") as handle:
+		json.dump(record, handle, indent=0, sort_keys=True)
+	os.replace(target + ".part", target)
+
+
+def in_child():
+	"""A forked child (an RQ work horse) leaves through os._exit, which skips atexit: dump first."""
+	real_exit = os._exit
+
+	def exit_after_dump(status):
+		try:
+			dump()
+		finally:
+			real_exit(status)
+
+	os._exit = exit_after_dump
+	record_fork["parent"] = record_fork.get("parent") or os.getppid()
+
+
+record_fork = {}
+os.register_at_fork(after_in_child=in_child)
+
+
+atexit.register(dump)
+mon.set_events(TOOL, mon.events.PY_START)
+wrap_frappe()
+
+if mode == "frappe":
+	sys.argv = ["frappe", "frappe", *rest]
+	runpy.run_module("frappe.utils.bench_helper", run_name="__main__")
+else:
+	sys.argv = rest
+	runpy.run_path(rest[0], run_name="__main__")
