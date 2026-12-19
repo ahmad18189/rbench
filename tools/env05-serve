@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""ENV-05: serve the built assets from a cold cache and check what each frontend's page loads.
+
+Usage (dev container):
+  tools/env05-serve --rbench EXE --bench DIR --site SITE --port N --password-file F --out DIR
+
+The build itself, offline and from a cold cache, with its log and the digests of every built
+file, is checked by tools/env05-offline (evidence/env-05). This serves the result:
+  1. `rbench --site SITE clear-cache` and `clear-website-cache` (a cold cache), then
+     `rbench serve --port N` in the background;
+  2. signs in as Administrator with the password in F (a local test bench's; never printed);
+  3. for each page, Desk (/app) and the four application frontends (ERPNext banking at
+     /banking, CRM at /crm, the HRMS frontend at /hrms and roster at /hr), fetches the entry
+     HTML and checks that:
+       - it is served with status 200 and is the frontend's page (it names the frontend's files);
+       - it loads nothing from another host (offline dependencies);
+       - every /assets/ file it names, and every module those files import, statically or
+         dynamically, transitively, is served with status 200 and with the SHA-256 recorded for
+         it in sites/assets/rbench-manifest.json;
+  4. stops the server it started.
+"""
+
+import argparse
+import hashlib
+import http.cookiejar
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+p = argparse.ArgumentParser()
+for name in ("rbench", "bench", "site", "port", "password-file", "out"):
+	p.add_argument(f"--{name}", required=True)
+a = p.parse_args()
+out = os.path.abspath(a.out)
+os.makedirs(out, exist_ok=True)
+bench = os.path.abspath(a.bench)
+base = f"http://127.0.0.1:{a.port}"
+manifest = json.load(open(os.path.join(bench, "sites/assets/rbench-manifest.json")))
+digests = {}
+for app in manifest["apps"].values():
+	digests.update(app.get("files", {}))
+	for fe in app.get("frontends", {}).values():
+		digests[fe["entry"]["file"]] = fe["entry"]["sha256"]
+		for f in fe.get("imports", []):
+			digests[f["file"]] = f["sha256"]
+	for b in app.get("bundles", {}).values():
+		digests[b["file"]] = b["sha256"]
+
+PAGES = {
+	"Desk (framework bundles)": "/app",
+	"ERPNext banking": "/banking",
+	"CRM frontend": "/crm",
+	"HRMS frontend": "/hrms",
+	"HRMS roster": "/hr",
+}
+FRONTEND_DIR = {"/banking": "/assets/erpnext/banking/", "/crm": "/assets/crm/frontend/", "/hrms": "/assets/hrms/frontend/", "/hr": "/assets/hrms/roster/", "/app": "/assets/frappe/dist/"}
+
+log = open(os.path.join(out, "server.log"), "w")
+env = dict(os.environ)
+env.pop("FRAPPE_SITE", None)
+for cmd in (["--site", a.site, "clear-cache"], ["--site", a.site, "clear-website-cache"]):
+	done = subprocess.run([a.rbench, *cmd], cwd=bench, env=env, capture_output=True, text=True)
+	log.write(f"$ rbench {' '.join(cmd)}\nexit={done.returncode}\n{done.stdout}{done.stderr}\n")
+server = subprocess.Popen([a.rbench, "serve", "--port", a.port, "--noreload", "--nothreading"], cwd=bench, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+
+jar = http.cookiejar.CookieJar()
+opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+	def redirect_request(self, *args, **kwargs):
+		return None
+
+
+def get(path):
+	req = urllib.request.Request(base + path, headers={"Host": a.site})
+	try:
+		with opener.open(req, timeout=120) as r:
+			return r.status, r.read(), r.headers.get("Content-Type", "")
+	except urllib.error.HTTPError as e:
+		return e.code, e.read(), e.headers.get("Content-Type", "")
+
+
+ok = True
+lines = []
+
+
+def check(name, passed, detail=""):
+	global ok
+	ok &= bool(passed)
+	lines.append(f"{'PASS' if passed else 'FAIL'}  {name}" + (f": {detail}" if detail else ""))
+
+
+try:
+	for _ in range(120):
+		try:
+			if get("/api/method/ping")[0] == 200:
+				break
+		except OSError:
+			pass
+		time.sleep(1)
+	check("the server answers", get("/api/method/ping")[0] == 200)
+	password = open(a.password_file).read().strip()
+	body = urllib.parse.urlencode({"usr": "Administrator", "pwd": password}).encode()
+	del password
+	req = urllib.request.Request(base + "/api/method/login", data=body, headers={"Host": a.site})
+	del body
+	try:
+		with opener.open(req, timeout=120) as r:
+			status = r.status
+	except urllib.error.HTTPError as e:
+		status = e.code
+	check("signed in as Administrator", status == 200)
+
+	ref = re.compile(r"""(?:src|href)\s*=\s*["']([^"']+)["']""")
+	imp = re.compile(r"""(?:\bimport\s*(?:[\w*{}\s,$]+\s*from\s*)?|\bimport\s*\(\s*|\bexport\s*[\w*{}\s,$]*\s*from\s*)["']([^"']+\.(?:m?js|css))["']""")
+	report = {}
+	for title, route in PAGES.items():
+		status, html, ctype = get(route)
+		html = html.decode(errors="replace")
+		open(os.path.join(out, f"page{route.replace('/', '-')}.html"), "w").write(html)
+		urls = sorted(set(ref.findall(html)))
+		external = [u for u in urls if re.match(r"^(https?:)?//", u) and not u.startswith(base)]
+		assets = [urllib.parse.urlsplit(u).path for u in urls if urllib.parse.urlsplit(u).path.startswith("/assets/")]
+		own = [u for u in assets if u.startswith(FRONTEND_DIR[route])]
+		check(f"{title}: {route} is served", status == 200 and "text/html" in ctype, f"status {status}")
+		check(f"{title}: the page loads its own built files", own, f"{len(own)} from {FRONTEND_DIR[route]}")
+		check(f"{title}: nothing loaded from another host", not external, ", ".join(external[:5]))
+		seen, queue, bad, unrecorded = set(), list(assets), [], []
+		while queue:
+			path = queue.pop()
+			if path in seen:
+				continue
+			seen.add(path)
+			status, data, _ = get(path)
+			digest = hashlib.sha256(data).hexdigest()
+			if status != 200:
+				bad.append(f"{path} status {status}")
+				continue
+			if path in digests:
+				if digests[path] != digest:
+					bad.append(f"{path} digest differs from the manifest")
+			else:
+				unrecorded.append(path)
+			if path.endswith((".js", ".mjs")):
+				for spec in imp.findall(data.decode(errors="replace")):
+					if spec.startswith(("http:", "https:", "//")):
+						bad.append(f"{path} imports {spec} from another host")
+					elif spec.startswith(("./", "../", "/")):
+						queue.append(urllib.parse.urlsplit(urllib.parse.urljoin(path, spec)).path)
+		in_manifest = len(seen) - len(unrecorded)
+		check(f"{title}: every file and import is served, with the manifest's digest", not bad, f"{len(seen)} files, {in_manifest} in the manifest" + (f"; {bad[:5]}" if bad else ""))
+		report[route] = {"files": sorted(seen), "problems": bad, "not_in_manifest": unrecorded}
+	json.dump(report, open(os.path.join(out, "served.json"), "w"), indent=1)
+finally:
+	os.killpg(server.pid, signal.SIGTERM)
+	try:
+		server.wait(timeout=30)
+	except subprocess.TimeoutExpired:
+		os.killpg(server.pid, signal.SIGKILL)
+	log.close()
+
+text = "\n".join(lines) + f"\n\n{sum(l.startswith('PASS') for l in lines)} passed, {sum(l.startswith('FAIL') for l in lines)} failed\n"
+open(os.path.join(out, "summary.txt"), "w").write(text)
+print(text)
+sys.exit(0 if ok else 1)

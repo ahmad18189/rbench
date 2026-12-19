@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""ENV-02: read-only inspection of a cloned bench with local changes.
+
+Usage (dev container):
+  tools/env02-adopt --rbench EXE --source BENCH --clone DIR --out DIR
+
+Copies <source> to <clone> (so the clone's virtual environment still names the source's path),
+then plants one of each adoption blocker the SRS names:
+  - an edited tree: a tracked file changed in apps/erpnext, an untracked file in apps/crm
+  - an app on no branch: apps/hrms checked out at a detached HEAD
+  - a release restriction: release_bench in common_site_config.json
+  - an unknown config key: qa_unknown_key in common_site_config.json
+  - a custom Procfile entry: qa_custom
+and the virtual environment path comes from the copy itself. It fingerprints every file of the
+clone (path, mode, size, SHA-256; for env/ and node_modules/ path, mode and size), runs
+`rbench self adopt` and `rbench self adopt --json`, fingerprints again, and checks that:
+  - the inputs are byte-identical before and after (the inspection wrote nothing);
+  - every planted blocker is reported, each naming what was planted.
+The clone is left in place for inspection; delete it with `rm -rf <clone>`.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+
+p = argparse.ArgumentParser()
+for name in ("rbench", "source", "clone", "out"):
+	p.add_argument(f"--{name}", required=True)
+a = p.parse_args()
+out = os.path.abspath(a.out)
+os.makedirs(out, exist_ok=True)
+clone = os.path.abspath(a.clone)
+
+
+def sh(*argv, cwd=None):
+	return subprocess.run(argv, cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+
+if os.path.exists(clone):
+	shutil.rmtree(clone)
+shutil.copytree(a.source, clone, symlinks=True)
+
+# The planted blockers.
+erp = os.path.join(clone, "apps/erpnext")
+with open(os.path.join(erp, "erpnext/hooks.py"), "a") as f:
+	f.write("\n# qa: a local edit\n")
+open(os.path.join(clone, "apps/crm/qa_untracked.txt"), "w").write("qa\n")
+sh("git", "-c", f"safe.directory={clone}/apps/hrms", "checkout", "-q", "--detach", cwd=os.path.join(clone, "apps/hrms"))
+common = os.path.join(clone, "sites/common_site_config.json")
+c = json.load(open(common))
+c["release_bench"] = True
+c["qa_unknown_key"] = 1
+json.dump(c, open(common, "w"), indent=1, sort_keys=True)
+with open(os.path.join(clone, "Procfile"), "a") as f:
+	f.write("qa_custom: sleep 1000\n")
+planted = {
+	"edited tree (tracked)": "erpnext/hooks.py",
+	"edited tree (untracked)": "crm",
+	"app on no branch": "hrms",
+	"virtual environment from another path": a.source.rstrip("/"),
+	"release restriction": "release_bench",
+	"unknown config key": "qa_unknown_key",
+	"custom Procfile entry": "qa_custom",
+}
+
+
+def fingerprint():
+	result = {}
+	for base, dirs, files in os.walk(clone):
+		rel_base = os.path.relpath(base, clone)
+		light = rel_base.split(os.sep)[0] == "env" or "node_modules" in rel_base.split(os.sep)
+		for n in sorted(files) + sorted(d for d in dirs if os.path.islink(os.path.join(base, d))):
+			path = os.path.join(base, n)
+			st = os.lstat(path)
+			entry = [stat.filemode(st.st_mode), st.st_size]
+			if stat.S_ISREG(st.st_mode) and not light:
+				entry.append(hashlib.sha256(open(path, "rb").read()).hexdigest())
+			elif stat.S_ISLNK(st.st_mode):
+				entry.append(os.readlink(path))
+			result[os.path.relpath(path, clone)] = entry
+	return result
+
+
+before = fingerprint()
+text = subprocess.run([a.rbench, "self", "adopt"], cwd=clone, capture_output=True, text=True)
+js = subprocess.run([a.rbench, "self", "adopt", "--json"], cwd=clone, capture_output=True, text=True)
+after = fingerprint()
+open(os.path.join(out, "adopt.txt"), "w").write(f"## exit={text.returncode}\n{text.stdout}{text.stderr}")
+open(os.path.join(out, "adopt.json"), "w").write(js.stdout)
+open(os.path.join(out, "planted.json"), "w").write(json.dumps(planted, indent=1) + "\n")
+
+ok = True
+
+
+def check(name, passed, detail=""):
+	global ok
+	ok &= bool(passed)
+	print(f"{'pass' if passed else 'FAIL'}  {name}" + (f": {detail}" if detail else ""))
+
+
+changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+check("inputs byte-identical before and after", not changed, f"{len(before)} files" + (f"; changed: {changed[:10]}" if changed else ""))
+try:
+	report = json.loads(js.stdout)
+except ValueError:
+	report = None
+check("--json parses", report is not None)
+checks = (report or {}).get("checks", [])
+problems = [c for c in checks if c.get("status") in ("fail", "warn")]
+for name, needle in planted.items():
+	hit = [c for c in problems if needle in json.dumps(c)]
+	check(f"reports {name}", hit, hit[0].get("name", "") + ": " + hit[0].get("detail", "")[:120] if hit else f"nothing mentions {needle!r}")
+check("the text report says the same", all(n in text.stdout + text.stderr for n in ("release", "qa_unknown_key", "qa_custom", "hrms")))
+json.dump({"changed": changed, "planted": planted, "report": checks}, open(os.path.join(out, "summary.json"), "w"), indent=1)
+sys.exit(0 if ok else 1)

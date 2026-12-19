@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""ENV-03: fetch CRM once, enable it on one of two sites, attempt workspace removal.
+
+Usage (dev container):
+  tools/env03-remove --stock EXE --rbench EXE --bench DIR --used SITE --unused SITE
+                     --crm URL --branch BRANCH --out DIR
+
+Each tool, in turn, on the same bench (which has two sites and no CRM):
+  1. get-app CRM by URL with a named branch (--skip-assets), and a local repository by path
+     (a small fixture app, made fresh in a temporary git repository);
+  2. records the app names, git remotes, branches and apps.txt order;
+  3. installs CRM on <used> only;
+  4. fingerprints apps/crm (HEAD, `git status`, every file's SHA-256), apps.txt and the
+     environment's installed distributions;
+  5. runs `remove-app crm`: it must fail, name <used> as the site that uses it (the dependency
+     report), not name <unused>, and leave the fingerprint unchanged;
+  6. undoes all of it: uninstalls CRM from <used>, then removes both apps with --no-backup.
+The stock turn runs with the stock CLI's folder first on PATH: stock Bench's guard calls
+`bench --site all list-apps` by name (bench:bench/utils/bench.py:633-650).
+The two tools' outputs are then compared.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+p = argparse.ArgumentParser()
+for name in ("stock", "rbench", "bench", "used", "unused", "crm", "branch", "out"):
+	p.add_argument(f"--{name}", required=True)
+a = p.parse_args()
+out = os.path.abspath(a.out)
+bench = os.path.abspath(a.bench)
+py = os.path.join(bench, "env/bin/python")
+
+
+def run(argv, env, cwd=bench, log=None):
+	done = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True, timeout=1800, stdin=subprocess.DEVNULL)
+	if log:
+		with open(log, "a") as f:
+			f.write(f"$ {' '.join(argv)}\nexit={done.returncode}\n--- stdout\n{done.stdout}\n--- stderr\n{done.stderr}\n\n")
+	return done
+
+
+def git(path, *args):
+	return subprocess.run(["git", "-c", f"safe.directory={path}", "-C", path, *args], capture_output=True, text=True).stdout.strip()
+
+
+def fingerprint():
+	crm = os.path.join(bench, "apps/crm")
+	files = {}
+	for base, dirs, names in os.walk(crm):
+		dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+		for n in names:
+			path = os.path.join(base, n)
+			if os.path.isfile(path) and not os.path.islink(path):
+				files[os.path.relpath(path, crm)] = hashlib.sha256(open(path, "rb").read()).hexdigest()
+	freeze = subprocess.run([py, "-m", "pip", "freeze", "--all"], capture_output=True, text=True).stdout
+	return {
+		"crm_head": git(crm, "rev-parse", "HEAD"),
+		"crm_status": git(crm, "status", "--porcelain"),
+		"crm_files": hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(),
+		"crm_file_count": len(files),
+		"apps_txt": open(os.path.join(bench, "sites/apps.txt")).read(),
+		"freeze": hashlib.sha256(freeze.encode()).hexdigest(),
+	}
+
+
+def local_repo(parent):
+	"""A small app in a fresh git repository, for get-app by local path."""
+	repo = os.path.join(parent, "qa_local")
+	pkg = os.path.join(repo, "qa_local")
+	os.makedirs(pkg)
+	open(os.path.join(pkg, "__init__.py"), "w").write('__version__ = "0.0.1"\n')
+	open(os.path.join(pkg, "hooks.py"), "w").write('app_name = "qa_local"\napp_title = "QA Local"\napp_publisher = "QA"\napp_description = "ENV-03 fixture"\napp_license = "mit"\n')
+	open(os.path.join(pkg, "modules.txt"), "w").write("QA Local\n")
+	os.makedirs(os.path.join(pkg, "qa_local"))
+	open(os.path.join(pkg, "qa_local", "__init__.py"), "w").write("")
+	open(os.path.join(repo, "pyproject.toml"), "w").write('[project]\nname = "qa_local"\nauthors = [{name = "QA"}]\ndescription = "ENV-03 fixture"\nrequires-python = ">=3.10"\ndynamic = ["version"]\n\n[build-system]\nrequires = ["flit_core >=3.4,<4"]\nbuild-backend = "flit_core.buildapi"\n')
+	for args in (["init", "-q", "-b", "main"], ["add", "."], ["-c", "user.name=QA", "-c", "user.email=qa@example.invalid", "commit", "-q", "-m", "qa_local"]):
+		subprocess.run(["git", "-C", repo, *args], check=True)
+	return repo
+
+
+def turn(label, exe, env):
+	d = os.path.join(out, label)
+	os.makedirs(d, exist_ok=True)
+	log = os.path.join(d, "steps.txt")
+	open(log, "w").close()
+	r = {}
+	apps_before = open(os.path.join(bench, "sites/apps.txt")).read().split()
+	g = run([exe, "get-app", a.crm, "--branch", a.branch, "--skip-assets"], env, log=log)
+	r["get-app crm by URL and branch: exit"] = g.returncode
+	with tempfile.TemporaryDirectory() as tmp:
+		g2 = run([exe, "get-app", local_repo(tmp), "--skip-assets"], env, log=log)
+	r["get-app local repository: exit"] = g2.returncode
+	crm = os.path.join(bench, "apps/crm")
+	local = os.path.join(bench, "apps/qa_local")
+	r["crm: remote"] = git(crm, "remote", "get-url", "upstream") or git(crm, "remote", "-v")
+	r["crm: branch"] = git(crm, "rev-parse", "--abbrev-ref", "HEAD")
+	r["local: folder name"] = os.path.isdir(local)
+	r["local: remote"] = git(local, "remote", "-v").replace(tmp, "<tmp>")
+	r["apps.txt order"] = open(os.path.join(bench, "sites/apps.txt")).read().split()
+	r["apps.txt keeps the old order and appends"] = r["apps.txt order"][: len(apps_before)] == apps_before
+	i = run([exe, "--site", a.used, "install-app", "crm"], env, log=log)
+	r["install-app crm on the used site: exit"] = i.returncode
+	installed = run([exe, "--site", "all", "list-apps", "--format", "json"], env, log=log)
+	r["list-apps after install"] = installed.stdout[installed.stdout.find("{"):].strip()
+	before = fingerprint()
+	rm = run([exe, "remove-app", "crm"], env, log=log)
+	after = fingerprint()
+	text = rm.stdout + rm.stderr
+	r["remove-app crm: exit"] = rm.returncode
+	r["remove-app crm: names the used site"] = a.used in text
+	r["remove-app crm: names the unused site"] = a.unused in text
+	r["remove-app crm: report"] = [line for line in text.splitlines() if "installed on" in line or "Cannot remove" in line]
+	r["code, apps.txt and packages unchanged"] = before == after
+	r["fingerprint"] = before
+	json.dump({"before": before, "after": after}, open(os.path.join(d, "fingerprint.json"), "w"), indent=1)
+	# Undo, so the other tool starts from the same bench.
+	run([exe, "--site", a.used, "uninstall-app", "crm", "--yes", "--no-backup"], env, log=log)
+	for app in ("crm", "qa_local"):
+		run([exe, "remove-app", app, "--no-backup", "--force"], env, log=log)
+	r["undone: apps.txt as before"] = open(os.path.join(bench, "sites/apps.txt")).read().split() == apps_before
+	json.dump(r, open(os.path.join(d, "result.json"), "w"), indent=1)
+	return r
+
+
+base = {k: v for k, v in os.environ.items() if k not in ("FRAPPE_SITE",)}
+stock_env = dict(base, PATH=os.path.dirname(a.stock) + os.pathsep + base["PATH"])
+results = {"stock": turn("stock", a.stock, stock_env), "rbench": turn("rbench", a.rbench, base)}
+
+ok = True
+lines = []
+
+
+def check(name, passed, detail=""):
+	global ok
+	ok &= bool(passed)
+	lines.append(f"{'PASS' if passed else 'FAIL'}  {name}" + (f": {detail}" if detail else ""))
+
+
+R, S = results["rbench"], results["stock"]
+check("rbench fetches CRM by URL and branch", R["get-app crm by URL and branch: exit"] == 0, R["crm: branch"])
+check("rbench fetches a local repository", R["get-app local repository: exit"] == 0 and R["local: folder name"])
+check("rbench keeps the upstream remote", a.crm in R["crm: remote"], R["crm: remote"])
+check("rbench keeps apps.txt's order and appends", R["apps.txt keeps the old order and appends"], " ".join(R["apps.txt order"]))
+check("rbench installs CRM on the used site only", R["install-app crm on the used site: exit"] == 0)
+check("rbench refuses to remove CRM", R["remove-app crm: exit"] != 0)
+check("rbench's refusal names the used site and not the unused one", R["remove-app crm: names the used site"] and not R["remove-app crm: names the unused site"], "; ".join(R["remove-app crm: report"]))
+check("rbench leaves the code, apps.txt and packages unchanged", R["code, apps.txt and packages unchanged"])
+check("rbench's undo restores apps.txt", R["undone: apps.txt as before"])
+for key in ("get-app crm by URL and branch: exit", "get-app local repository: exit", "crm: branch", "local: folder name", "local: remote", "apps.txt order", "install-app crm on the used site: exit", "list-apps after install", "remove-app crm: names the used site", "remove-app crm: names the unused site", "code, apps.txt and packages unchanged", "undone: apps.txt as before"):
+	lines.append(f"{'same' if S[key] == R[key] else 'DIFF'}  {key}: stock {json.dumps(S[key])[:150]} / rbench {json.dumps(R[key])[:150]}")
+lines.append(f"{'same' if (S['remove-app crm: exit'] != 0) == (R['remove-app crm: exit'] != 0) else 'DIFF'}  remove-app crm fails: stock exit {S['remove-app crm: exit']} / rbench exit {R['remove-app crm: exit']}")
+lines.append(f"{'same' if S['crm: remote'] == R['crm: remote'] else 'DIFF'}  crm remote: stock {S['crm: remote']} / rbench {R['crm: remote']}")
+lines.append(f"stock report: {S['remove-app crm: report']}")
+lines.append(f"rbench report: {R['remove-app crm: report']}")
+text = "\n".join(lines) + f"\n\n{sum(l.startswith('PASS') for l in lines)} passed, {sum(l.startswith('FAIL') for l in lines)} failed; {sum(l.startswith('same') for l in lines)} same, {sum(l.startswith('DIFF') for l in lines)} differ\n"
+open(os.path.join(out, "summary.txt"), "w").write(text)
+print(text)
+sys.exit(0 if ok else 1)
