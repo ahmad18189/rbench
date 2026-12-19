@@ -10,7 +10,7 @@ file, is checked by tools/env05-offline (evidence/env-05). This serves the resul
      `rbench serve --port N` in the background;
   2. signs in as Administrator with the password in F (a local test bench's; never printed);
   3. for each page, Desk (/app) and the four application frontends (ERPNext banking at
-     /banking, CRM at /crm, the HRMS frontend at /hrms and roster at /hr), fetches the entry
+     /banking, CRM at /crm, the HRMS frontend at /hrms and roster at /hr/roster), fetches the entry
      HTML and checks that:
        - it is served with status 200 and is the frontend's page (it names the frontend's files);
        - it loads nothing from another host (offline dependencies);
@@ -57,9 +57,9 @@ PAGES = {
 	"ERPNext banking": "/banking",
 	"CRM frontend": "/crm",
 	"HRMS frontend": "/hrms",
-	"HRMS roster": "/hr",
+	"HRMS roster": "/hr/roster",  # the URL HRMS links to (hrms:hrms/public/js/utils/index.js:277)
 }
-FRONTEND_DIR = {"/banking": "/assets/erpnext/banking/", "/crm": "/assets/crm/frontend/", "/hrms": "/assets/hrms/frontend/", "/hr": "/assets/hrms/roster/", "/app": "/assets/frappe/dist/"}
+FRONTEND_DIR = {"/banking": "/assets/erpnext/banking/", "/crm": "/assets/crm/frontend/", "/hrms": "/assets/hrms/frontend/", "/hr/roster": "/assets/hrms/roster/", "/app": "/assets/frappe/dist/"}
 
 log = open(os.path.join(out, "server.log"), "w")
 env = dict(os.environ)
