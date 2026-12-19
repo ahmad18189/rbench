@@ -45,7 +45,9 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
 - M4 (empty site) has started. Frappe's core schema is now built in Rust: on an empty database
   the new code makes the same 293 tables as a stock install, with no differences, and the same
   4,591 metadata rows ([evidence](../evidence/m4/README.md)). It also imports a changed DocType
-  file the way `migrate` does. The site files and the initial records come next.
+  file the way `migrate` does. The first of five parts of the initial records is done too: the
+  89 record files in Frappe's modules and the 29 Roles, 558 of 558 rows identical to stock. The
+  rest of the initial records and the site files come next.
 - The prototype (decision 0001) runs on mysqlclient, Frappe 16's default driver, and on PyMySQL:
   the probes pass on both, and 28 query cases through stock `frappe.db.sql` and the prototype give
   the same values, types and errors on each driver. See [evidence/m3-2](../evidence/m3-2/README.md).
