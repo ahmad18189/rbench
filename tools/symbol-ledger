@@ -1,0 +1,484 @@
+#!/usr/bin/env python3
+"""PY-01: the symbol ledger. What ERPNext, HRMS and CRM use from `frappe`, and what it is.
+
+Usage: <bench>/env/bin/python tools/symbol-ledger <bench> <out dir>
+
+Run it with the bench's own interpreter: after the scan it imports each symbol in the stock
+Frappe of that bench to record what it is (module, function, class, value), where it is
+defined, its signature and its size in lines.
+
+What is scanned in apps/erpnext, apps/hrms and apps/crm (and the frappe-ui library copy the
+HRMS frontends build from, reported as its own caller):
+
+  py-import     `import frappe.x`, `from frappe.x import y`
+  py-attribute  attribute chains that start at the name `frappe` (frappe.db.get_value)
+  py-string     a string in Python code that is a dotted path into frappe (hook values,
+                frappe.get_attr, enqueue targets)
+  rpc           a method path called from the browser: "frappe.client.get_list" in JS, TS or
+                Vue, and /api/method/frappe.... URLs
+  jinja         frappe.x in server-side templates (.html outside public/)
+  hook          each name an app's hooks.py assigns, with the frappe files that read it
+  js            frappe.x chains in browser code: the Desk JavaScript API. Listed and counted,
+                not resolved: the Desk client is reused as it is (project decision)
+
+Each caller is labelled code, patch or test by its path.
+
+What it does not do, and PY-01 also asks for: watching dynamic resolution while the apps run
+(install, migrate, HTTP, jobs, tests). A static scan misses names built at run time, so the
+ledger is a lower bound.
+"""
+
+import ast
+import csv
+import functools
+import importlib
+import inspect
+import io
+import os
+import subprocess
+import re
+import sys
+from collections import Counter, defaultdict
+
+bench, out = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
+os.makedirs(out, exist_ok=True)
+APPS = ["erpnext", "hrms", "crm"]
+CALLERS = APPS + ["frappe-ui"]
+SKIP_DIRS = {"node_modules", ".git", "__pycache__"}
+FRAPPE_SRC = os.path.join(bench, "apps", "frappe", "frappe")
+
+uses = defaultdict(lambda: {"kinds": set(), "count": Counter(), "where": Counter(), "examples": []})
+js_uses = defaultdict(lambda: {"count": Counter(), "examples": []})
+hooks = defaultdict(lambda: {"apps": set()})
+files_seen = Counter()
+
+DOTTED = re.compile(r"^frappe(\.[A-Za-z_][A-Za-z0-9_]*)+$")
+# A method path is an RPC only where it is called: `method: "frappe.x"`, `url:`, `cmd:`, or the
+# first argument of frappe.call/xcall, frappe-ui's call/createResource. Other quoted
+# "frappe.x" strings in browser code are client namespaces (frappe.provide("frappe.ui.form")).
+RPC_STRING = re.compile(
+	r"""(?:\b(?:method|url|cmd)\s*[:=]\s*|\b(?:x?call|createResource|createListResource|createDocumentResource|useCall)\s*\(\s*)"""
+	r"""(['"`])(frappe(?:\.[A-Za-z_][A-Za-z0-9_]*)+)\1""")
+ANY_STRING = re.compile(r"""(['"`])frappe(?:\.[A-Za-z_$][\w$]*)+\1""")
+RPC_URL = re.compile(r"/api/method/(frappe(?:\.[A-Za-z_][A-Za-z0-9_]*)+)")
+JS_CHAIN = re.compile(r"(?<![\w$.])frappe(?:\.[A-Za-z_$][\w$]*)+")
+JINJA_BLOCK = re.compile(r"\{\{.*?\}\}|\{%.*?%\}", re.S)
+PY_CHAIN = re.compile(r"(?<![\w.])frappe(?:\.[A-Za-z_][A-Za-z0-9_]*)+")
+
+
+NOT_SYMBOLS = {"frappe.io"}  # the domain name, in footers and links
+
+
+def where(path):
+	parts = path.replace(os.sep, "/")
+	if "/tests/" in parts or os.path.basename(parts).startswith("test_"):
+		return "test"
+	if "/patches/" in parts:
+		return "patch"
+	return "code"
+
+
+def add(symbol, kind, caller, path, line):
+	if symbol in NOT_SYMBOLS:
+		return
+	entry = uses[symbol]
+	entry["kinds"].add(kind)
+	entry["count"][caller] += 1
+	entry["where"][where(path)] += 1
+	if len(entry["examples"]) < 3:
+		entry["examples"].append(f"{caller}:{os.path.relpath(path, os.path.join(bench, 'apps'))}:{line}")
+
+
+def chain(node):
+	parts = []
+	while isinstance(node, ast.Attribute):
+		parts.append(node.attr)
+		node = node.value
+	if isinstance(node, ast.Name) and node.id == "frappe":
+		return "frappe." + ".".join(reversed(parts)) if parts else None
+
+
+class Scan(ast.NodeVisitor):
+	def __init__(self, caller, path):
+		self.caller, self.path = caller, path
+
+	def visit_Import(self, node):
+		for alias in node.names:
+			if alias.name.startswith("frappe."):
+				add(alias.name, "py-import", self.caller, self.path, node.lineno)
+
+	def visit_ImportFrom(self, node):
+		if node.level == 0 and node.module and (node.module == "frappe" or node.module.startswith("frappe.")):
+			for alias in node.names:
+				add(f"{node.module}.{alias.name}", "py-import", self.caller, self.path, node.lineno)
+
+	def visit_Attribute(self, node):
+		name = chain(node)
+		if name:
+			add(name, "py-attribute", self.caller, self.path, node.lineno)
+		else:
+			self.generic_visit(node)
+
+	def visit_Constant(self, node):
+		if isinstance(node.value, str) and DOTTED.match(node.value):
+			add(node.value, "py-string", self.caller, self.path, node.lineno)
+
+
+def line_of(text, offset):
+	return text.count("\n", 0, offset) + 1
+
+
+def scan_browser(text, caller, path):
+	for regex in (RPC_STRING, RPC_URL):
+		for match in regex.finditer(text):
+			name = match.group(2) if regex is RPC_STRING else match.group(1)
+			add(name, "rpc", caller, path, line_of(text, match.start()))
+	stripped = ANY_STRING.sub('""', text)
+	for match in JS_CHAIN.finditer(stripped):
+		entry = js_uses[match.group(0)]
+		entry["count"][caller] += 1
+		if len(entry["examples"]) < 3:
+			entry["examples"].append(f"{caller}:{os.path.relpath(path, os.path.join(bench, 'apps'))}:{line_of(stripped, match.start())}")
+
+
+def scan_file(caller, path):
+	name = os.path.basename(path)
+	if name.endswith(".min.js") or ".bundle." in name and "/public/dist/" in path:
+		return
+	extension = os.path.splitext(name)[1]
+	try:
+		text = open(path, encoding="utf-8").read()
+	except (UnicodeDecodeError, OSError):
+		return
+	if extension == ".py":
+		files_seen[(caller, "py")] += 1
+		try:
+			tree = ast.parse(text)
+		except SyntaxError:
+			files_seen[(caller, "py not parsed")] += 1
+			return
+		Scan(caller, path).visit(tree)
+		if name == "hooks.py" and caller in APPS:
+			for node in tree.body:
+				targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) else []
+				for target in targets:
+					if isinstance(target, ast.Name) and not target.id.startswith("_"):
+						hooks[target.id]["apps"].add(caller)
+	elif extension in (".js", ".ts", ".vue", ".jsx", ".tsx", ".mjs"):
+		files_seen[(caller, "browser")] += 1
+		scan_browser(text, caller, path)
+	elif extension == ".html":
+		# Desk microtemplates ({%= %}) beside reports and grids run in the browser too.
+		if "/public/" in path.replace(os.sep, "/") or "{%=" in text or "{%~" in text:
+			files_seen[(caller, "browser")] += 1
+			scan_browser(text, caller, path)
+		else:
+			files_seen[(caller, "jinja")] += 1
+			for block in JINJA_BLOCK.finditer(text):
+				for match in PY_CHAIN.finditer(block.group(0)):
+					add(match.group(0), "jinja", caller, path, line_of(text, block.start()))
+
+
+def walk(root, caller):
+	"""The files git tracks in `root`: source, not build output or installed packages."""
+	listing = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True, check=True).stdout
+	for name in listing.decode().split("\0"):
+		path = os.path.join(root, name)
+		if name and os.path.isfile(path) and not set(name.split("/")) & SKIP_DIRS:
+			scan_file(caller, path)
+
+
+for app in APPS:
+	walk(os.path.join(bench, "apps", app), app)
+# frappe-ui, the component library the CRM and HRMS frontends are built with, calls framework
+# methods of its own (its list and document resources). Both apps carry it as a git submodule.
+# The submodules are not checked out on a bench, so the copy that was installed to build the
+# CRM frontend is scanned (its src/ only; one copy, so the counts are not doubled).
+library = os.path.join(bench, "apps", "crm", "frontend", "node_modules", "frappe-ui", "src")
+for base, dirs, names in os.walk(library):
+	dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+	for name in names:
+		if not re.search(r"\.(test|spec|stories|story)\.", name):
+			scan_file("frappe-ui", os.path.join(base, name))
+
+# ---------------------------------------------------------------- resolution, in stock Frappe
+
+os.chdir(os.path.join(bench, "sites"))
+sys.path.insert(0, os.path.join(bench, "apps", "frappe"))
+quiet = open(os.devnull, "w")  # a real file: frappe enables faulthandler on import
+real_stdout, real_stderr = sys.stdout, sys.stderr
+sys.stdout = sys.stderr = quiet
+try:
+	import frappe  # noqa: E402
+finally:
+	sys.stdout, sys.stderr = real_stdout, real_stderr
+
+# frappe.db, frappe.qb and the rest are request-local proxies; their class is declared in
+# frappe:frappe/__init__.py:105-121. Members of the dict-like ones are keys set at run time.
+PROXIES = {
+	"db": "frappe.database.mariadb.database:MariaDBDatabase",
+	"qb": "frappe.query_builder.builder:MariaDB",
+	"request": "werkzeug.wrappers:Request",
+	# set when a site is initialised (frappe:frappe/__init__.py:77-78, 351-352)
+	"cache": "frappe.utils.redis_wrapper:RedisWrapper",
+	"client_cache": "frappe.utils.redis_wrapper:ClientCache",
+}
+DYNAMIC = {"local", "conf", "form_dict", "form", "job", "response", "session", "flags", "error_log",
+	"debug_log", "message_log", "lang", "user", "lang"}
+
+
+def load(path):
+	module, _, name = path.partition(":")
+	return getattr(importlib.import_module(module), name)
+
+
+def kind_of(obj):
+	if inspect.ismodule(obj):
+		return "module"
+	if inspect.isclass(obj):
+		return "class"
+	if inspect.isfunction(obj) or inspect.ismethod(obj):
+		return "function"
+	if inspect.isbuiltin(obj) or callable(obj):
+		return "callable"
+	return f"value ({type(obj).__name__})"
+
+
+def owner_of(obj, fallback):
+	if inspect.ismodule(obj):
+		return obj.__name__
+	module = getattr(obj, "__module__", None)
+	if isinstance(module, str) and (inspect.isclass(obj) or inspect.isroutine(obj) or callable(obj)):
+		return module
+	return fallback
+
+
+def lines_of(obj):
+	try:
+		target = inspect.unwrap(obj) if callable(obj) else obj
+		if inspect.ismodule(target) or inspect.isclass(target) or inspect.isroutine(target):
+			return len(inspect.getsourcelines(target)[0])
+	except Exception:  # noqa: BLE001
+		pass
+	return 0
+
+
+def signature_of(obj):
+	if not callable(obj) or inspect.isclass(obj) and obj.__init__ is object.__init__:
+		return ""
+	try:
+		# Python 3.14 evaluates annotations lazily; some name types that are only imported for
+		# type checking, so read them as written.
+		import annotationlib
+
+		return str(inspect.signature(obj, annotation_format=annotationlib.Format.STRING))
+	except Exception:  # noqa: BLE001 - a signature that cannot be read is left empty
+		return ""
+
+
+def whitelisted(obj):
+	"""yes or no for a callable, as frappe.whitelist recorded it; empty for anything else."""
+	if not callable(obj) or inspect.isclass(obj):
+		return ""
+	try:
+		return "yes" if obj in frappe.whitelisted else "no"
+	except TypeError:
+		return ""
+
+
+def sets_on_instance(cls, name):
+	"""Whether any class in the MRO assigns self.<name> or declares it in its body."""
+	pattern = re.compile(rf"self\.{re.escape(name)}\s*(?::[^=]+)?=|^\s+{re.escape(name)}\s*[:=]", re.M)
+	for klass in cls.__mro__:
+		try:
+			if pattern.search(inspect.getsource(klass)):
+				return True
+		except Exception:  # noqa: BLE001
+			continue
+	return False
+
+
+def resolve(symbol):
+	parts = symbol.split(".")
+	obj, module_name, index = None, None, 0
+	for i in range(len(parts), 0, -1):
+		name = ".".join(parts[:i])
+		try:
+			sys.stdout = sys.stderr = quiet
+			obj = importlib.import_module(name)
+			module_name, index = name, i
+			break
+		except ModuleNotFoundError as error:
+			if error.name and not name.startswith(error.name) and error.name != name:
+				return {"status": "import error", "detail": f"{error.name} missing"}
+		except BaseException as error:  # noqa: BLE001 - a module that fails on import is a finding
+			if isinstance(error, RuntimeError) and "not bound" in str(error):
+				return {"status": "needs a site", "detail": f"{name} reads frappe.local when imported"}
+			return {"status": "import error", "detail": f"{type(error).__name__}: {error}"[:120]}
+		finally:
+			sys.stdout, sys.stderr = real_stdout, real_stderr
+	if obj is None:
+		return {"status": "unresolved", "detail": "no such module"}
+	owner = module_name
+	for position in range(index, len(parts)):
+		part = parts[position]
+		if obj is frappe and part in DYNAMIC:
+			return {"status": "dynamic", "detail": f"frappe.{part} is set per request or job", "type": "local proxy",
+				"owner": "frappe"}
+		if obj is frappe and part in PROXIES:
+			obj = load(PROXIES[part])
+			owner = obj.__module__
+			continue
+		try:
+			obj = getattr(obj, part)
+		except AttributeError:
+			if inspect.isclass(obj) and sets_on_instance(obj, part):
+				return {"status": "resolved", "type": "instance attribute", "owner": owner_of(obj, owner),
+					"detail": f"set on {obj.__name__} instances" + (f"; {'.'.join(parts[position + 1:])} not followed" if position + 1 < len(parts) else "")}
+			if inspect.isclass(obj) and part in getattr(obj, "__annotations__", {}):
+				return {"status": "dynamic", "detail": f"instance attribute of {obj.__name__}", "type": "attribute",
+					"owner": owner}
+			return {"status": "unresolved", "detail": f"no attribute {part!r} on {'.'.join(parts[:position])}",
+				"owner": owner}
+		except BaseException as error:  # noqa: BLE001
+			return {"status": "unresolved", "detail": f"{type(error).__name__} reading {part}", "owner": owner}
+		if inspect.ismodule(obj):
+			owner = obj.__name__
+		if isinstance(obj, (property, functools.cached_property)) or type(obj).__name__ == "cached_property":
+			rest = parts[position + 1:]
+			return {"status": "resolved", "type": "property", "owner": owner,
+				"detail": f"property {part}" + (f"; {'.'.join(rest)} not followed" if rest else "")}
+	return {"status": "resolved", "type": kind_of(obj), "owner": owner_of(obj, owner),
+		"signature": signature_of(obj), "lines": lines_of(obj), "object": obj,
+		"whitelisted": whitelisted(obj)}
+
+
+# In templates `frappe` is not the module but the safe namespace Frappe builds for each render
+# (frappe:frappe/utils/jinja.py:9-37, frappe:frappe/utils/safe_exec.py:569-720). It needs a
+# site to build, so its names are read from that source instead.
+SAFE_SOURCE = open(os.path.join(FRAPPE_SRC, "utils", "safe_exec.py"), encoding="utf-8").read()
+
+
+def jinja_global(symbol):
+	name = symbol.split(".")[1]
+	if re.search(rf"\b{re.escape(name)}\s*=|[\"']{re.escape(name)}[\"']", SAFE_SOURCE):
+		return {"status": "resolved", "type": "Jinja global", "owner": "frappe.utils.safe_exec",
+			"detail": f"frappe.{name} in the template namespace"}
+
+
+results = {}
+for symbol in sorted(uses):
+	result = resolve(symbol)
+	if result["status"] != "resolved" and uses[symbol]["kinds"] == {"jinja"}:
+		result = jinja_global(symbol) or result
+	results[symbol] = result
+
+
+def coverage(result):
+	owner = result.get("owner", "")
+	if result["status"] != "resolved":
+		return result["status"]
+	if owner == "frappe" or owner.startswith("frappe."):
+		return "upstream Frappe"
+	return f"third-party ({owner.split('.')[0]})"
+
+
+with open(os.path.join(out, "ledger.csv"), "w", newline="") as handle:
+	writer = csv.writer(handle, lineterminator="\n")
+	writer.writerow(["symbol", "kinds", *CALLERS, "total", "code", "patch", "test", "status", "type", "owner",
+		"signature", "lines", "whitelisted", "coverage", "detail", "examples"])
+	for symbol, entry in sorted(uses.items(), key=lambda kv: (-sum(kv[1]["count"].values()), kv[0])):
+		result = results[symbol]
+		writer.writerow([symbol, " ".join(sorted(entry["kinds"])), *(entry["count"][c] for c in CALLERS),
+			sum(entry["count"].values()), entry["where"]["code"], entry["where"]["patch"], entry["where"]["test"],
+			result["status"], result.get("type", ""), result.get("owner", ""), result.get("signature", ""),
+			result.get("lines", ""), result.get("whitelisted", ""), coverage(result), result.get("detail", ""),
+			" ".join(entry["examples"])])
+
+with open(os.path.join(out, "js-client.csv"), "w", newline="") as handle:
+	writer = csv.writer(handle, lineterminator="\n")
+	writer.writerow(["symbol", *CALLERS, "total", "examples"])
+	for symbol, entry in sorted(js_uses.items(), key=lambda kv: (-sum(kv[1]["count"].values()), kv[0])):
+		writer.writerow([symbol, *(entry["count"][c] for c in CALLERS), sum(entry["count"].values()),
+			" ".join(entry["examples"])])
+
+frappe_texts = {}
+for base, dirs, names in os.walk(FRAPPE_SRC):
+	dirs[:] = [d for d in dirs if d not in SKIP_DIRS and d != "tests"]
+	for name in names:
+		if name.endswith(".py"):
+			path = os.path.join(base, name)
+			frappe_texts[os.path.relpath(path, os.path.dirname(FRAPPE_SRC))] = open(path, encoding="utf-8").read()
+app_texts = {}
+for app in APPS:
+	root = os.path.join(bench, "apps", app)
+	listing = subprocess.run(["git", "-C", root, "ls-files", "-z", "*.py"], capture_output=True, check=True).stdout
+	for name in listing.decode().split("\0"):
+		if name and not name.endswith("hooks.py"):
+			app_texts[f"{app}/{name}"] = open(os.path.join(root, name), encoding="utf-8").read()
+hook_readers = {}
+
+
+def readers_of(hook, texts):
+	pattern = re.compile(rf"""(['"]){re.escape(hook)}\1|hooks\.{re.escape(hook)}\b""")
+	return sorted(path for path, text in texts.items() if pattern.search(text))
+
+
+with open(os.path.join(out, "hooks.csv"), "w", newline="") as handle:
+	writer = csv.writer(handle, lineterminator="\n")
+	writer.writerow(["hook", *(f"set by {app}" for app in APPS), "read by", "frappe files that name it"])
+	for hook, entry in sorted(hooks.items()):
+		readers = readers_of(hook, frappe_texts)
+		app_readers = readers_of(hook, app_texts)
+		hook_readers[hook] = "frappe" if readers else "an app" if app_readers else "not found"
+		writer.writerow([hook, *("yes" if app in entry["apps"] else "" for app in APPS), hook_readers[hook],
+			" ".join(readers[:6]) + (f" (+{len(readers) - 6})" if len(readers) > 6 else "")])
+
+# Size: each frappe definition reached directly, counted once.
+definitions = {}
+modules_touched = Counter()
+for symbol, result in results.items():
+	if coverage(result) != "upstream Frappe":
+		continue
+	modules_touched[result["owner"]] += 1
+	obj = result.get("object")
+	if obj is not None and not inspect.ismodule(obj) and result.get("lines"):
+		definitions[id(obj)] = (result["owner"], result["lines"])
+module_lines = {}
+for owner in modules_touched:
+	path = os.path.join(os.path.dirname(FRAPPE_SRC), *owner.split("."))
+	path = path + ".py" if os.path.isfile(path + ".py") else os.path.join(path, "__init__.py")
+	module_lines[owner] = sum(1 for _ in open(path, encoding="utf-8")) if os.path.isfile(path) else 0
+with open(os.path.join(out, "modules.csv"), "w", newline="") as handle:
+	writer = csv.writer(handle, lineterminator="\n")
+	writer.writerow(["module", "symbols used", "lines in module", "lines of the definitions used"])
+	per_module = Counter()
+	for owner, lines in definitions.values():
+		per_module[owner] += lines
+	for owner, count in sorted(modules_touched.items(), key=lambda kv: -kv[1]):
+		writer.writerow([owner, count, module_lines[owner], per_module[owner]])
+
+all_frappe_lines = sum(text.count("\n") for path, text in frappe_texts.items() if "/patches/" not in path)
+status = Counter(result["status"] for result in results.values())
+cover = Counter(coverage(result) for result in results.values())
+kinds = Counter(kind for entry in uses.values() for kind in entry["kinds"])
+rpc = [s for s, e in uses.items() if "rpc" in e["kinds"]]
+rpc_not_whitelisted = sorted(s for s in rpc if results[s].get("whitelisted") == "no")
+lines = [
+	f"bench: {bench}",
+	"files scanned: " + ", ".join(f"{caller} {kind} {n}" for (caller, kind), n in sorted(files_seen.items())),
+	f"distinct server-side symbols: {len(uses)}",
+	"  by kind: " + ", ".join(f"{k} {n}" for k, n in sorted(kinds.items())),
+	"  by status: " + ", ".join(f"{k} {n}" for k, n in status.most_common()),
+	"  by owner: " + ", ".join(f"{k} {n}" for k, n in cover.most_common()),
+	f"browser RPC paths: {len(rpc)}, of which callable but not whitelisted: {len(rpc_not_whitelisted)}"
+	+ (f" ({', '.join(rpc_not_whitelisted[:8])})" if rpc_not_whitelisted else ""),
+	f"hooks the apps set: {len(hooks)}; read by frappe {sum(v == 'frappe' for v in hook_readers.values())}, "
+	f"by an app only {sum(v == 'an app' for v in hook_readers.values())}, reader not found {sum(v == 'not found' for v in hook_readers.values())}",
+	f"Desk JavaScript API chains (not resolved): {len(js_uses)}",
+	f"frappe modules reached directly: {len(modules_touched)}; their lines: {sum(module_lines.values())}; "
+	f"lines of the definitions used: {sum(l for _, l in definitions.values())}; "
+	f"all frappe Python outside tests and patches: {all_frappe_lines}",
+]
+open(os.path.join(out, "summary.txt"), "w").write("\n".join(lines) + "\n")
+print("\n".join(lines))

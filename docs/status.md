@@ -35,6 +35,12 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   cold rebuild of the four apps with no network finished, all four application frontends were
   whole, and all 536 compared files matched the stock online build. Not checked in a browser. See
   [evidence/env-05](../evidence/env-05/README.md).
+- Symbol ledger (PY-01, static part): 1,061 server-side names the three apps use from `frappe`,
+  each resolved in stock Frappe 16.66.0 with its type, defining module, signature and size; 117
+  hooks with their readers; 63 browser RPC paths. The definitions named directly come to 32,461
+  lines, a floor for the size of the framework work. Two names the apps reach are missing from
+  Frappe itself (a defect of the reference). Runtime resolution is not done. See
+  [evidence/py-01](../evidence/py-01/README.md).
 - `rbench self adopt` (ENV-02) inspects an existing bench without changing it and lists what would
   block rbench. Covered by a test that compares every file before and after; tried on the four-app
   bench. Not yet tried on a bench that stock Bench has run in production.
