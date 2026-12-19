@@ -5,18 +5,18 @@ ARC-03,Runtime architecture and ownership,Process model,Platform,G1,4,T-ARC-03,u
 ARC-04,Runtime architecture and ownership,Re-entry,Platform,G1,4,T-ARC-04,unverified
 ARC-05,Runtime architecture and ownership,Failure mapping,Platform,G1,4,T-ARC-05,unverified
 ARC-06,Runtime architecture and ownership,Independence,Platform,G1,4,T-ARC-06,unverified
-CLI-01,Rust Bench and framework dispatch,Entry point,CLI engineering,G1,5,T-CLI-01,implemented
-CLI-02,Rust Bench and framework dispatch,Command ownership,CLI engineering,G1,5,T-CLI-02,implemented
+CLI-01,Rust Bench and framework dispatch,Entry point,CLI engineering,G1,5,T-CLI-01,passed
+CLI-02,Rust Bench and framework dispatch,Command ownership,CLI engineering,G1,5,T-CLI-02,passed
 CLI-03,Rust Bench and framework dispatch,Bridge protocol,CLI engineering,G1,5,T-CLI-03,implemented
-CLI-04,Rust Bench and framework dispatch,Site selection,CLI engineering,G1,5,T-CLI-04,implemented
-CLI-05,Rust Bench and framework dispatch,Click extensions,CLI engineering,G1,5,T-CLI-05,implemented
-CLI-06,Rust Bench and framework dispatch,Automation,CLI engineering,G1,5,T-CLI-06,implemented
-ENV-01,"Workspace, dependencies and builds",Workspace layout,CLI engineering,G1,6,T-ENV-01,implemented
+CLI-04,Rust Bench and framework dispatch,Site selection,CLI engineering,G1,5,T-CLI-04,passed
+CLI-05,Rust Bench and framework dispatch,Click extensions,CLI engineering,G1,5,T-CLI-05,passed
+CLI-06,Rust Bench and framework dispatch,Automation,CLI engineering,G1,5,T-CLI-06,passed
+ENV-01,"Workspace, dependencies and builds",Workspace layout,CLI engineering,G1,6,T-ENV-01,passed
 ENV-02,"Workspace, dependencies and builds",Existing workspaces,CLI engineering,G1,6,T-ENV-02,implemented
 ENV-03,"Workspace, dependencies and builds",Application sources,CLI engineering,G1,6,T-ENV-03,implemented
-ENV-04,"Workspace, dependencies and builds",Environment,CLI engineering,G1,6,T-ENV-04,implemented
+ENV-04,"Workspace, dependencies and builds",Environment,CLI engineering,G1,6,T-ENV-04,passed
 ENV-05,"Workspace, dependencies and builds",Assets,CLI engineering,G1,6,T-ENV-05,implemented
-ENV-06,"Workspace, dependencies and builds",Config changes,CLI engineering,G1,6,T-ENV-06,implemented
+ENV-06,"Workspace, dependencies and builds",Config changes,CLI engineering,G1,6,T-ENV-06,passed
 CMD-01,Site commands and service processes,Site lifecycle,CLI and runtime,G2,7,T-CMD-01,unverified
 CMD-02,Site commands and service processes,Data operations,CLI and runtime,G2,7,T-CMD-02,unverified
 CMD-03,Site commands and service processes,Developer tools,CLI and runtime,G2,7,T-CMD-03,unverified
