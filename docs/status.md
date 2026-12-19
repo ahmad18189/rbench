@@ -45,11 +45,13 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
 - M4 (empty site) has started. Frappe's core schema is now built in Rust: on an empty database
   the new code makes the same 293 tables as a stock install, with no differences, and the same
   4,591 metadata rows ([evidence](../evidence/m4/README.md)). It also imports a changed DocType
-  file the way `migrate` does. Four of the five parts of the initial records are done too: the
-  89 record files in Frappe's modules and the 29 Roles (558 rows), the countries, currencies,
-  languages and patch log (808 rows), the Single settings with their defaults (572 rows), and
-  the users and basic records of `after_install` (83 rows and the admin password), all
-  identical to stock. The rest of the initial records and
+  file the way `migrate` does. All five parts of the initial records are done too: the 89 record
+  files in Frappe's modules and the 29 Roles, the countries, currencies, languages and patch
+  log, the Single settings with their defaults, the users and basic records of `after_install`,
+  and the installed-apps record, Flow's tools, scheduled jobs and dashboards. Every table of a
+  Rust-built Frappe database now has as many rows as a stock install's, and every compared row
+  is identical. Left for M4: the site files (BOT-01) and building a whole site with Rust that
+  Desk signs in to. The rest of the initial records and
   the site files come next.
 - The prototype (decision 0001) runs on mysqlclient, Frappe 16's default driver, and on PyMySQL:
   the probes pass on both, and 28 query cases through stock `frappe.db.sql` and the prototype give
