@@ -2,6 +2,11 @@
 """Pair B (SRS p.3): run the same commands through stock Bench and rbench on one
 stock-Frappe workspace and compare stdout, stderr and exit status byte for byte.
 
+Each case runs with stdin from the case (empty by default, never a terminal). A case may set
+keys in common_site_config.json or create a file for its run only; both are restored after it.
+"@outside" as a working directory is an empty folder outside any bench. Shell cases run a
+bash script with the tool under test as $BENCH.
+
 Usage, inside the dev container:
     tools/pair-b-compare --bench /benches/ref --site trial.localhost \
         --stock /benches/.bench-cli/bin/bench --rbench /target/debug/rbench --out evidence/pair-b
@@ -12,44 +17,102 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+
+def case(case_id, requirement, argv, cwd=".", env=None, **extra):
+	return {"case": case_id, "requirement": requirement, "argv": argv, "cwd": cwd, "env": env or {}, **extra}
 
 
 def cases(site):
 	s = ["--site", site]
+	utf8 = "two words شركة İstanbul"
 	return [
-		# (id, requirement, cwd relative to bench, extra env, argv)
-		("root-list-apps", "CLI-01", ".", {}, [*s, "list-apps"]),
-		("sites-dir-list-apps", "CLI-01", "sites", {}, [*s, "list-apps"]),
-		("app-dir-list-apps", "CLI-01", "apps/frappe/frappe", {}, [*s, "list-apps"]),
-		("version", "CLI-03", ".", {}, ["version"]),
-		("site-all", "CLI-04", ".", {}, ["--site", "all", "list-apps"]),
-		("env-site", "CLI-04", ".", {"FRAPPE_SITE": site}, ["list-apps"]),
-		("flag-beats-env", "CLI-04", ".", {"FRAPPE_SITE": "nope.localhost"}, [*s, "list-apps"]),
-		("no-site-selected", "CLI-04", ".", {}, ["list-apps"]),
-		("unknown-site", "CLI-04", ".", {}, ["--site", "nope.localhost", "list-apps"]),
-		("unknown-command", "CLI-02", ".", {}, ["no-such-command"]),
-		("app-group-form", "CLI-05", ".", {}, ["frappe", *s, "list-apps"]),
-		("verbose-flag", "CLI-06", ".", {}, ["--verbose", *s, "list-apps"]),
-		("execute", "CLI-06", ".", {}, [*s, "execute", "frappe.ping"]),
-		(
-			"execute-utf8-spaces",
+		case("root-list-apps", "CLI-01", [*s, "list-apps"]),
+		case("sites-dir-list-apps", "CLI-01", [*s, "list-apps"], cwd="sites"),
+		case("app-dir-list-apps", "CLI-01", [*s, "list-apps"], cwd="apps/frappe/frappe"),
+		# A folder outside any bench: both must refuse, saying why.
+		case("outside-list-apps", "CLI-01", [*s, "list-apps"], cwd="@outside"),
+		case("outside-migrate", "CLI-01", [*s, "migrate"], cwd="@outside"),
+		case("version", "CLI-03", ["version"]),
+		# Bench's own help lists the framework's commands, from get-frappe-commands and get-frappe-help.
+		case("help", "CLI-03", ["--help"]),
+		case("frappe-group-help", "CLI-03", ["frappe", "--help"]),
+		case("site-command-help", "CLI-03", ["--site", site, "list-apps", "--help"]),
+		case("site-all", "CLI-04", ["--site", "all", "list-apps"]),
+		case("env-site", "CLI-04", ["list-apps"], env={"FRAPPE_SITE": site}),
+		case("flag-beats-env", "CLI-04", [*s, "list-apps"], env={"FRAPPE_SITE": "nope.localhost"}),
+		case("no-site-selected", "CLI-04", ["list-apps"]),
+		case("unknown-site", "CLI-04", ["--site", "nope.localhost", "list-apps"]),
+		# default_site in common_site_config.json: used when nothing else selects a site, and
+		# below FRAPPE_SITE and --site. An unknown default shows which one was used.
+		case("default-site", "CLI-04", ["list-apps"], common={"default_site": site}),
+		case("default-site-unknown", "CLI-04", ["list-apps"], common={"default_site": "nope.localhost"}),
+		case("env-beats-default-site", "CLI-04", ["list-apps"], env={"FRAPPE_SITE": site}, common={"default_site": "nope.localhost"}),
+		case("flag-beats-default-site", "CLI-04", [*s, "list-apps"], common={"default_site": "nope.localhost"}),
+		# The legacy sites/currentsite.txt.
+		case("currentsite-txt", "CLI-04", ["list-apps"], files={"sites/currentsite.txt": site}),
+		case("unknown-command", "CLI-02", ["no-such-command"]),
+		case("app-group-form", "CLI-05", ["frappe", *s, "list-apps"]),
+		case("verbose-flag", "CLI-06", ["--verbose", *s, "list-apps"]),
+		case("execute", "CLI-06", [*s, "execute", "frappe.ping"]),
+		# Real UTF-8 bytes in argv (json.dumps would turn them into \u escapes).
+		case("execute-utf8-spaces", "CLI-06", [*s, "execute", "frappe.utils.cstr", "--args", json.dumps([utf8], ensure_ascii=False)]),
+		case("execute-raises", "CLI-06", [*s, "execute", "frappe.throw", "--args", '["boom"]']),
+		# Redirected input: the console reads its script from stdin.
+		case("console-stdin", "CLI-06", [*s, "console"], stdin=f"print(frappe.local.site)\nprint({utf8!r})\n".encode()),
+		# A prompt answered from redirected input, and one that meets end of input.
+		case("prompt-answered-no", "CLI-06", [*s, "bypass-patch", "qa.not_a_patch"], stdin=b"n\n"),
+		case("prompt-at-eof", "CLI-06", [*s, "bypass-patch", "qa.not_a_patch"], stdin=b""),
+		# Shell scripts that call the tool as BENCH, with quoting, spaces and UTF-8, and one
+		# whose middle step fails under `set -e`: the script must not report success.
+		case(
+			"script-quoting",
 			"CLI-06",
-			".",
-			{},
-			[*s, "execute", "frappe.utils.cstr", "--args", json.dumps(["two words شركة İstanbul"])],
+			["bash", "-c", f'set -e; "$BENCH" --site "$1" execute frappe.utils.cstr --args \'["{utf8}"]\'; echo "rc=$?"', "script", site],
+			shell=True,
 		),
-		("execute-raises", "CLI-06", ".", {}, [*s, "execute", "frappe.throw", "--args", '["boom"]']),
-		("migrate", "CLI-02", ".", {}, [*s, "migrate"]),
+		case(
+			"script-false-success",
+			"CLI-06",
+			["bash", "-c", 'set -e; "$BENCH" --site "$1" execute frappe.ping; "$BENCH" --site "$1" execute frappe.throw --args \'["boom"]\'; echo "not reached"', "script", site],
+			shell=True,
+		),
+		case("migrate", "CLI-02", [*s, "migrate"]),
 	]
 
 
-def run(executable, bench, cwd, extra_env, argv):
+def run(executable, bench, c, outside):
 	env = {k: v for k, v in os.environ.items() if k not in ("FRAPPE_SITE", "RBENCH_DISPATCH_DEPTH")}
-	env.update(extra_env)
-	done = subprocess.run(
-		[executable, *argv], cwd=bench / cwd, env=env, capture_output=True, stdin=subprocess.DEVNULL
-	)
+	env.update(c["env"])
+	cwd = outside if c["cwd"] == "@outside" else bench / c["cwd"]
+	argv = c["argv"] if c.get("shell") else [executable, *c["argv"]]
+	if c.get("shell"):
+		env["BENCH"] = executable
+	common_file = bench / "sites" / "common_site_config.json"
+	kept = common_file.read_bytes()
+	made = []
+	try:
+		if c.get("common"):
+			config = json.loads(kept)
+			config.update(c["common"])
+			common_file.write_text(json.dumps(config, indent=1, sort_keys=True))
+		for rel, text in c.get("files", {}).items():
+			path = bench / rel
+			if path.exists():
+				raise SystemExit(f"{path} exists; refusing to overwrite it")
+			path.write_text(text)
+			made.append(path)
+		try:
+			done = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, input=c.get("stdin", b""), timeout=600)
+		except subprocess.TimeoutExpired as e:
+			# A hang is a result: recorded, never waited out.
+			return {"exit": "timeout", "stdout": e.stdout or b"", "stderr": e.stderr or b""}
+	finally:
+		common_file.write_bytes(kept)
+		for path in made:
+			path.unlink()
 	return {"exit": done.returncode, "stdout": done.stdout, "stderr": done.stderr}
 
 
@@ -63,18 +126,24 @@ def main():
 	args = parser.parse_args()
 	args.out.mkdir(parents=True, exist_ok=True)
 
+	outside = Path(tempfile.mkdtemp(prefix="pair-b-outside-"))
 	summary = []
-	for case_id, requirement, cwd, extra_env, argv in cases(args.site):
-		stock = run(args.stock, args.bench, cwd, extra_env, argv)
-		candidate = run(args.rbench, args.bench, cwd, extra_env, argv)
+	for c in cases(args.site):
+		case_id, requirement = c["case"], c["requirement"]
+		stock = run(args.stock, args.bench, c, outside)
+		candidate = run(args.rbench, args.bench, c, outside)
 		differing = [key for key in ("exit", "stdout", "stderr") if stock[key] != candidate[key]]
 		summary.append(
 			{
 				"case": case_id,
 				"requirement": requirement,
-				"cwd": cwd,
-				"env": extra_env,
-				"argv": argv,
+				"cwd": c["cwd"],
+				"env": c["env"],
+				"argv": c["argv"],
+				"stdin": c.get("stdin", b"").decode(),
+				"common_site_config": c.get("common", {}),
+				"files": c.get("files", {}),
+				"shell": bool(c.get("shell")),
 				"exit": {"stock": stock["exit"], "rbench": candidate["exit"]},
 				"differs": differing,
 			}
@@ -89,6 +158,7 @@ def main():
 		verdict = "same" if not differing else "DIFFERS in " + ", ".join(differing)
 		print(f"{case_id:24} {requirement:7} exit {stock['exit']}/{candidate['exit']}  {verdict}")
 
+	outside.rmdir()
 	(args.out / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n")
 	return 1 if any(row["differs"] for row in summary) else 0
 
