@@ -313,6 +313,7 @@ fn forward_to_framework(
     };
     let mut record = OperationRecord::new("rbench", site, args);
     record.stage = Stage::Dispatched;
+    record.provider = framework_provider(workspace.root());
     log_operation(workspace, &record);
 
     let mut command = Command::new(&python);
@@ -325,6 +326,27 @@ fn forward_to_framework(
         .env(DEPTH_ENV, (depth + 1).to_string())
         .env(OPERATION_ENV, &record.operation_id);
     hand_over(command)
+}
+
+/// Which `frappe.utils.bench_helper` a forwarded call goes to (SRS p.5, "Bridge boundary"),
+/// from the build backend of the bench's `apps/frappe`: stock Frappe builds with flit
+/// (frappe:pyproject.toml:165-167), RFrappe's package with maturin. Read without starting
+/// Python; anything else is `Unknown`.
+fn framework_provider(root: &std::path::Path) -> bench_protocol::Provider {
+    let Ok(text) = std::fs::read_to_string(root.join("apps/frappe/pyproject.toml")) else {
+        return bench_protocol::Provider::Unknown;
+    };
+    let backend = text
+        .lines()
+        .map(str::trim)
+        .find_map(|line| line.strip_prefix("build-backend"))
+        .and_then(|rest| rest.trim_start().strip_prefix('='))
+        .map(|value| value.trim().trim_matches('"').to_owned());
+    match backend.as_deref() {
+        Some("flit_core.buildapi") => bench_protocol::Provider::Reference,
+        Some("maturin") => bench_protocol::Provider::Replacement,
+        _ => bench_protocol::Provider::Unknown,
+    }
 }
 
 /// Replace this process with the helper, as the reference does with
@@ -575,4 +597,36 @@ fn inspect(args: &[String]) -> Result<ExitCode, String> {
         serde_json::to_string_pretty(&report).map_err(|err| err.to_string())?
     );
     Ok(ExitCode::SUCCESS)
+}
+
+#[cfg(test)]
+mod tests {
+    use bench_protocol::Provider;
+
+    #[test]
+    fn cli03_forwarded_calls_name_the_helper_that_serves_them() {
+        let dir = std::env::temp_dir().join(format!("rbench-provider-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("apps/frappe")).unwrap();
+        let file = dir.join("apps/frappe/pyproject.toml");
+        for (text, expected) in [
+            (
+                "[build-system]\nrequires = [\"flit_core >=3.12,<4\"]\nbuild-backend = \"flit_core.buildapi\"\n",
+                Provider::Reference,
+            ),
+            (
+                "[build-system]\nrequires = [\"maturin>=1.9,<2\"]\nbuild-backend = \"maturin\"\n",
+                Provider::Replacement,
+            ),
+            (
+                "[build-system]\nbuild-backend = \"setuptools.build_meta\"\n",
+                Provider::Unknown,
+            ),
+        ] {
+            std::fs::write(&file, text).unwrap();
+            assert_eq!(super::framework_provider(&dir), expected, "{text}");
+        }
+        std::fs::remove_file(&file).unwrap();
+        assert_eq!(super::framework_provider(&dir), Provider::Unknown);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""CLI-02: trace `init`, `migrate` and a custom Click command through stock Bench and rbench.
+
+Usage (dev container):
+  tools/cli02-trace --stock EXE --rbench EXE --bench DIR --site SITE --frappe REPO --out DIR
+
+For each call it checks:
+- no PATH recursion: PATH starts with a folder whose `bench` and `rbench` only record that they
+  were called and exit 99. Neither tool may reach them.
+- one execution: the custom command appends its pid to a file. It must run once, in the very
+  process that was started (rbench and stock Bench both hand over with exec).
+- one owner: rbench writes one record per call to logs/rbench.operations.jsonl. `init` is owned
+  by rbench itself; `migrate` and the app's command by the bench's frappe helper, named in the
+  record's provider field (the bench runs stock Frappe, so "reference").
+Then rbench with its handoff counter already at the limit must refuse to hand over at all.
+The exit status reflects rbench's checks only; stock Bench's are recorded as the reference.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+p = argparse.ArgumentParser()
+for name in ("stock", "rbench", "bench", "site", "frappe", "out"):
+	p.add_argument(f"--{name}", required=True)
+a = p.parse_args()
+out = os.path.abspath(a.out)
+os.makedirs(out, exist_ok=True)
+bench = os.path.abspath(a.bench)
+py = os.path.join(bench, "env", "bin", "python")
+ops_log = os.path.join(bench, "logs", "rbench.operations.jsonl")
+
+# The PATH trap.
+trap = os.path.join(out, "path-trap")
+os.makedirs(trap, exist_ok=True)
+trap_log = os.path.join(out, "path-trap.log")
+for name in ("bench", "rbench"):
+	path = os.path.join(trap, name)
+	with open(path, "w") as f:
+		f.write(f'#!/bin/sh\necho "{name} $*" >> "{trap_log}"\nexit 99\n')
+	os.chmod(path, 0o755)
+
+# The fixture app: one command that records the process it ran in.
+app = "qa_trace"
+app_dir = os.path.join(bench, "apps", app)
+count_file = os.path.join(out, "qa-trace.pids")
+apps_txt = os.path.join(bench, "sites", "apps.txt")
+kept_apps = open(apps_txt).read()
+os.makedirs(os.path.join(app_dir, app, "commands"), exist_ok=True)
+open(os.path.join(app_dir, "pyproject.toml"), "w").write(
+	f'[project]\nname = "{app}"\nversion = "0.0.1"\ndescription = "CLI-02 fixture"\nrequires-python = ">=3.10"\n'
+	'[build-system]\nrequires = ["flit_core >=3.4,<4"]\nbuild-backend = "flit_core.buildapi"\n'
+)
+open(os.path.join(app_dir, app, "__init__.py"), "w").write(f'"""{app}"""\n__version__ = "0.0.1"\n')
+open(os.path.join(app_dir, app, "hooks.py"), "w").write(f'app_name = "{app}"\napp_title = "{app}"\n')
+open(os.path.join(app_dir, app, "commands", "__init__.py"), "w").write(
+	"import os\nimport click\n\n"
+	'@click.command("qa-trace")\n'
+	"def qa_trace():\n"
+	f'\twith open({count_file!r}, "a") as f:\n'
+	'\t\tf.write(f"{os.getpid()}\\n")\n'
+	'\tclick.echo("qa-trace ran")\n\n'
+	"commands = [qa_trace]\n"
+)
+
+
+def cleanup():
+	subprocess.run(["uv", "pip", "uninstall", "-q", app, "--python", py], capture_output=True)
+	shutil.rmtree(app_dir, ignore_errors=True)
+	open(apps_txt, "w").write(kept_apps)
+
+
+subprocess.run(["uv", "pip", "install", "-q", "-e", app_dir, "--python", py], check=True)
+open(apps_txt, "w").write(kept_apps.rstrip("\n") + f"\n{app}")
+
+
+def records():
+	try:
+		return [json.loads(line) for line in open(ops_log)]
+	except OSError:
+		return []
+
+
+def call(label, exe, name, argv, cwd, log=None, env_extra=None):
+	env = {k: v for k, v in os.environ.items() if k not in ("FRAPPE_SITE", "RBENCH_DISPATCH_DEPTH")}
+	env["PATH"] = trap + os.pathsep + env["PATH"]
+	env.update(env_extra or {})
+	log = log or ops_log
+	before = len(open(log).readlines()) if os.path.exists(log) else 0
+	trap_before = os.path.getsize(trap_log) if os.path.exists(trap_log) else 0
+	pids_before = open(count_file).read().split() if os.path.exists(count_file) else []
+	proc = subprocess.Popen([exe, *argv], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+	output = proc.communicate(timeout=1800)[0]
+	new_records = [json.loads(line) for line in open(log).readlines()[before:]] if os.path.exists(log) else []
+	trapped = open(trap_log).read()[trap_before:] if os.path.exists(trap_log) else ""
+	pids = open(count_file).read().split()[len(pids_before):] if os.path.exists(count_file) else []
+	with open(os.path.join(out, f"{name}.{label}.txt"), "wb") as f:
+		f.write(f"## {label} exit={proc.returncode} argv={json.dumps(argv)}\n".encode() + output)
+	return {"exit": proc.returncode, "started_pid": proc.pid, "records": new_records, "trapped": trapped, "pids": pids, "output": output.decode(errors="replace")}
+
+
+rows = []
+ok = True
+try:
+	for label, exe in (("stock", a.stock), ("rbench", a.rbench)):
+		s = ["--site", a.site]
+		results = {}
+		results["migrate"] = call(label, exe, "migrate", [*s, "migrate"], bench)
+		results["custom"] = call(label, exe, "custom", [*s, "qa-trace"], bench)
+		parent = tempfile.mkdtemp(prefix=f"cli02-{label}-")
+		results["init"] = call(
+			label, exe, "init",
+			["init", "tb", "--frappe-path", a.frappe, "--frappe-branch", "version-16", "--python", "python3",
+				"--skip-redis-config-generation", "--skip-assets", "--no-backups"],
+			parent, log=os.path.join(parent, "tb", "logs", "rbench.operations.jsonl"),
+		)
+		shutil.rmtree(parent, ignore_errors=True)
+		for name, r in results.items():
+			checks = {
+				"exit 0": r["exit"] == 0,
+				"no PATH recursion (trap not reached)": r["trapped"] == "",
+			}
+			if name == "custom":
+				checks["ran once"] = len(r["pids"]) == 1
+				checks["in the process that was started"] = r["pids"] == [str(r["started_pid"])]
+			if name == "migrate":
+				checks["migrated the site once"] = r["output"].count(f"Migrating {a.site}") == 1
+			if label == "rbench":
+				owner = {"init": ("replacement", "finished"), "migrate": ("reference", "dispatched"), "custom": ("reference", "dispatched")}[name]
+				checks["one record"] = len(r["records"]) == 1
+				checks[f"owner {owner[0]} at stage {owner[1]}"] = (
+					len(r["records"]) == 1 and r["records"][0]["provider"] == owner[0] and r["records"][0]["stage"] == owner[1]
+				)
+			rows.append({"tool": label, "call": name, "exit": r["exit"], "started_pid": r["started_pid"], "pids": r["pids"],
+				"records": r["records"], "trapped": r["trapped"], "checks": checks})
+			if label == "rbench":
+				ok &= all(checks.values())  # stock's results are the reference, recorded, not judged
+			print(f"{label:6} {name:8} " + "  ".join(f"{'pass' if v else 'FAIL'} {k}" for k, v in checks.items()))
+
+	# The handoff counter at its limit: rbench must refuse and run nothing.
+	r = call("rbench", a.rbench, "depth-limit", ["--site", a.site, "qa-trace"], bench, env_extra={"RBENCH_DISPATCH_DEPTH": "8"})
+	checks = {
+		"refused": r["exit"] != 0 and "refusing to dispatch" in r["output"],
+		"nothing ran": r["pids"] == [],
+		"no record": r["records"] == [],
+		"no PATH recursion": r["trapped"] == "",
+	}
+	rows.append({"tool": "rbench", "call": "depth-limit", "exit": r["exit"], "checks": checks, "output": r["output"]})
+	ok &= all(checks.values())
+	print("rbench depth-limit " + "  ".join(f"{'pass' if v else 'FAIL'} {k}" for k, v in checks.items()))
+finally:
+	cleanup()
+
+json.dump(rows, open(os.path.join(out, "summary.json"), "w"), indent=1)
+sys.exit(0 if ok else 1)
