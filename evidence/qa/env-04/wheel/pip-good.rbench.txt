@@ -1,0 +1,4 @@
+Using Python 3.14.11 environment at: env
+Resolved 1 package in 6ms
+Installed 1 package in 20ms
+ + env04good==1.0 (from file:///tmp/tmp.W8jclimAzw/wheels/env04good-1.0-py3-none-any.whl)

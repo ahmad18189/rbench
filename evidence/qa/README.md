@@ -8,6 +8,7 @@ is refused if a JSON output holds a secret value.
 
 | Folder | Requirements | Result |
 |---|---|---|
+| [env-04](env-04) | ENV-04 | 231/231 packages and wheel tags as the baseline; incompatible wheels fail alike and change nothing (9/9) |
 | [env-06](env-06) | ENV-06 | rbench: all reads parsed and every key kept in both files; stock Bench: 2 half-written reads of `common_site_config.json` in 2,231 |
 | [pair-b](pair-b) | CLI-01, 02, 03, 04, 06 | 28 of 31 cases the same as stock; the 3 others are documented differences (`docs/cli-differences.md`) |
 | [cli-05](cli-05) | CLI-05, CLI-04 | 26 of 26 the same as stock (21 CLI-05 cases and 5 handler-context cases); verdicts in `run.txt` (the record names `summary.txt`, which this tool does not write) |

@@ -1,0 +1,18 @@
+same  python-lock.txt (231 lines)
+same  wheel-tags.txt (231 lines)
+imports: 16.66.0 16.63.0 16.60.3 16.9.0
+site env04.localhost created on the rbench-built bench
+same  pip-bad: exit: 1;freeze: unchanged;apps.txt: unchanged;apps/env04app: absent;import frappe: 16.66.0;list-apps: exit 0;
+same  pip-good: exit: 0;freeze: changed:;> env04good @ file:///tmp/tmp.W8jclimAzw/wheels/env04good-1.0-py3-none-any.whl ;apps.txt: unchanged;apps/env04app: absent;import frappe: 16.66.0;list-apps: exit 0;
+same  get-app-bad: exit: 167;freeze: unchanged;apps.txt: unchanged;apps/env04app: present;import frappe: 16.66.0;list-apps: exit 0;
+PASS  2 pip-bad: rbench refuses the wheel
+PASS  2 pip-bad: installed distributions unchanged
+PASS  2 pip-bad: frappe still imports and a framework command still runs
+PASS  2 pip-good: the compatible wheel installs (control)
+PASS  2 get-app-bad: rbench fails
+PASS  2 get-app-bad: installed distributions unchanged
+PASS  2 get-app-bad: apps.txt unchanged
+PASS  2 get-app-bad: frappe still imports and a framework command still runs
+PASS  3 after the test the environment is as it was
+
+9 passed, 0 failed

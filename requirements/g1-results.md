@@ -18,8 +18,8 @@ container. The SRS profile is x86-64; whether arm64 runs count is an owner decis
 | Result | IDs |
 |---|---|
 | Passed, signed off by the owner 2026-12-19, manifest below | BOT-01, BOT-02, BOT-04, BOT-06 |
-| Candidate with a QA-04 record, awaiting sign-off | CLI-01, CLI-02, CLI-04, CLI-05, CLI-06, ENV-01, ENV-06 |
-| Rerun in progress | ENV-04 |
+| Candidate with a QA-04 record, awaiting sign-off | CLI-01, CLI-02, CLI-04, CLI-05, CLI-06, ENV-01, ENV-04, ENV-06 |
+| Rerun in progress | ENV-04 | **Candidate.** A bench built by rbench under the baseline lock has the same 231 Python distributions and 231 wheel tags as the stock-built baseline, and the four apps import. An incompatible wheel through `pip`, and through `get-app` of an app that needs one, fail the same way with stock Bench and rbench, and leave the packages, `apps.txt`, `import frappe` and a framework command as they were; a compatible wheel installs (the control). JS packages and native libraries are not compared. | `qa/env-04` |
 | Partial: named cases missing | CLI-03, ENV-05 |
 | Not met | ENV-02, ENV-03 |
 | Fails its check | BOT-03 |

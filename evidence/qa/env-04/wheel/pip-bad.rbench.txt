@@ -1,0 +1,4 @@
+Using Python 3.14.11 environment at: env
+error: No solution found when resolving dependencies
+  cause: Because only env04bad==1.0 is available and env04bad==1.0 has no wheels with a matching Python version tag (e.g., `cp314`), we can conclude that all versions of env04bad cannot be used.
+         And because you require env04bad, we can conclude that your requirements are unsatisfiable.
