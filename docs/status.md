@@ -65,8 +65,8 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
     2026-12-19 from reruns with QA-04 records ([evidence/qa](../evidence/qa/README.md)).
   - CLI-03, ENV-02, ENV-03 and ENV-05 passed, signed off on 2026-12-20. Every CLI and ENV
     requirement of G1 has now passed.
-  - BOT-05 and ARC-02 are candidates with QA-04 records in RFrappe (2026-12-20), awaiting the
-    owner's sign-off; BOT-05 does not cover patch execution.
+  - ARC-02 passed, signed off on 2026-12-20 (record in RFrappe `evidence/arc-02`).
+  - BOT-05 is recorded but not signed off: it does not cover patch execution yet.
   - ARC-01 and ARC-03 to ARC-06 need RFrappe's runtime (M5 to M8).
 - The prototype (decision 0001) runs on mysqlclient, Frappe 16's default driver, and on PyMySQL:
   the probes pass on both, and 28 query cases through stock `frappe.db.sql` and the prototype give

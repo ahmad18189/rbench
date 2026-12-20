@@ -32,4 +32,15 @@ A second sign-off, on 2026-12-20, by the owner in the same role:
 ENV-05's serving check fetched every page, file and import over HTTP; it did not run the
 JavaScript in a browser.
 
+A third sign-off, on 2026-12-20, by the owner in the same role. The record is in RFrappe
+(`evidence/arc-02` at https://github.com/ahmad18189/rfrappe):
+
+| Requirement | Record | RFrappe commit | Run ended | manifest.json SHA-256 (first 16) |
+|---|---|---|---|---|
+| ARC-02 | RFrappe `evidence/arc-02` | 49d43ca | 2026-12-20T08:16:50+00:00 | `e194e7100ed18f2c` |
+
+ARC-02's pair: part of C (stock Bench on RFrappe's environment) and part of D (`rbench self
+doctor` on RFrappe). BOT-05 was not signed off: its pass condition names patch execution, which
+RFrappe cannot run yet.
+
 Platform for all: Linux aarch64. The sign-off accepts arm64 runs; an x86-64 run is still open.
