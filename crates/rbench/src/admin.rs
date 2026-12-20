@@ -113,6 +113,92 @@ fn writable(path: &Path) -> bool {
         .is_ok_and(|s| s.success())
 }
 
+/// Run in the bench's interpreter from `sites/`: which `frappe` imports, from where, what it
+/// reports as its build, and every installed `frappe` distribution. One JSON line.
+const PROVIDER_PROBE: &str = r#"
+import importlib.metadata as md, json, os
+try:
+    import frappe
+except Exception as e:
+    print(json.dumps({"error": f"{type(e).__name__}: {e}", "missing": isinstance(e, ModuleNotFoundError) and e.name == "frappe"}))
+    raise SystemExit(0)
+dists = [d for d in md.distributions() if (d.metadata["Name"] or "").lower().replace("_", "-") == "frappe"]
+print(json.dumps({
+    "version": getattr(frappe, "__version__", None),
+    "origin": os.path.realpath(frappe.__file__ or ""),
+    "build": frappe.build_info() if hasattr(frappe, "build_info") else None,
+    "distributions": [os.path.realpath(str(d._path)) for d in dists],
+}))
+"#;
+
+const ONE_PROVIDER_FIX: &str = "Keep one provider of the frappe package in env/: uninstall the other one (uv pip uninstall frappe --python env/bin/python removes an installed copy; an editable one is a frappe .pth file in site-packages), then run rbench self doctor again.";
+
+/// The `frappe provider` check from the probe's output (ARC-02, RFrappe decision 0004): the
+/// framework's version and, for RFrappe, its build apart from the release it targets; a second
+/// provider fails.
+fn provider_check(stdout: &str, stderr: &str) -> Check {
+    let name = "frappe provider";
+    let last = |text: &str| {
+        text.lines()
+            .rev()
+            .find(|l| !l.trim().is_empty())
+            .unwrap_or("")
+            .to_owned()
+    };
+    let Ok(found) = serde_json::from_str::<Value>(&last(stdout)) else {
+        return check(
+            name,
+            Level::Fail,
+            format!("could not inspect the framework: {}", last(stderr)),
+            "Run env/bin/python -c 'import frappe' from sites/ to see the error.",
+        );
+    };
+    if let Some(error) = found["error"].as_str() {
+        let fix = if found["missing"] == json!(true) {
+            "Install the framework into the environment: uv pip install -e apps/frappe --python env/bin/python"
+        } else if error.contains("more than one provider") {
+            ONE_PROVIDER_FIX
+        } else {
+            "Run env/bin/python -c 'import frappe' from sites/ to see the full error."
+        };
+        return check(name, Level::Fail, error, fix);
+    }
+    let distributions: Vec<&str> = found["distributions"]
+        .as_array()
+        .map(|d| d.iter().filter_map(Value::as_str).collect())
+        .unwrap_or_default();
+    if distributions.len() > 1 {
+        return check(
+            name,
+            Level::Fail,
+            format!(
+                "{} frappe distributions are installed: {}",
+                distributions.len(),
+                distributions.join(", ")
+            ),
+            ONE_PROVIDER_FIX,
+        );
+    }
+    let origin = found["origin"].as_str().unwrap_or("?");
+    let version = found["version"].as_str().unwrap_or("?");
+    let detail = match found["build"].as_object() {
+        Some(build) => format!(
+            "{} {} (compatibility target Frappe {}) from {origin}",
+            build
+                .get("implementation")
+                .and_then(Value::as_str)
+                .unwrap_or("?"),
+            build.get("build").and_then(Value::as_str).unwrap_or("?"),
+            build
+                .get("compatibility_target")
+                .and_then(Value::as_str)
+                .unwrap_or(version),
+        ),
+        None => format!("Frappe {version} from {origin}"),
+    };
+    check(name, Level::Ok, detail, "")
+}
+
 /// Inspect a bench without changing it.
 pub fn doctor(workspace: &Workspace) -> Vec<Check> {
     let root = workspace.root();
@@ -120,8 +206,9 @@ pub fn doctor(workspace: &Workspace) -> Vec<Check> {
 
     // Interpreter and command-line tools.
     let python = workspace.python();
-    checks.push(match first_line(&python, &["--version"]) {
-        Some(version) => check("python environment", Level::Ok, version, ""),
+    let python_runs = first_line(&python, &["--version"]);
+    checks.push(match python_runs {
+        Some(ref version) => check("python environment", Level::Ok, version.clone(), ""),
         None => check(
             "python environment",
             Level::Fail,
@@ -129,6 +216,32 @@ pub fn doctor(workspace: &Workspace) -> Vec<Check> {
             "Recreate the environment: uv venv env --seed --python python3, then reinstall each app with uv pip install -e apps/<app> --python env/bin/python",
         ),
     });
+    if python_runs.is_some() {
+        let sites = root.join("sites");
+        let cwd = if sites.is_dir() {
+            sites
+        } else {
+            root.to_path_buf()
+        };
+        // `-I` would drop the environment's own path handling; `-c` with sites/ as the working
+        // directory is how the framework is run, and it writes nothing.
+        let output = Command::new(&python)
+            .args(["-B", "-c", PROVIDER_PROBE])
+            .current_dir(cwd)
+            .output();
+        checks.push(match output {
+            Ok(output) => provider_check(
+                &String::from_utf8_lossy(&output.stdout),
+                &String::from_utf8_lossy(&output.stderr),
+            ),
+            Err(err) => check(
+                "frappe provider",
+                Level::Fail,
+                format!("{} did not run: {err}", python.display()),
+                "Recreate the environment.",
+            ),
+        });
+    }
     let tools: [(&str, &str, Level, &str); 6] = [
         (
             "git",
@@ -593,6 +706,50 @@ mod tests {
             Some(("cache".to_owned(), 6379))
         );
         assert_eq!(redis_endpoint("cache"), None);
+    }
+
+    #[test]
+    fn doctor_names_the_framework_provider_and_refuses_two() {
+        let rfrappe = provider_check(
+            r#"{"version": "16.66.0", "origin": "/b/env/site-packages/frappe/__init__.py", "build": {"implementation": "RFrappe", "build": "0.1.0", "compatibility_target": "16.66.0"}, "distributions": ["/b/env/frappe-16.66.0.dist-info"]}"#,
+            "",
+        );
+        assert_eq!(rfrappe.level, Level::Ok);
+        assert_eq!(rfrappe.detail, "RFrappe 0.1.0 (compatibility target Frappe 16.66.0) from /b/env/site-packages/frappe/__init__.py");
+        let stock = provider_check(
+            r#"{"version": "16.66.0", "origin": "/b/apps/frappe/frappe/__init__.py", "build": null, "distributions": ["/x"]}"#,
+            "",
+        );
+        assert_eq!(
+            stock.detail,
+            "Frappe 16.66.0 from /b/apps/frappe/frappe/__init__.py"
+        );
+        let two = provider_check(
+            r#"{"version": "16.66.0", "origin": "/o", "build": null, "distributions": ["/x", "/y"]}"#,
+            "",
+        );
+        assert_eq!(
+            (two.level, two.detail.as_str()),
+            (Level::Fail, "2 frappe distributions are installed: /x, /y")
+        );
+        let refused = provider_check(
+            r#"{"error": "DuplicateProviderError: this environment has more than one provider of the frappe package (...)", "missing": false}"#,
+            "",
+        );
+        assert_eq!(
+            (refused.level, refused.fix.as_str()),
+            (Level::Fail, ONE_PROVIDER_FIX)
+        );
+        let missing = provider_check(
+            r#"{"error": "ModuleNotFoundError: No module named 'frappe'", "missing": true}"#,
+            "",
+        );
+        assert!(missing.fix.contains("uv pip install -e apps/frappe"));
+        let broken = provider_check("", "Traceback\nSyntaxError: bad");
+        assert_eq!(
+            broken.detail,
+            "could not inspect the framework: SyntaxError: bad"
+        );
     }
 
     #[test]

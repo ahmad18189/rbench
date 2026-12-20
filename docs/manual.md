@@ -349,7 +349,9 @@ Your `bench` command keeps working next to `rbench`; both read the same files.
 ## Check the bench's health
 
 `self doctor` checks the tools, the config, the database and Redis, the apps and sites, disk space
-and permissions. It changes nothing.
+and permissions. It changes nothing. Its `frappe provider` line says which framework the bench
+runs and from where: stock Frappe with its version, or RFrappe with its build and the Frappe
+release it targets. It fails if two copies of `frappe` are installed in the environment.
 
 ```bash
 rbench self doctor

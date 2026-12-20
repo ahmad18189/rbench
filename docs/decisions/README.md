@@ -8,3 +8,5 @@ history:
 - [0003: app hooks](https://github.com/ahmad18189/rfrappe/blob/main/docs/decisions/0003-app-hooks.md)
 
 Decisions about the Bench CLI alone are recorded here, numbered from 0004.
+
+- [0004: `rbench self doctor` names the framework provider](0004-doctor-names-the-framework-provider.md)
