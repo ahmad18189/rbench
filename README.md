@@ -126,8 +126,9 @@ have passed:
 | | Requirements |
 | --- | --- |
 | Passed | CLI-01 to CLI-06 (the command line), ENV-01 to ENV-06 (benches, apps, packages, assets, config), BOT-01, BOT-02, BOT-04, BOT-06 (creating a site, in RFrappe), ARC-02 (package identity) |
-| Recorded, not yet signed off (patch execution not covered) | BOT-05 (site context) |
-| Needs the new framework's runtime | BOT-03, ARC-01, ARC-03 to ARC-06 |
+| Recorded, not yet signed off | BOT-05 (site context; patch execution not covered), ARC-01 (core ownership), ARC-04 (re-entry) |
+| Half done | ARC-05 (failure mapping: duplicate insert done, worker crash needs ARC-03) |
+| Needs the new framework's runtime | BOT-03, ARC-03, ARC-06 |
 
 Each result, with its run record, is in [requirements/g1-results.md](requirements/g1-results.md)
 and [evidence/qa](evidence/qa/README.md).

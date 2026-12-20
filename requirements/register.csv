@@ -1,9 +1,9 @@
 id,family,topic,owner,gate,srs_page,case,status
-ARC-01,Runtime architecture and ownership,Core ownership,Platform,G1,4,T-ARC-01,unverified
+ARC-01,Runtime architecture and ownership,Core ownership,Platform,G1,4,T-ARC-01,implemented
 ARC-02,Runtime architecture and ownership,Package identity,Platform,G1,4,T-ARC-02,passed
 ARC-03,Runtime architecture and ownership,Process model,Platform,G1,4,T-ARC-03,unverified
-ARC-04,Runtime architecture and ownership,Re-entry,Platform,G1,4,T-ARC-04,unverified
-ARC-05,Runtime architecture and ownership,Failure mapping,Platform,G1,4,T-ARC-05,unverified
+ARC-04,Runtime architecture and ownership,Re-entry,Platform,G1,4,T-ARC-04,implemented
+ARC-05,Runtime architecture and ownership,Failure mapping,Platform,G1,4,T-ARC-05,implemented
 ARC-06,Runtime architecture and ownership,Independence,Platform,G1,4,T-ARC-06,unverified
 CLI-01,Rust Bench and framework dispatch,Entry point,CLI engineering,G1,5,T-CLI-01,passed
 CLI-02,Rust Bench and framework dispatch,Command ownership,CLI engineering,G1,5,T-CLI-02,passed

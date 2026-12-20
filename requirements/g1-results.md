@@ -23,7 +23,9 @@ container. The SRS profile is x86-64; whether arm64 runs count is an owner decis
 | Passed, signed off by the owner 2026-12-20 (`evidence/qa/SIGNOFF.md`, record in RFrappe `evidence/arc-02`) | ARC-02 |
 | Recorded, not signed off: patch execution not covered yet (RFrappe `evidence/bot-05`) | BOT-05 |
 | Fails its check | BOT-03 |
-| Open: needs RFrappe's runtime (M5 to M8) | ARC-01, ARC-03, ARC-04, ARC-05, ARC-06 |
+| Recorded, awaiting the owner's sign-off (RFrappe `evidence/m5`, `evidence/arc-01`) | ARC-01, ARC-04 |
+| Half done: the duplicate insert matches stock; the worker crash needs the process model (ARC-03) | ARC-05 |
+| Open: needs RFrappe's runtime (M6 to M8) | ARC-03, ARC-06 |
 
 The gate's two pair sentences:
 - "Pair B can discover and run stock site commands": shown in `evidence/pair-b*` (byte-identical
@@ -104,7 +106,20 @@ The 25 prototype probes pass (`python/tests`, run 2026-12-19). They cover re-ent
 one transaction (ARC-04), a duplicate insert raised as `DuplicateEntryError` with the connection
 still usable, and an aborted worker that gets replaced (ARC-05). They run on test-only DocTypes
 in the prototype, and their own header says none of them is a reference comparison. So they
-show the design can work; they do not pass ARC-04 or ARC-05. ARC-02 **passed**, signed off by the owner on 2026-12-20: installed from its wheel, RFrappe reports
+show the design can work; they do not pass ARC-04 or ARC-05.
+
+M5 (2026-12-20, RFrappe `evidence/m5`): one DocType's lifecycle driven by Rust, compared with stock
+Frappe 16.66.0 on two stock-built sites through MariaDB's general log. 33 of 33 steps the same:
+hooks in order, errors (class, bases, message), messages, warnings, rows, Deleted Document data, and
+the writes, locks and transaction control, by kind and table. It covers insert, save, submit,
+cancel and delete; a duplicate, a missing field, a bad link, a negative amount, a stale save and a
+bad docstatus change; a linked delete; a clerk allowed and then refused by a permission hook;
+Guest; commits inside hooks; steps overridden by the controller (decision 0002's virtual
+dispatch); and ARC-04's hook that reads its parent and inserts another document, as Administrator
+and as the clerk, with the same user, site and connection and no extra commit. One stated
+difference: after a delete RFrappe runs `delete_dynamic_links` in-process; stock queues it for a
+worker. ARC-01's trace (`evidence/arc-01/trace.txt`) names the owning Rust function and each
+Python callback for the five responsibilities. Pair C. ARC-02 **passed**, signed off by the owner on 2026-12-20: installed from its wheel, RFrappe reports
 `__version__`, distribution and app identity as stock 16.66.0, and its build apart through
 `build_info()` and `rbench self doctor`. Stock Bench runs its environment, and `bench version`
 (json and plain) matches stock's output for the same layout. Seven two-provider cases are refused,
