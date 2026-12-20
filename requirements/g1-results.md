@@ -23,9 +23,8 @@ container. The SRS profile is x86-64; whether arm64 runs count is an owner decis
 | Passed, signed off by the owner 2026-12-20 (`evidence/qa/SIGNOFF.md`, record in RFrappe `evidence/arc-02`) | ARC-02 |
 | Recorded, not signed off: patch execution not covered yet (RFrappe `evidence/bot-05`) | BOT-05 |
 | Fails its check | BOT-03 |
-| Recorded, awaiting the owner's sign-off (RFrappe `evidence/m5`, `evidence/arc-01`) | ARC-01, ARC-04 |
-| Half done: the duplicate insert matches stock; the worker crash needs the process model (ARC-03) | ARC-05 |
-| Open: needs RFrappe's runtime (M6 to M8) | ARC-03, ARC-06 |
+| Recorded, awaiting the owner's sign-off (RFrappe `evidence/p3-r2`, `evidence/m5-r3`) | ARC-01, ARC-03, ARC-04, ARC-05 |
+| Open: needs RFrappe's runtime | ARC-06 |
 
 The gate's two pair sentences:
 - "Pair B can discover and run stock site commands": shown in `evidence/pair-b*` (byte-identical
@@ -116,10 +115,26 @@ cancel and delete; a duplicate, a missing field, a bad link, a negative amount, 
 bad docstatus change; a linked delete; a clerk allowed and then refused by a permission hook;
 Guest; commits inside hooks; steps overridden by the controller (decision 0002's virtual
 dispatch); and ARC-04's hook that reads its parent and inserts another document, as Administrator
-and as the clerk, with the same user, site and connection and no extra commit. One stated
-difference: after a delete RFrappe runs `delete_dynamic_links` in-process; stock queues it for a
-worker. ARC-01's trace (`evidence/arc-01/trace.txt`) names the owning Rust function and each
-Python callback for the five responsibilities. Pair C. ARC-02 **passed**, signed off by the owner on 2026-12-20: installed from its wheel, RFrappe reports
+and as the clerk, with the same user, site and connection and no extra commit. Pair C.
+
+Piece 3 (RFrappe `evidence/p3-r2`, 0 differences; M5 rerun `evidence/m5-r3`, 33 of 33, both at
+RFrappe 9ece733): requests through Frappe's gunicorn fork (`-w 2 --preload`) and jobs through rq
+2.6.1 burst workers, on two stock sites against two RFrappe sites of one bench, the tenants
+interleaved. Per call it compares status, body, headers, cookies, rows and the statements of each
+connection. ARC-01: traces of a save in a gunicorn request and in a job, from before site binding,
+carry all five responsibilities with their Rust owners (checked to exist) and Python callbacks;
+empty with tracing off. ARC-03: two workers alive together each serve both tenants with a
+leak-checked probe of the other tenant after every call; connections equal requests served, none
+without a marker, Redis connections per worker no more than stock's, nothing left in
+`frappe.local`. ARC-04: the SRS case (save an existing parent whose hook reads it and inserts
+another document, nested three levels) as a request and a job: one commit, every level on the
+call's own connection as MariaDB logs it, within 10 s. ARC-05: duplicate insert 409 as stock; a
+worker killed mid-request is replaced, nothing committed, the next request served by the
+replacement; a killed job horse fails with rq's message and the next job finishes. Stated
+differences: jobs' non-deadlock InternalError path and after-commit failures logged rather than
+written as an Error Log; a Rust panic is raised as an exception and the worker keeps serving (to be
+decided). `delete_dynamic_links` is now queued after commit, as stock does. Decision 0005: stock's
+Redis key for installed apps, no extra connection. Pair C. ARC-02 **passed**, signed off by the owner on 2026-12-20: installed from its wheel, RFrappe reports
 `__version__`, distribution and app identity as stock 16.66.0, and its build apart through
 `build_info()` and `rbench self doctor`. Stock Bench runs its environment, and `bench version`
 (json and plain) matches stock's output for the same layout. Seven two-provider cases are refused,

@@ -1,7 +1,7 @@
 id,family,topic,owner,gate,srs_page,case,status
 ARC-01,Runtime architecture and ownership,Core ownership,Platform,G1,4,T-ARC-01,implemented
 ARC-02,Runtime architecture and ownership,Package identity,Platform,G1,4,T-ARC-02,passed
-ARC-03,Runtime architecture and ownership,Process model,Platform,G1,4,T-ARC-03,unverified
+ARC-03,Runtime architecture and ownership,Process model,Platform,G1,4,T-ARC-03,implemented
 ARC-04,Runtime architecture and ownership,Re-entry,Platform,G1,4,T-ARC-04,implemented
 ARC-05,Runtime architecture and ownership,Failure mapping,Platform,G1,4,T-ARC-05,implemented
 ARC-06,Runtime architecture and ownership,Independence,Platform,G1,4,T-ARC-06,unverified
