@@ -23,7 +23,7 @@ container. The SRS profile is x86-64; whether arm64 runs count is an owner decis
 | Passed, signed off by the owner 2026-12-20 (`evidence/qa/SIGNOFF.md`, record in RFrappe `evidence/arc-02`) | ARC-02 |
 | Recorded, not signed off: patch execution not covered yet (RFrappe `evidence/bot-05`) | BOT-05 |
 | Fails its check | BOT-03 |
-| Recorded, awaiting the owner's sign-off (RFrappe `evidence/p3-r2`, `evidence/m5-r3`) | ARC-01, ARC-03, ARC-04, ARC-05 |
+| Passed, signed off by the owner 2026-12-20 (`evidence/qa/SIGNOFF.md`, records in RFrappe `evidence/p3-r2`, `evidence/m5-r3`) | ARC-01, ARC-03, ARC-04, ARC-05 |
 | Open: needs RFrappe's runtime | ARC-06 |
 
 The gate's two pair sentences:
@@ -134,7 +134,8 @@ replacement; a killed job horse fails with rq's message and the next job finishe
 differences: jobs' non-deadlock InternalError path and after-commit failures logged rather than
 written as an Error Log; a Rust panic is raised as an exception and the worker keeps serving (to be
 decided). `delete_dynamic_links` is now queued after commit, as stock does. Decision 0005: stock's
-Redis key for installed apps, no extra connection. Pair C. ARC-02 **passed**, signed off by the owner on 2026-12-20: installed from its wheel, RFrappe reports
+Redis key for installed apps, no extra connection. Pair C. ARC-01, ARC-03, ARC-04 and ARC-05
+**passed**, signed off by the owner on 2026-12-20. ARC-02 **passed**, signed off by the owner on 2026-12-20: installed from its wheel, RFrappe reports
 `__version__`, distribution and app identity as stock 16.66.0, and its build apart through
 `build_info()` and `rbench self doctor`. Stock Bench runs its environment, and `bench version`
 (json and plain) matches stock's output for the same layout. Seven two-provider cases are refused,

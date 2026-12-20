@@ -69,7 +69,8 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   - BOT-05 is recorded but not signed off: it does not cover patch execution yet.
   - M5 (one DocType's lifecycle in Rust) matches stock on 33 of 33 steps, and piece 3 runs it
     inside gunicorn requests and rq jobs with 0 differences on two tenants: ARC-01, ARC-03, ARC-04
-    and ARC-05 are recorded (RFrappe `evidence/p3-r2`, `evidence/m5-r3`) and await sign-off.
+    and ARC-05 passed, signed off on 2026-12-20 (records in RFrappe `evidence/p3-r2`,
+    `evidence/m5-r3`).
   - ARC-06 needs RFrappe's runtime.
 - The prototype (decision 0001) runs on mysqlclient, Frappe 16's default driver, and on PyMySQL:
   the probes pass on both, and 28 query cases through stock `frappe.db.sql` and the prototype give

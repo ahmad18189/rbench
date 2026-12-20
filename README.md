@@ -120,13 +120,13 @@ runs on Linux arm64 in Docker. The ones marked passed were compared with stock B
 with every input and output, and signed off by the project owner; nobody outside the project has
 reviewed them yet.
 
-**The G1 gate** (the first of the SRS's release gates) is not closed. 17 of its 23 requirements
+**The G1 gate** (the first of the SRS's release gates) is not closed. 21 of its 23 requirements
 have passed:
 
 | | Requirements |
 | --- | --- |
-| Passed | CLI-01 to CLI-06 (the command line), ENV-01 to ENV-06 (benches, apps, packages, assets, config), BOT-01, BOT-02, BOT-04, BOT-06 (creating a site, in RFrappe), ARC-02 (package identity) |
-| Recorded, not yet signed off | BOT-05 (site context; patch execution not covered), ARC-01 (core ownership), ARC-03 (process model), ARC-04 (re-entry), ARC-05 (failure mapping) |
+| Passed | CLI-01 to CLI-06 (the command line), ENV-01 to ENV-06 (benches, apps, packages, assets, config), BOT-01, BOT-02, BOT-04, BOT-06 (creating a site, in RFrappe), ARC-01 to ARC-05 (core ownership, package identity, process model, re-entry, failure mapping) |
+| Recorded, not yet signed off | BOT-05 (site context; patch execution not covered) |
 | Needs the new framework's runtime | BOT-03, ARC-06 |
 
 Each result, with its run record, is in [requirements/g1-results.md](requirements/g1-results.md)

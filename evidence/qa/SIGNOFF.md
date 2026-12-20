@@ -43,4 +43,18 @@ ARC-02's pair: part of C (stock Bench on RFrappe's environment) and part of D (`
 doctor` on RFrappe). BOT-05 was not signed off: its pass condition names patch execution, which
 RFrappe cannot run yet.
 
+A fourth sign-off, on 2026-12-20, by the owner in the same role. The records are in RFrappe
+(https://github.com/ahmad18189/rfrappe), both made at RFrappe 9ece733 (code as 8366de7):
+
+| Requirement | Record | RFrappe commit | Run ended | manifest.json SHA-256 (first 16) |
+|---|---|---|---|---|
+| ARC-01, ARC-03, ARC-04, ARC-05 | RFrappe `evidence/p3-r2` (tools/p3-serve, 0 differences) | 9ece733 | 2026-12-20T13:24:24+00:00 | `eb7ee3fce10e357b` |
+| ARC-01, ARC-04, ARC-05 | RFrappe `evidence/m5-r3` (tools/m5-lifecycle, 33 of 33) | 9ece733 | 2026-12-20T13:24:26+00:00 | `384d067665990df3` |
+
+Pair C: stock-built sites on one bench, RFrappe framework, against stock Frappe 16.66.0 under
+Frappe's gunicorn fork (54b59ca, `-w 2 --preload`) and rq 2.6.1. Accepted with ARC-05's stated
+differences: a Rust panic is raised as a Python exception and the worker keeps serving (a
+decision is still to be made), a non-deadlock InternalError in a job takes the generic path, and
+an after-commit failure is logged rather than written as an Error Log.
+
 Platform for all: Linux aarch64. The sign-off accepts arm64 runs; an x86-64 run is still open.
