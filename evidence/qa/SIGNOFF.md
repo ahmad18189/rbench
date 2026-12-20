@@ -18,4 +18,18 @@ record changed after the sign-off no longer matches.
 | ENV-04 | `env-04` | 681d595 | 2026-12-19T18:35:39+00:00 | `9680b483d103b21b` |
 | ENV-06 | `env-06` | f7337a4 | 2026-12-19T17:05:54+00:00 | `d8c33dd847d5742a` |
 
+
+A second sign-off, on 2026-12-20, by the owner in the same role:
+
+| Requirement | Record | rbench commit | Run ended | manifest.json SHA-256 (first 16) |
+|---|---|---|---|---|
+| CLI-03 | `cli-03` | a59fd79 | 2026-12-19T18:58:42+00:00 | `4866a7e4a4ae36d1` |
+| ENV-02 | `env-02` | 33aef5f | 2026-12-19T20:02:48+00:00 | `b0c31b9849c2efef` |
+| ENV-03 | `env-03` | 33aef5f | 2026-12-19T20:18:59+00:00 | `512239c6ef26ece5` |
+| ENV-05 | `env-05-serve` | 0b9c774 | 2026-12-19T20:20:54+00:00 | `3ce1322a65d2a8f9` |
+| ENV-05 | `../env-05` (the build; its `manifest.json` is rbench's asset manifest) | 0a4c965 | | `d66ae801dc19c545` |
+
+ENV-05's serving check fetched every page, file and import over HTTP; it did not run the
+JavaScript in a browser.
+
 Platform for all: Linux aarch64. The sign-off accepts arm64 runs; an x86-64 run is still open.

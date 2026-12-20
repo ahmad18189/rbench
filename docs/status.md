@@ -63,7 +63,8 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
   - BOT-03 fails on the replacement.
   - CLI-01, CLI-02, CLI-04, CLI-05, CLI-06, ENV-01, ENV-04 and ENV-06 passed, signed off on
     2026-12-19 from reruns with QA-04 records ([evidence/qa](../evidence/qa/README.md)).
-  - CLI-03 and ENV-05 are partial; ENV-02 and ENV-03 have no comparison yet.
+  - CLI-03, ENV-02, ENV-03 and ENV-05 passed, signed off on 2026-12-20. Every CLI and ENV
+    requirement of G1 has now passed.
   - ARC-01 to ARC-06 and BOT-05 need RFrappe's runtime (M5 to M8).
 - The prototype (decision 0001) runs on mysqlclient, Frappe 16's default driver, and on PyMySQL:
   the probes pass on both, and 28 query cases through stock `frappe.db.sql` and the prototype give
