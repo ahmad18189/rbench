@@ -20,8 +20,9 @@ container. The SRS profile is x86-64; whether arm64 runs count is an owner decis
 | Passed, signed off by the owner 2026-12-19, manifest below | BOT-01, BOT-02, BOT-04, BOT-06 |
 | Passed, signed off by the owner 2026-12-19 (`evidence/qa/SIGNOFF.md`) | CLI-01, CLI-02, CLI-04, CLI-05, CLI-06, ENV-01, ENV-04, ENV-06 |
 | Passed, signed off by the owner 2026-12-20 (`evidence/qa/SIGNOFF.md`) | CLI-03, ENV-02, ENV-03, ENV-05 |
+| Candidates with QA-04 records (RFrappe `evidence/bot-05`, `evidence/arc-02`), awaiting the owner's sign-off | BOT-05 (patch execution not covered), ARC-02 |
 | Fails its check | BOT-03 |
-| Open: needs RFrappe's runtime (M5 to M8) | ARC-01, ARC-02, ARC-03, ARC-04, ARC-05, ARC-06, BOT-05 |
+| Open: needs RFrappe's runtime (M5 to M8) | ARC-01, ARC-03, ARC-04, ARC-05, ARC-06 |
 
 The gate's two pair sentences:
 - "Pair B can discover and run stock site commands": shown in `evidence/pair-b*` (byte-identical
@@ -40,7 +41,7 @@ The gate's two pair sentences:
 | BOT-04 | Sign in, complete setup and reload; Guest restrictions; setup does not repeat | A Rust-built site served by stock Frappe: 20 of 20 outcomes the same as a stock site, including reload, Guest refusals before and after setup, and no second setup. 6,126 of 6,126 rows identical. `g1-compare-final.txt`, `install-compare-final.txt` | Replacement state against A |
 | BOT-06 | Interrupt seed synchronization; verify the site is unavailable; recover it; compare the other site's fingerprint | See below. `bot06-final.txt`, `bot06-stock-final.txt` | Replacement tool; stock shown for reference |
 | BOT-03 | Walk Link targets, imports and routes; fail for every unresolved framework object | **Fails** on the replacement: link targets 28/0 unresolved, imports 805/784 unresolved, routes 65/65 unresolved. The same walk on stock gives 0 unresolved. `bot03-final.txt` | Replacement against A |
-| BOT-05 | Site context for HTTP, console, worker and patches | Open: needs the runtime | — |
+| BOT-05 | Different site and common settings; throw during setup, reuse on another site, inspect effective values | **Candidate.** 47 of 47 steps the same as stock in one process each: console, jobs and requests on two sites, a broken config, a missing site, an invalid name and a failing database, each followed by another site; the config cache, `extra_config` hooks, a thread, the command-line site choice. Stock's Redis cache is warm, its normal path. Two cold-cache steps differ exactly as stated: stock leaves the context as Administrator before authentication, RFrappe stays Guest. Not covered: patch execution (no migrate in RFrappe yet), HTTP past `init_request`'s `connect`, a real RQ worker. RFrappe `evidence/bot-05` | Part of C (framework only, no CLI) |
 
 BOT-06 in detail:
 - The replacement builds a site in `sites/.provisioning/<site>/`, with a journal beside it
@@ -102,9 +103,12 @@ The 25 prototype probes pass (`python/tests`, run 2026-12-19). They cover re-ent
 one transaction (ARC-04), a duplicate insert raised as `DuplicateEntryError` with the connection
 still usable, and an aborted worker that gets replaced (ARC-05). They run on test-only DocTypes
 in the prototype, and their own header says none of them is a reference comparison. So they
-show the design can work; they do not pass ARC-04 or ARC-05. ARC-02 (one provider, separate
-build and target versions, refusing a second provider) is not built: the package reports
-version 0.0.0.
+show the design can work; they do not pass ARC-04 or ARC-05. ARC-02 is now a candidate (2026-12-20): installed from its wheel, RFrappe reports
+`__version__`, distribution and app identity as stock 16.66.0, and its build apart through
+`build_info()` and `rbench self doctor`. Stock Bench runs its environment, and `bench version`
+(json and plain) matches stock's output for the same layout. Seven two-provider cases are refused,
+including an editable stock install beside it. 30 of 30 checks; RFrappe `evidence/arc-02`.
+Pair: part of C and part of D.
 
 ## QA-04 manifests for the passed BOT requirements
 

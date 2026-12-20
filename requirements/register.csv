@@ -1,6 +1,6 @@
 id,family,topic,owner,gate,srs_page,case,status
 ARC-01,Runtime architecture and ownership,Core ownership,Platform,G1,4,T-ARC-01,unverified
-ARC-02,Runtime architecture and ownership,Package identity,Platform,G1,4,T-ARC-02,unverified
+ARC-02,Runtime architecture and ownership,Package identity,Platform,G1,4,T-ARC-02,implemented
 ARC-03,Runtime architecture and ownership,Process model,Platform,G1,4,T-ARC-03,unverified
 ARC-04,Runtime architecture and ownership,Re-entry,Platform,G1,4,T-ARC-04,unverified
 ARC-05,Runtime architecture and ownership,Failure mapping,Platform,G1,4,T-ARC-05,unverified
@@ -33,7 +33,7 @@ BOT-01,Bootstrapping the first site,Site creation,Platform,G1,9,T-BOT-01,passed
 BOT-02,Bootstrapping the first site,Metadata seed,Platform,G1,9,T-BOT-02,passed
 BOT-03,Bootstrapping the first site,Core catalog,Platform,G1,9,T-BOT-03,unverified
 BOT-04,Bootstrapping the first site,Initial state,Platform,G1,9,T-BOT-04,passed
-BOT-05,Bootstrapping the first site,Site context,Platform,G1,9,T-BOT-05,unverified
+BOT-05,Bootstrapping the first site,Site context,Platform,G1,9,T-BOT-05,implemented
 BOT-06,Bootstrapping the first site,Recovery,Platform,G1,9,T-BOT-06,passed
 INS-01,Installing unmodified applications,Acquisition,Release engineering,G2,10,T-INS-01,unverified
 INS-02,Installing unmodified applications,Dependencies,Release engineering,G2,10,T-INS-02,unverified

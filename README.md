@@ -126,7 +126,8 @@ have passed:
 | | Requirements |
 | --- | --- |
 | Passed | CLI-01 to CLI-06 (the command line), ENV-01 to ENV-06 (benches, apps, packages, assets, config), BOT-01, BOT-02, BOT-04, BOT-06 (creating a site, in RFrappe) |
-| Needs the new framework's runtime | BOT-03, BOT-05, ARC-01 to ARC-06 |
+| Recorded, awaiting sign-off | BOT-05 (site context), ARC-02 (package identity) |
+| Needs the new framework's runtime | BOT-03, ARC-01, ARC-03 to ARC-06 |
 
 Each result, with its run record, is in [requirements/g1-results.md](requirements/g1-results.md)
 and [evidence/qa](evidence/qa/README.md).
