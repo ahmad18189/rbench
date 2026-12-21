@@ -115,13 +115,13 @@ see [Change how it looks](docs/manual.md#change-how-it-looks) in the manual.
 
 ## Progress
 
-Updated 2026-12-21, at the end of BOT-03 batch 4b (documents, rest).
+Updated 2026-12-21, at the end of BOT-03 batch 5a (desk: query helpers and notification counts).
 
 ```text
 Milestones to v1   ████████░░░░░░░░░░░░   40%   4 of 10 done (M1, M3, M4, M5)
 G1 gate            ██████████████████░░   91%   21 of 23 requirements passed
-BOT-03 imports     ███████████░░░░░░░░░   59%   478 of 805 framework names
-BOT-03 routes      ██░░░░░░░░░░░░░░░░░░   14%   9 of 65 routes the apps call
+BOT-03 imports     ████████████░░░░░░░░   61%   495 of 805 framework names
+BOT-03 routes      ███░░░░░░░░░░░░░░░░░   18%   12 of 65 routes the apps call
 ```
 
 ```mermaid
