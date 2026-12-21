@@ -18,7 +18,7 @@ It is a preview for test machines. Read [Status](#status) before trusting it wit
 ![rbench --help](docs/images/banner.svg)
 
 [Install](#install) · [Start](#five-minute-start) · [Commands](#everyday-commands) ·
-[Differences from Bench](#what-is-different-from-bench) · [Status](#status) ·
+[Differences from Bench](#what-is-different-from-bench) · [Progress](#progress) · [Status](#status) ·
 [Manual](docs/manual.md)
 
 ## Install
@@ -112,6 +112,33 @@ these commands.
 The Bench column comes from reading the Bench 5.31.1 source. Every difference, with its reason, is
 in [docs/cli-differences.md](docs/cli-differences.md). Colours, banner and tagline can be changed:
 see [Change how it looks](docs/manual.md#change-how-it-looks) in the manual.
+
+## Progress
+
+Updated 2026-12-21, at the end of BOT-03 batch 3 (permissions).
+
+```text
+Milestones to v1   ████████░░░░░░░░░░░░   40%   4 of 10 done (M1, M3, M4, M5)
+G1 gate            ██████████████████░░   91%   21 of 23 requirements passed
+BOT-03 imports     ██████████░░░░░░░░░░   51%   409 of 805 framework names
+BOT-03 routes      ░░░░░░░░░░░░░░░░░░░░    0%   0 of 65 routes the apps call
+```
+
+```mermaid
+flowchart LR
+    M0["M0 Baseline<br/>arm64 only"]:::part --> M1["M1 CLI complete"]:::done --> M2["M2 CLI preview"]:::part
+    M3["M3 Size known"]:::done --> M4["M4 Empty site"]:::done --> M5["M5 One DocType"]:::done
+    M5 --> M6["M6 ERPNext installs<br/>BOT-03 under way"]:::now --> M7["M7 Three apps"]:::todo
+    M7 --> M8["M8 Business use"]:::todo --> M9["M9 First release"]:::todo
+    classDef done fill:#2da44e,stroke:#1a7f37,color:#fff
+    classDef now fill:#d4a72c,stroke:#9a6700,color:#000
+    classDef part fill:#8fd19e,stroke:#2da44e,color:#000
+    classDef todo fill:#eaeef2,stroke:#8c959f,color:#57606a
+```
+
+Green is done, light green partly done, amber in progress, grey not started. The bars count
+names and requirements, not effort: the remaining BOT-03 areas (documents, desk, core, the
+routes, DuckDB) sit on top of what is built so far.
 
 ## Status
 
