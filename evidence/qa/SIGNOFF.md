@@ -58,3 +58,23 @@ decision is still to be made), a non-deadlock InternalError in a job takes the g
 an after-commit failure is logged rather than written as an Error Log.
 
 Platform for all: Linux aarch64. The sign-off accepts arm64 runs; an x86-64 run is still open.
+
+ARC-03 re-signed on 2026-12-21 by the owner in the same role. The record behind the fourth
+sign-off (RFrappe `evidence/p3-r2`) had no step that ends in a 5xx response, and RFrappe's code
+then left the request's database connection open after a 500 until that worker's next request
+(found by QA in BOT-03 batch 5a; the same `application()` and refusal path at RFrappe 77c2db5).
+It was fixed in RFrappe 643a785: the rollback runs before the refusal leaves and `application`
+calls `frappe.destroy()` when no body is returned. `tools/p3-serve` gained a permanent step,
+`arc03-500` (an unhandled error after a write), checked right after the call, and no longer
+silences any ARC check. The new record:
+
+| Requirement | Record | RFrappe commit | Run ended | manifest.json SHA-256 (first 16) |
+|---|---|---|---|---|
+| ARC-03 | RFrappe `evidence/p3-r3` (tools/p3-serve) | 643a785 | 2026-12-21T14:35:40+00:00 | `01cce3200f23d445` |
+
+Pair C, as above. Every ARC check in it passes: on `arc03-500`, Threads_connected is back at
+baseline on both sides right after the call, the write is rolled back and the probes are clean.
+The record's own status is `fail` because the run also counts 21 BOT-03 differences (8 calls
+that RFrappe does not build yet and refuses visibly with a 500: `/api/v2`, the 404 page,
+RPC through `form_dict.cmd`, the Error Log snapshot, link titles, `expand`, and the checks on
+those calls); none is an ARC check. The owner accepts ARC-03 on it with those differences.

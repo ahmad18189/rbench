@@ -23,7 +23,8 @@ container. The SRS profile is x86-64; whether arm64 runs count is an owner decis
 | Passed, signed off by the owner 2026-12-20 (`evidence/qa/SIGNOFF.md`, record in RFrappe `evidence/arc-02`) | ARC-02 |
 | Recorded, not signed off: patch execution not covered yet (RFrappe `evidence/bot-05`) | BOT-05 |
 | Fails its check | BOT-03 |
-| Passed, signed off by the owner 2026-12-20 (`evidence/qa/SIGNOFF.md`, records in RFrappe `evidence/p3-r2`, `evidence/m5-r3`) | ARC-01, ARC-03, ARC-04, ARC-05 |
+| Passed, signed off by the owner 2026-12-20 (`evidence/qa/SIGNOFF.md`, records in RFrappe `evidence/p3-r2`, `evidence/m5-r3`) | ARC-01, ARC-04, ARC-05 |
+| Passed, re-signed by the owner 2026-12-21 after a 5xx-path connection leak was found and fixed (`evidence/qa/SIGNOFF.md`, record in RFrappe `evidence/p3-r3`) | ARC-03 |
 | Open: needs RFrappe's runtime | ARC-06 |
 
 The gate's two pair sentences:
