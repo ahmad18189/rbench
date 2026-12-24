@@ -115,13 +115,13 @@ see [Change how it looks](docs/manual.md#change-how-it-looks) in the manual.
 
 ## Progress
 
-Updated 2026-12-24, at the end of BOT-03 batch 5d (desk: query reports, prepared reports and
-exports), after batch 1c.
+Updated 2026-12-24, at the end of BOT-03 batch 5e (desk: what the apps' own setup calls, the
+calendar's events and Kanban boards).
 
 ```text
 Milestones to v1   ████████░░░░░░░░░░░░   40%   4 of 10 done (M1, M3, M4, M5)
 G1 gate            ██████████████████░░   91%   21 of 23 requirements passed
-BOT-03 imports     ███████████████░░░░░   77%   621 of 805 framework names
+BOT-03 imports     ████████████████░░░░   78%   628 of 805 framework names
 BOT-03 routes      ████████░░░░░░░░░░░░   38%   25 of 65 routes the apps call
 ```
 
