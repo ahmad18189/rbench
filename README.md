@@ -115,14 +115,14 @@ see [Change how it looks](docs/manual.md#change-how-it-looks) in the manual.
 
 ## Progress
 
-Updated 2026-12-21, at the end of BOT-03 batch 5b (desk: assignments, notification log,
-comments, tags and likes).
+Updated 2026-12-24, at the end of BOT-03 batches 5c (desk: form load, linked documents, open
+counts, bulk actions) and 1b (first part of the rest of `frappe.utils`).
 
 ```text
 Milestones to v1   ████████░░░░░░░░░░░░   40%   4 of 10 done (M1, M3, M4, M5)
 G1 gate            ██████████████████░░   91%   21 of 23 requirements passed
-BOT-03 imports     ████████████░░░░░░░░   63%   511 of 805 framework names
-BOT-03 routes      ██████░░░░░░░░░░░░░░   30%   20 of 65 routes the apps call
+BOT-03 imports     ██████████████░░░░░░   72%   586 of 805 framework names
+BOT-03 routes      ███████░░░░░░░░░░░░░   36%   24 of 65 routes the apps call
 ```
 
 ```mermaid

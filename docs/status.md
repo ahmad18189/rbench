@@ -3,9 +3,10 @@
 What was compared with stock Bench, how, and what was not. The short version is in the
 [README](../README.md#status).
 
-Nothing here is qualified under the specification. Eighteen rows in the register are `implemented`
-(CLI, UPD and ENV); every other row is `unverified`, and none is `passed`. The baseline the
-specification asks for first (G0) is frozen for Linux arm64 only: pins, locks and two matching stock
+No release gate of the specification is closed. Of the 156 requirements in the register, 21 are
+`passed` and signed off by the owner (CLI-01 to CLI-06, ENV-01 to ENV-06, BOT-01, BOT-02, BOT-04,
+BOT-06, ARC-01 to ARC-05), 7 are `implemented` (UPD-01 to UPD-06, BOT-05) and 128 are `unverified`.
+The baseline the specification asks for first (G0) is frozen for Linux arm64 only: pins, locks and two matching stock
 installs are in [baseline](../baseline/README.md), with what is still open for x86-64.
 
 - Rust: 107 unit and integration tests pass on Linux arm64, macOS arm64 and emulated Linux x86-64 (`cargo test --workspace`, Rust
