@@ -5,7 +5,7 @@
 publishes a new commit of `trialapp` containing a patch that inserts one ToDo, then runs
 `rbench update` and checks the result.
 
-Result of the recorded run: **29 passed, 0 failed** (Linux arm64, dev container, 15 Dec 2026).
+Result of the recorded run: **29 passed, 0 failed** (Linux x86-64, dev container, 24 Dec 2026).
 
 | Case | SRS | What was done | What was checked | Transcript |
 | --- | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ The `op-*.json` files are the journals of the runs.
 
 ## What this does not show
 
-- It is one run on one machine, with no independent review. No UPD requirement is marked passed.
+- The files here are from one run on one machine, with no independent review. No UPD requirement is marked passed.
 - There is no comparison with stock Bench here: stock `bench update` has no journal, resume or
   rollback to compare against. The differences are listed in `docs/cli-differences.md`.
 - One small app and two sites. ERPNext was not updated through this path.
@@ -39,3 +39,9 @@ Four earlier runs were not valid and are not kept: one found a real fault (untra
 treated as uncommitted changes; fixed), one failed in setup because a database user from an earlier
 run was left behind (script fixed), one ran out of memory because other work was using the
 container, and one had a wrong check in the script (a count of 0 prints nothing).
+
+The first valid run, on 15 Dec 2026 (Linux arm64), also gave 29 passed, 0 failed. Its files are in
+the history of this folder. The same day `get-app` was rewritten and the trial was not run again
+until 23 Dec 2026, when it failed in setup: for a repository folder ending in `.git` on this machine,
+`rbench` looked for the app in `apps/upstream.git`, while `git clone` had made `apps/upstream`. That
+is fixed, with a unit test, and the run recorded here is the first one after the fix.

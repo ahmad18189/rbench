@@ -1,9 +1,9 @@
 $ git fetch --depth=1 --no-tags upstream version-16  (frappe)
 $ git fetch --no-tags upstream main  (trialapp)
 
-Update op-18f172a72543e083-2bd9
+Update op-18f42421d4057112-1f20
   frappe       up to date at e3c5247fff
-  trialapp     80a1c29e34 -> 190c489a52  (fast-forward from upstream/main)
+  trialapp     e80c463049 -> 87267742c4  (fast-forward from upstream/main)
   sites: one.localhost, two.localhost
    1. to do       maintenance-on  
    2. to do       backup          one.localhost
@@ -21,36 +21,36 @@ Update op-18f172a72543e083-2bd9
 
 [2/11] backup one.localhost
 $ bench --site one.localhost backup
-Backup Summary for one.localhost at 2026-12-15 19:39:49.812978
-Config  : /benches/upd/b/sites/one.localhost/private/backups/20261215_193949-one_localhost-site_config_backup.json 232.0B
-Database: /benches/upd/b/sites/one.localhost/private/backups/20261215_193949-one_localhost-database.sql.gz 305.8KiB
+Backup Summary for one.localhost at 2026-12-24 14:14:40.045269
+Config  : /benches/updt/b/sites/one.localhost/private/backups/20261224_141439-one_localhost-site_config_backup.json 232.0B
+Database: /benches/updt/b/sites/one.localhost/private/backups/20261224_141439-one_localhost-database.sql.gz 306.4KiB
 Backup for Site one.localhost has been successfully completed
 
 [3/11] backup two.localhost
 $ bench --site two.localhost backup
-Backup Summary for two.localhost at 2026-12-15 19:39:51.003023
-Config  : /benches/upd/b/sites/two.localhost/private/backups/20261215_193950-two_localhost-site_config_backup.json 232.0B
-Database: /benches/upd/b/sites/two.localhost/private/backups/20261215_193950-two_localhost-database.sql.gz 305.9KiB
+Backup Summary for two.localhost at 2026-12-24 14:14:41.161012
+Config  : /benches/updt/b/sites/two.localhost/private/backups/20261224_141440-two_localhost-site_config_backup.json 232.0B
+Database: /benches/updt/b/sites/two.localhost/private/backups/20261224_141440-two_localhost-database.sql.gz 306.1KiB
 Backup for Site two.localhost has been successfully completed
 
 [4/11] pull trialapp
-$ git merge --ff-only 190c489a52556019d28461557f3a8ba1b2c11744
-Updating 80a1c29..190c489
+$ git merge --ff-only 87267742c45fb9d60f2ab4b4d74db4197737635a
+Updating e80c463..8726774
 Fast-forward
  pyproject.toml | 1 +
  1 file changed, 1 insertion(+)
 
 [5/11] requirements frappe
-$ uv pip install --quiet -e /benches/upd/b/apps/frappe --python /benches/upd/b/env/bin/python
+$ uv pip install --quiet -e /benches/updt/b/apps/frappe --python /benches/updt/b/env/bin/python
 $ yarn install --check-files
 yarn install v1.22.22
 [1/5] Validating package.json...
 [2/5] Resolving packages...
 success Already up-to-date.
-Done in 2.59s.
+Done in 2.84s.
 
 [6/11] requirements trialapp
-$ uv pip install --quiet -e /benches/upd/b/apps/trialapp --python /benches/upd/b/env/bin/python
+$ uv pip install --quiet -e /benches/updt/b/apps/trialapp --python /benches/updt/b/env/bin/python
 error: Failed to parse metadata from built wheel
   cause: Invalid `pyproject.toml`
   cause: TOML parse error at line 12, column 6
@@ -60,9 +60,9 @@ error: Failed to parse metadata from built wheel
          key with no value, expected `=`
 
 requirements trialapp failed before any site was migrated; undoing the update.
-$ git reset --hard 80a1c29e3485f0002318dedb8a37508a40703b09
-HEAD is now at 80a1c29 v4
-$ uv pip install --quiet -e /benches/upd/b/apps/trialapp --python /benches/upd/b/env/bin/python
-rbench: update op-18f172a72543e083-2bd9 failed at requirements trialapp and was rolled back: uv pip install --quiet -e /benches/upd/b/apps/trialapp --python /benches/upd/b/env/bin/python exited with exit status: 1
+$ git reset --hard e80c463049edc4c0984631c750f9968cf9f90bd6
+HEAD is now at e80c463 v4
+$ uv pip install --quiet -e /benches/updt/b/apps/trialapp --python /benches/updt/b/env/bin/python
+rbench: update op-18f42421d4057112-1f20 failed at requirements trialapp and was rolled back: uv pip install --quiet -e /benches/updt/b/apps/trialapp --python /benches/updt/b/env/bin/python exited with exit status: 1
 The bench is as it was before the update.
 exit=1

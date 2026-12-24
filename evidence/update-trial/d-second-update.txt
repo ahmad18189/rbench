@@ -1,4 +1,4 @@
-rbench: update op-18f1728e0a5a680b-2822 did not finish; nothing was run.
+rbench: update op-18f42412ea079362-1a77 did not finish; nothing was run.
 Continue it with:  rbench update --resume
 Or undo it with:   rbench update --rollback
 See it with:      rbench update --status

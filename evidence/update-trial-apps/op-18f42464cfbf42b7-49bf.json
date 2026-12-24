@@ -1,12 +1,9 @@
 {
- "operation_id": "op-18f178691e4f6f55-68ca",
+ "operation_id": "op-18f42464cfbf42b7-49bf",
  "command": [
-  "update",
-  "--pull",
-  "--requirements",
-  "--patch"
+  "update"
  ],
- "state": "rolled_back",
+ "state": "finished",
  "prior_config": {
   "maintenance_mode": 0,
   "pause_scheduler": 0
@@ -21,11 +18,19 @@
    "method": "reset"
   },
   {
+   "name": "hrms",
+   "remote": "upstream",
+   "branch": "version-16",
+   "from": "5853ecbd9564134305cd8ea47323f2c273f4840a",
+   "to": "5853ecbd9564134305cd8ea47323f2c273f4840a",
+   "method": "reset"
+  },
+  {
    "name": "trialapp",
    "remote": "upstream",
    "branch": "main",
-   "from": "2bef36edbdb458eb19d354a32f4e41d625bdb57a",
-   "to": "eacc062da9beb90abc25fd13a33c07545d90ece1",
+   "from": "ce822eb6072956d88d2a3851e611943b774a77ae",
+   "to": "dc174f6fedae5e9de85ca6868134ff27394b500d",
    "method": "reset"
   },
   {
@@ -43,18 +48,10 @@
    "from": "77a694a4e0c6820781923654da9b48237ec53b96",
    "to": "77a694a4e0c6820781923654da9b48237ec53b96",
    "method": "reset"
-  },
-  {
-   "name": "hrms",
-   "remote": "upstream",
-   "branch": "version-16",
-   "from": "5853ecbd9564134305cd8ea47323f2c273f4840a",
-   "to": "5853ecbd9564134305cd8ea47323f2c273f4840a",
-   "method": "reset"
   }
  ],
  "sites": [
-  "demo.localhost"
+  "baseline-trial.localhost"
  ],
  "restart_supervisor": false,
  "steps": [
@@ -66,19 +63,25 @@
   },
   {
    "kind": "backup",
-   "target": "demo.localhost",
+   "target": "baseline-trial.localhost",
    "status": "done",
-   "detail": "demo.localhost/private/backups/20261215_212520-demo_localhost-database.sql.gz"
+   "detail": "baseline-trial.localhost/private/backups/20261224_141926-baseline-trial_localhost-database.sql.gz"
   },
   {
    "kind": "pull",
    "target": "trialapp",
    "status": "done",
-   "detail": "2bef36edbd -> eacc062da9"
+   "detail": "ce822eb607 -> dc174f6fed"
   },
   {
    "kind": "requirements",
    "target": "frappe",
+   "status": "done",
+   "detail": null
+  },
+  {
+   "kind": "requirements",
+   "target": "hrms",
    "status": "done",
    "detail": null
   },
@@ -101,27 +104,27 @@
    "detail": null
   },
   {
-   "kind": "requirements",
-   "target": "hrms",
+   "kind": "migrate",
+   "target": "baseline-trial.localhost",
    "status": "done",
    "detail": null
   },
   {
-   "kind": "migrate",
-   "target": "demo.localhost",
-   "status": "failed",
-   "detail": "bench --site demo.localhost migrate ended with exit status: 1"
+   "kind": "build",
+   "target": null,
+   "status": "done",
+   "detail": null
   },
   {
    "kind": "reload",
    "target": null,
-   "status": "pending",
-   "detail": null
+   "status": "done",
+   "detail": "no running processes to reload"
   },
   {
    "kind": "maintenance-off",
    "target": null,
-   "status": "pending",
+   "status": "done",
    "detail": null
   }
  ]

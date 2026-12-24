@@ -1,8 +1,8 @@
 note  erpnext has local changes to tracked files before the trial:  M islands/yarn.lock 
 PASS  0 update refuses while an app has local changes (as stock Bench does)
 PASS  setup: trialapp installed next to erpnext, crm and hrms
-records before: DocType=1084 Customer=1 CRM Lead=15 Employee Grade=1 Company=0 Item=0 Account=0 Salary Component=0 User=5 
-PASS  A update of five apps exits 0 (145 s)
+records before: DocType=1084 Customer=3 CRM Lead=15 Employee Grade=1 Company=0 Item=0 Account=0 Salary Component=0 User=2 
+PASS  A update of five apps exits 0 (69 s)
 PASS  A trialapp is at the upstream commit
 PASS  A the new patch ran once
 PASS  A business records are unchanged
@@ -22,6 +22,6 @@ PASS  B the earlier update's change is still there
 PASS  B business records are as before the trial
 PASS  B the site has all five apps and migrates cleanly on the old code
 PASS  cleanup: trialapp removed, the four apps remain
-records after: DocType=1084 Customer=1 CRM Lead=15 Employee Grade=1 Company=0 Item=0 Account=0 Salary Component=0 User=5 
+records after: DocType=1084 Customer=3 CRM Lead=15 Employee Grade=1 Company=0 Item=0 Account=0 Salary Component=0 User=2 
 
 21 passed, 0 failed

@@ -1,11 +1,11 @@
-Uninstalling App trialapp from Site demo.localhost...
+Uninstalling App trialapp from Site baseline-trial.localhost...
 Deleting Module 'Trialapp'
 * removing Module Def 'Trialapp'...
-Uninstalled App trialapp from Site demo.localhost
+Uninstalled App trialapp from Site baseline-trial.localhost
 Checking if app installed on active sites...
-$ uv pip uninstall trialapp --python /benches/shots/demo/env/bin/python
+$ uv pip uninstall trialapp --python /benches/trialapps/b/env/bin/python
 Using Python 3.14.11 environment at: env
-Uninstalled 1 package in 4ms
- - trialapp==0.0.1 (from file:///benches/shots/demo/apps/trialapp)
+Uninstalled 1 package in 2ms
+ - trialapp==0.0.1 (from file:///benches/trialapps/b/apps/trialapp)
 INFO: App deleted from apps/trialapp
 Restart the bench's processes to drop the app from memory: rbench restart

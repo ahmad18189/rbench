@@ -1,12 +1,12 @@
 
-Update op-18f1729ac41f53c5-29dd
+Update op-18f4241a81bbe4bb-1cb9
   frappe       up to date at e3c5247fff
-  trialapp     68646f7f8c -> 80a1c29e34  (fast-forward from upstream/main)
+  trialapp     8f76d4a3d5 -> e80c463049  (fast-forward from upstream/main)
   sites: one.localhost, two.localhost
    1. done        maintenance-on  
-   2. done        backup          one.localhost
-   3. done        backup          two.localhost
-   4. done        pull            trialapp  [68646f7f8c -> 80a1c29e34]
+   2. done        backup          one.localhost  [one.localhost/private/backups/20261224_141407-one_localhost-database.sql.gz]
+   3. done        backup          two.localhost  [two.localhost/private/backups/20261224_141408-two_localhost-database.sql.gz]
+   4. done        pull            trialapp  [8f76d4a3d5 -> e80c463049]
    5. done        requirements    frappe
    6. done        requirements    trialapp
    7. done        migrate         one.localhost
@@ -15,12 +15,12 @@ Update op-18f1729ac41f53c5-29dd
   10. to do       reload          
   11. to do       maintenance-off 
 
-Resuming update op-18f1729ac41f53c5-29dd.
+Resuming update op-18f4241a81bbe4bb-1cb9.
 
 [9/11] build
 $ bench build
-Assets for Commit e3c5247fffaa20697c84d6acbda7e3d493c01d21 don't exist
-Linking /benches/upd/b/apps/frappe/frappe/public to ./assets/frappe             Linking /benches/upd/b/apps/frappe/node_modules to ./assets/frappe/node_modules ✔ Application Assets Linked                                            
+Assets for Release v16.66.0 don't exist
+Linking /benches/updt/b/apps/frappe/frappe/public to ./assets/frappe            Linking /benches/updt/b/apps/frappe/node_modules to ./assets/frappe/node_modules✔ Application Assets Linked                                            
 
 
 yarn run v1.22.22
@@ -40,19 +40,19 @@ frappe/dist/js/
 ├─ controls.bundle.S54KLMEK.js                              950.63 Kb
 ├─ data_import_tools.bundle.XNGPTDFG.js                     160.32 Kb
 ├─ data_import_wizard.bundle.SSMDVHOA.js                    27.79 Kb
-├─ desk.bundle.FMG375XD.js                                  1442.57 Kb
+├─ desk.bundle.B5XSYGYD.js                                  1442.57 Kb
 ├─ desk_charts.bundle.K5COHR5S.js                           2.18 Kb
-├─ desktop_icons.bundle.KAQWC52D.js                         19.31 Kb
+├─ desktop_icons.bundle.DASHRTTV.js                         19.31 Kb
 ├─ dialog.bundle.UAPB5VUQ.js                                66.14 Kb
 ├─ doctype_settings.bundle.RILSPV66.js                      40.19 Kb
 ├─ embedded_list.bundle.SOCCJL2S.js                         8.96 Kb
 ├─ flow_launcher.bundle.4OJYS4AM.js                         13.34 Kb
-├─ form.bundle.7YWNDGVY.js                                  206.28 Kb
+├─ form.bundle.5D5Q24VG.js                                  206.28 Kb
 ├─ frappe-web.bundle.Z4QAYSAD.js                            686.99 Kb
 ├─ grid_import.bundle.322R3KXX.js                           30.20 Kb
 ├─ leaflet.bundle.XQBWTHH6.js                               215.87 Kb
 ├─ libs.bundle.2C7YIMWO.js                                  343.34 Kb
-├─ list.bundle.WIKLRFEJ.js                                  291.04 Kb
+├─ list.bundle.2APLAIOX.js                                  291.04 Kb
 ├─ list_filter.bundle.VJJN2OGF.js                           30.51 Kb
 ├─ list_view_virtualization.bundle.ECGBJ52Y.js              7.65 Kb
 ├─ logtypes.bundle.WKQH7KBM.js                              0.72 Kb
@@ -61,9 +61,9 @@ frappe/dist/js/
 ├─ optional_sections.bundle.UHXLAZ7G.js                     2.82 Kb
 ├─ photoswipe.bundle.YSXZQA64.js                            60.50 Kb
 ├─ print.bundle.27VKHZQE.js                                 62.76 Kb
-├─ report.bundle.UIM7RLSI.js                                227.16 Kb
+├─ report.bundle.2HU4XWZU.js                                227.16 Kb
 ├─ sentry.bundle.AX44GVWW.js                                74.42 Kb
-├─ side_panel.bundle.VXVXHCYD.js                            15.02 Kb
+├─ side_panel.bundle.5WX7LNZL.js                            15.02 Kb
 ├─ syntax_highlighting.bundle.YHGNRCUE.js                   38.95 Kb
 ├─ talk_to_us.bundle.XBZ4HP3P.js                            3.12 Kb
 ├─ telemetry.bundle.RXBBNH3H.js                             1.74 Kb
@@ -76,41 +76,41 @@ frappe/dist/js/
 ├─ kanban_board.bundle.NJNE4PIB.js                          80.25 Kb
 ├─ kanban.bundle.ZT2M4MAK.js                                115.82 Kb
 ├─ kanban_settings.bundle.YZ73VSMZ.js                       7.62 Kb
-├─ form_builder.bundle.SBS5ZDA5.js                          938.23 Kb
-├─ print_format_builder.bundle.R4UT2JUH.js                  1093.54 Kb
-├─ workflow_builder.bundle.OKXFZA24.js                      313.68 Kb
-├─ build_events.bundle.PPZVGQF7.js                          68.30 Kb
-└─ file_uploader.bundle.L3LTYWMG.js                         166.20 Kb
+├─ form_builder.bundle.YUTXO4EI.js                          938.23 Kb
+├─ print_format_builder.bundle.IIIO4I7H.js                  1093.54 Kb
+├─ workflow_builder.bundle.WCAGUYEW.js                      313.68 Kb
+├─ build_events.bundle.Z55BFOV6.js                          68.30 Kb
+└─ file_uploader.bundle.YA6JSR6P.js                         166.20 Kb
 
 frappe/dist/css/
-├─ bottom_sheet.bundle.LDQCVVHC.css                         8.82 Kb
-├─ desk.bundle.2HYLRPFZ.css                                 864.19 Kb
-├─ desk_charts.bundle.JOSECGVO.css                          1.90 Kb
-├─ email.bundle.LWA4F5Y2.css                                16.59 Kb
-├─ leaflet.bundle.C7LEYUQH.css                              16.37 Kb
-├─ login.bundle.EJA5DKLS.css                                76.50 Kb
-├─ optional_sections.bundle.YPHI4PE6.css                    1.08 Kb
-├─ print.bundle.2CFNX445.css                                277.65 Kb
-├─ print_format.bundle.AETJXHBI.css                         261.75 Kb
-├─ report.bundle.M7GOKY4P.css                               5.92 Kb
-├─ web_form.bundle.WBUV3C4K.css                             7.07 Kb
-└─ website.bundle.YWAMAE6W.css                              594.95 Kb
+├─ bottom_sheet.bundle.A7G3LZ4W.css                         8.82 Kb
+├─ desk.bundle.BEAK3WJQ.css                                 864.19 Kb
+├─ desk_charts.bundle.VT7MP3ZJ.css                          1.90 Kb
+├─ email.bundle.7IM5RS7E.css                                16.59 Kb
+├─ leaflet.bundle.V3SRDMJ6.css                              16.37 Kb
+├─ login.bundle.2UU7QGSK.css                                76.50 Kb
+├─ optional_sections.bundle.6NHRNWWW.css                    1.08 Kb
+├─ print.bundle.SIWFJ6HE.css                                277.65 Kb
+├─ print_format.bundle.EPVYJK5G.css                         261.75 Kb
+├─ report.bundle.5J75O5C4.css                               5.92 Kb
+├─ web_form.bundle.G7BRGYHV.css                             7.07 Kb
+└─ website.bundle.R5I2YQZP.css                              594.95 Kb
 
 frappe/dist/css-rtl/
-├─ bottom_sheet.bundle.Q5ZND3BH.css                         8.82 Kb
-├─ desk.bundle.UDCDLBLV.css                                 864.56 Kb
-├─ desk_charts.bundle.COHGXX2B.css                          1.90 Kb
-├─ email.bundle.MVLOF263.css                                16.53 Kb
-├─ leaflet.bundle.2CTYINKE.css                              16.58 Kb
-├─ login.bundle.WG5UXTPM.css                                76.50 Kb
-├─ optional_sections.bundle.ODR7V35S.css                    1.08 Kb
-├─ print.bundle.Y4BUMNW3.css                                277.80 Kb
-├─ print_format.bundle.EERQ7WMG.css                         261.80 Kb
-├─ report.bundle.EGZALC65.css                               5.92 Kb
-├─ web_form.bundle.PKL76BFE.css                             7.07 Kb
-└─ website.bundle.GLCQBAXJ.css                              595.14 Kb
+├─ bottom_sheet.bundle.2OQZHPCE.css                         8.82 Kb
+├─ desk.bundle.VG3BFEI4.css                                 864.56 Kb
+├─ desk_charts.bundle.SL3Z5FE2.css                          1.90 Kb
+├─ email.bundle.CHIYM35V.css                                16.53 Kb
+├─ leaflet.bundle.WUHLHQG5.css                              16.58 Kb
+├─ login.bundle.RAGEQFFY.css                                76.50 Kb
+├─ optional_sections.bundle.ALCGCCTQ.css                    1.08 Kb
+├─ print.bundle.XZK6GS7I.css                                277.80 Kb
+├─ print_format.bundle.HDTJNCAR.css                         261.80 Kb
+├─ report.bundle.4S3R6WV4.css                               5.92 Kb
+├─ web_form.bundle.VEGHNPQK.css                             7.07 Kb
+└─ website.bundle.F6RRSZ3E.css                              595.14 Kb
 
- DONE  Total Build Time: 12.211s
+ DONE  Total Build Time: 6.014s
 
 
 Installing dependencies for studio
@@ -279,7 +279,7 @@ rendering chunks...
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 10.47s
+✓ built in 5.88s
 
 Installing dependencies for flow
 [1/4] Resolving packages...
@@ -302,56 +302,49 @@ The `envFile` option is deprecated, please use `envDir: false` instead.
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 4.0s of this 4.3s build (92%).
-3 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
-  - plugin frappe-ui-source resolveId (8712 calls)
-  - plugin vite:asset load (14 calls)
-  - plugin vite:css transform (34 calls)
-See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
-
-Done in 32.78s.
+Done in 17.61s.
 [island] framework islands are unchanged since the last build, so reusing them
 Compiling translations for frappe
-MO file already up to date at /benches/upd/b/sites/assets/locale/sr/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/hr/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/nb/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/uk/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/id/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/cs/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/my/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/sr_CS/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/pt_BR/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/ar/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/ko/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/mn/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/bg/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/hu/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/fr/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/tr/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/vi/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/nl/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/pl/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/ta/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/it/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/fi/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/bs/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/sv/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/pt/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/ru/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/es/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/km/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/zh_TW/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/af/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/de/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/eo/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/ro/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/da/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/fa/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/uz/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/zh/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/th/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/hi/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/sl/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/id/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/cs/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/de/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/eo/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/nl/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/bs/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/mn/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/fa/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/pt_BR/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/ta/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/ro/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/hr/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/bg/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/uz/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/ar/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/hu/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/fi/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/km/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/tr/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/zh_TW/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/ko/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/da/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/my/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/th/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/ru/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/fr/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/sr/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/vi/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/uk/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/hi/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/es/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/nb/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/sl/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/af/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/sv/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/pt/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/pl/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/sr_CS/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/zh/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/it/LC_MESSAGES/frappe.mo
 Compiling translations for trialapp
 [island] page islands are unchanged since the last build, so reusing them
 
@@ -361,5 +354,5 @@ Building Studio Apps...
 
 [11/11] maintenance-off
 
-Update op-18f1729ac41f53c5-29dd finished.
+Update op-18f4241a81bbe4bb-1cb9 finished.
 exit=0

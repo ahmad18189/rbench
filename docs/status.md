@@ -131,14 +131,14 @@ installs are in [baseline](../baseline/README.md), with what is still open for x
 - `rbench update` with a journal, resume and rollback: 29 of 29 checks on a real bench with two
   sites and one small trial app, covering refusal before any change, a normal update, a failure on
   the second site followed by `--resume`, a killed CLI followed by `--resume`, and automatic
-  rollback before any migration. One run. These sites had only Frappe and the trial app; the next entry covers a site with ERPNext,
+  rollback before any migration. One run each on Linux arm64 and x86-64. These sites had only Frappe and the trial app; the next entry covers a site with ERPNext,
   CRM and HRMS. Rollback
   returns code and config; it does not restore a migrated site's database, and a bench with a
   migrated site stays in maintenance mode until it is resumed or restored by hand. See
   [evidence/update-trial](../evidence/update-trial/README.md).
 - Update, a failed migration, rollback and restore on a site with ERPNext, CRM and HRMS: 21 of 21
   checks. Rollback returned five apps to their commits and named the backup; restoring it removed
-  the committed damage. One run, one site, little data. See
+  the committed damage. One run each on Linux arm64 and x86-64, one site, little data. See
   [evidence/update-trial-apps](../evidence/update-trial-apps/README.md).
 - Plain `rbench init PATH` works: Redis configs, Redis in the Procfile and the six-hourly backup job
   in the crontab were identical to stock Bench's in a side-by-side run. See

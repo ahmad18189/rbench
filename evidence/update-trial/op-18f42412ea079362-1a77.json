@@ -1,5 +1,5 @@
 {
- "operation_id": "op-18f1728e0a5a680b-2822",
+ "operation_id": "op-18f42412ea079362-1a77",
  "command": [
   "update"
  ],
@@ -21,8 +21,8 @@
    "name": "trialapp",
    "remote": "upstream",
    "branch": "main",
-   "from": "a590dd0d05a40893b8bf6f837407b2b4c2760c67",
-   "to": "68646f7f8ccb33328f9399d772a2a35441123e7a",
+   "from": "ab44d9ea885c062993d7ebcd61b45a26c62bb810",
+   "to": "8f76d4a3d5048ab6106b276c1b9a399e25f6473b",
    "method": "fast-forward"
   }
  ],
@@ -42,19 +42,19 @@
    "kind": "backup",
    "target": "one.localhost",
    "status": "done",
-   "detail": null
+   "detail": "one.localhost/private/backups/20261224_141335-one_localhost-database.sql.gz"
   },
   {
    "kind": "backup",
    "target": "two.localhost",
    "status": "done",
-   "detail": null
+   "detail": "two.localhost/private/backups/20261224_141336-two_localhost-database.sql.gz"
   },
   {
    "kind": "pull",
    "target": "trialapp",
    "status": "done",
-   "detail": "a590dd0d05 -> 68646f7f8c"
+   "detail": "ab44d9ea88 -> 8f76d4a3d5"
   },
   {
    "kind": "requirements",

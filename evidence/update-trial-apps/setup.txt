@@ -1,9 +1,9 @@
 Getting upstream
-$ git clone file:///benches/upd3/upstream.git --branch main --depth 1 --origin upstream
+$ git clone file:///benches/trialapps/work/upstream.git --branch main --depth 1 --origin upstream
 Cloning into 'upstream'...
-Ignoring dependencies of file:///benches/upd3/upstream.git. To install dependencies use --resolve-deps
+Ignoring dependencies of file:///benches/trialapps/work/upstream.git. To install dependencies use --resolve-deps
 Installing trialapp
-$ uv pip install --quiet -e /benches/shots/demo/apps/trialapp  --python /benches/shots/demo/env/bin/python
+$ uv pip install --quiet -e /benches/trialapps/b/apps/trialapp  --python /benches/trialapps/b/env/bin/python
 
 Installing trialapp...
 Updating Dashboard for trialapp

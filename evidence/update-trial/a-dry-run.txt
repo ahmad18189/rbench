@@ -1,9 +1,9 @@
 $ git fetch --depth=1 --no-tags upstream version-16  (frappe)
 $ git fetch --no-tags upstream main  (trialapp)
 
-Update op-18f17281e6682bcd-2617
+Update op-18f4240b59480a2a-15de
   frappe       up to date at e3c5247fff
-  trialapp     736596c27f -> a590dd0d05  (fast-forward from upstream/main)
+  trialapp     664eedd6db -> ab44d9ea88  (fast-forward from upstream/main)
   sites: one.localhost, two.localhost
    1. to do       maintenance-on  
    2. to do       backup          one.localhost

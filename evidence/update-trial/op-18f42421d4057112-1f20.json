@@ -1,9 +1,9 @@
 {
- "operation_id": "op-18f1729ac41f53c5-29dd",
+ "operation_id": "op-18f42421d4057112-1f20",
  "command": [
   "update"
  ],
- "state": "finished",
+ "state": "rolled_back",
  "prior_config": {
   "maintenance_mode": null,
   "pause_scheduler": null
@@ -21,8 +21,8 @@
    "name": "trialapp",
    "remote": "upstream",
    "branch": "main",
-   "from": "68646f7f8ccb33328f9399d772a2a35441123e7a",
-   "to": "80a1c29e3485f0002318dedb8a37508a40703b09",
+   "from": "e80c463049edc4c0984631c750f9968cf9f90bd6",
+   "to": "87267742c45fb9d60f2ab4b4d74db4197737635a",
    "method": "fast-forward"
   }
  ],
@@ -42,19 +42,19 @@
    "kind": "backup",
    "target": "one.localhost",
    "status": "done",
-   "detail": null
+   "detail": "one.localhost/private/backups/20261224_141439-one_localhost-database.sql.gz"
   },
   {
    "kind": "backup",
    "target": "two.localhost",
    "status": "done",
-   "detail": null
+   "detail": "two.localhost/private/backups/20261224_141440-two_localhost-database.sql.gz"
   },
   {
    "kind": "pull",
    "target": "trialapp",
    "status": "done",
-   "detail": "68646f7f8c -> 80a1c29e34"
+   "detail": "e80c463049 -> 87267742c4"
   },
   {
    "kind": "requirements",
@@ -65,37 +65,37 @@
   {
    "kind": "requirements",
    "target": "trialapp",
-   "status": "done",
-   "detail": null
+   "status": "failed",
+   "detail": "uv pip install --quiet -e /benches/updt/b/apps/trialapp --python /benches/updt/b/env/bin/python exited with exit status: 1"
   },
   {
    "kind": "migrate",
    "target": "one.localhost",
-   "status": "done",
+   "status": "pending",
    "detail": null
   },
   {
    "kind": "migrate",
    "target": "two.localhost",
-   "status": "done",
+   "status": "pending",
    "detail": null
   },
   {
    "kind": "build",
    "target": null,
-   "status": "done",
+   "status": "pending",
    "detail": null
   },
   {
    "kind": "reload",
    "target": null,
-   "status": "done",
-   "detail": "no running processes to reload"
+   "status": "pending",
+   "detail": null
   },
   {
    "kind": "maintenance-off",
    "target": null,
-   "status": "done",
+   "status": "pending",
    "detail": null
   }
  ]

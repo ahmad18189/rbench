@@ -145,6 +145,16 @@ fn file_name(path: &Path) -> String {
         .unwrap_or_default()
 }
 
+/// Folder `git clone` makes for a repository on this machine: the last part of
+/// its path without `/.git` or `.git`.
+fn clone_folder(repository: &Path) -> String {
+    let name = file_name(repository);
+    if name == ".git" {
+        return repository.parent().map(clone_folder).unwrap_or(name);
+    }
+    name.strip_suffix(".git").unwrap_or(&name).to_owned()
+}
+
 impl AppRef {
     /// Understand a source the way `AppMeta.setup_details` does. `bench` is the
     /// bench the app is going into, or the current folder when there is none yet.
@@ -175,10 +185,10 @@ impl AppRef {
         if in_bench.exists() {
             app.origin = Origin::InBench;
             app.mount_path = in_bench;
-            app.details_from_disk(branch)?;
+            app.details_from_disk(bench, branch)?;
         } else if app.mount_path.exists() {
             app.origin = Origin::OnDisk;
-            app.details_from_disk(branch)?;
+            app.details_from_disk(bench, branch)?;
         } else if is_file_url(name) {
             // The reference goes on to look the URL up on GitHub as if it were an app's name.
             return Err(OpError::Failed(format!(
@@ -201,14 +211,19 @@ impl AppRef {
     }
 
     /// `_setup_details_from_mounted_disk` (`bench/app.py:117-129`).
-    fn details_from_disk(&mut self, branch: Option<&str>) -> Result<(), OpError> {
+    fn details_from_disk(&mut self, bench: &Path, branch: Option<&str>) -> Result<(), OpError> {
         if !is_git_repo(&self.mount_path) {
             return Err(OpError::Failed(format!(
                 "{} is not a git repository.",
                 self.mount_path.display()
             )));
         }
-        self.app_name = file_name(&self.mount_path);
+        let in_apps = self.mount_path.parent() == Some(bench.join("apps").as_path());
+        self.app_name = if in_apps {
+            file_name(&self.mount_path)
+        } else {
+            clone_folder(&self.mount_path)
+        };
         let remotes = capture(
             &self.mount_path,
             "git",
@@ -222,10 +237,11 @@ impl AppRef {
             .map(|(_, url)| url.trim().to_owned());
         match first {
             Some(url) => {
-                // A remote the reference cannot split stops it with a traceback; the
-                // folder name is enough to go on.
-                (self.org, self.repo) =
-                    parse_git_url(&url).unwrap_or_else(|| (String::new(), self.app_name.clone()));
+                // A remote the reference cannot split stops it with a traceback, and one
+                // ending in `/.` names nothing; the folder name is enough to go on.
+                (self.org, self.repo) = parse_git_url(&url)
+                    .filter(|(_, repo)| !repo.is_empty())
+                    .unwrap_or_else(|| (String::new(), self.app_name.clone()));
                 if branch.is_none() {
                     self.tag = capture(
                         &self.mount_path,
@@ -583,7 +599,11 @@ fn fetch(bench: &Path, app: &AppRef, soft_link: bool) -> Result<(), OpError> {
     println!("Getting {}", app.repo);
     if soft_link {
         let target = app.mount_path.to_string_lossy().into_owned();
-        return ops::exec(&apps_dir, "ln", &["-s", &target]).map_err(OpError::Failed);
+        let mut args = vec!["-s", target.as_str()];
+        if file_name(&app.mount_path) != app.app_name {
+            args.push(&app.app_name);
+        }
+        return ops::exec(&apps_dir, "ln", &args).map_err(OpError::Failed);
     }
     let url = app.url();
     let mut args = vec!["clone", url.as_str()];
@@ -1329,6 +1349,51 @@ mod tests {
         bench.write("outside/not_git/readme", "");
         let not_git = bench.path("outside/not_git").to_string_lossy().into_owned();
         assert!(AppRef::resolve(&bench.root, &not_git, None, false).is_err());
+    }
+
+    #[test]
+    fn a_source_folder_ending_in_git_is_found_where_it_was_put() {
+        let bench = TempBench::new();
+        let _ = fs::create_dir_all(bench.path("apps"));
+        repo(&bench, "outside/widgets", "");
+        let outside = bench.path("outside");
+        // `clone --bare .` leaves a remote whose URL ends in `/.`, which names nothing.
+        git(
+            &bench.path("outside/widgets"),
+            &["clone", "-q", "--bare", ".", "../upstream.git"],
+        );
+        let bare = outside.join("upstream.git").display().to_string();
+        for source in [format!("file://{bare}"), bare] {
+            let app = AppRef::resolve(&bench.root, &source, Some("trunk"), false).unwrap();
+            assert_eq!(
+                (app.app_name.as_str(), app.repo.as_str()),
+                ("upstream", "upstream")
+            );
+            fetch(&bench.root, &app, false).unwrap();
+            assert!(bench.path("apps/upstream/widgets/hooks.py").is_file());
+            fs::remove_dir_all(bench.path("apps/upstream")).unwrap();
+        }
+
+        git(&outside, &["clone", "-q", "widgets", "gadgets.git"]);
+        let checkout = format!("file://{}", outside.join("gadgets.git").display());
+        let app = AppRef::resolve(&bench.root, &checkout, None, false).unwrap();
+        for soft_link in [false, true] {
+            fetch(&bench.root, &app, soft_link).unwrap();
+            let there = bench.path("apps").join(&app.app_name);
+            assert!(there.join("widgets/hooks.py").is_file());
+            assert_eq!(there.is_symlink(), soft_link);
+            if !soft_link {
+                fs::remove_dir_all(&there).unwrap();
+            }
+        }
+
+        // A folder already in the bench is not cloned, so it keeps its name.
+        repo(&bench, "apps/odd.git", "");
+        let app = AppRef::resolve(&bench.root, "odd.git", None, false).unwrap();
+        assert_eq!(
+            (app.origin, app.app_name.as_str()),
+            (Origin::InBench, "odd.git")
+        );
     }
 
     #[test]

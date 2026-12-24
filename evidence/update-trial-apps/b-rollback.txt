@@ -1,33 +1,33 @@
 
-Update op-18f178691e4f6f55-68ca
+Update op-18f42475a9c067e3-4fba
   frappe       up to date at e3c5247fff
-  trialapp     2bef36edbd -> eacc062da9  (reset from upstream/main)
+  hrms         up to date at 5853ecbd95
+  trialapp     dc174f6fed -> 3f31e53994  (reset from upstream/main)
   erpnext      up to date at 316a03a7b6
   crm          up to date at 77a694a4e0
-  hrms         up to date at 5853ecbd95
-  sites: demo.localhost
+  sites: baseline-trial.localhost
    1. done        maintenance-on  
-   2. done        backup          demo.localhost  [demo.localhost/private/backups/20261215_212520-demo_localhost-database.sql.gz]
-   3. done        pull            trialapp  [2bef36edbd -> eacc062da9]
+   2. done        backup          baseline-trial.localhost  [baseline-trial.localhost/private/backups/20261224_142039-baseline-trial_localhost-database.sql.gz]
+   3. done        pull            trialapp  [dc174f6fed -> 3f31e53994]
    4. done        requirements    frappe
-   5. done        requirements    trialapp
-   6. done        requirements    erpnext
-   7. done        requirements    crm
-   8. done        requirements    hrms
-   9. FAILED      migrate         demo.localhost  [bench --site demo.localhost migrate ended with exit status: 1]
+   5. done        requirements    hrms
+   6. done        requirements    trialapp
+   7. done        requirements    erpnext
+   8. done        requirements    crm
+   9. FAILED      migrate         baseline-trial.localhost  [bench --site baseline-trial.localhost migrate ended with exit status: 1]
   10. to do       reload          
   11. to do       maintenance-off 
 
-Rolling back update op-18f178691e4f6f55-68ca.
-$ git reset --hard 2bef36edbdb458eb19d354a32f4e41d625bdb57a
-HEAD is now at 2bef36e v2_1797349959
-$ uv pip install --quiet -e /benches/shots/demo/apps/trialapp --python /benches/shots/demo/env/bin/python
+Rolling back update op-18f42475a9c067e3-4fba.
+$ git reset --hard dc174f6fedae5e9de85ca6868134ff27394b500d
+HEAD is now at dc174f6 v2_1798102161
+$ uv pip install --quiet -e /benches/trialapps/b/apps/trialapp --python /benches/trialapps/b/env/bin/python
 
-These sites were migrated and their databases were NOT rolled back: demo.localhost
+These sites were migrated and their databases were NOT rolled back: baseline-trial.localhost
 The old code may not work with the new schema, so the bench stays in maintenance mode.
 Restore each from the backup taken at the start of this update:
-  rbench --site demo.localhost restore demo.localhost/private/backups/20261215_212520-demo_localhost-database.sql.gz
+  rbench --site baseline-trial.localhost restore baseline-trial.localhost/private/backups/20261224_142039-baseline-trial_localhost-database.sql.gz
 then switch maintenance off with:  rbench set-config -g maintenance_mode 0
 
-Update op-18f178691e4f6f55-68ca rolled back.
+Update op-18f42475a9c067e3-4fba rolled back.
 exit=0

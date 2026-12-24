@@ -1,12 +1,12 @@
 
-Update op-18f1728e0a5a680b-2822
+Update op-18f42412ea079362-1a77
   frappe       up to date at e3c5247fff
-  trialapp     a590dd0d05 -> 68646f7f8c  (fast-forward from upstream/main)
+  trialapp     ab44d9ea88 -> 8f76d4a3d5  (fast-forward from upstream/main)
   sites: one.localhost, two.localhost
    1. done        maintenance-on  
-   2. done        backup          one.localhost
-   3. done        backup          two.localhost
-   4. done        pull            trialapp  [a590dd0d05 -> 68646f7f8c]
+   2. done        backup          one.localhost  [one.localhost/private/backups/20261224_141335-one_localhost-database.sql.gz]
+   3. done        backup          two.localhost  [two.localhost/private/backups/20261224_141336-two_localhost-database.sql.gz]
+   4. done        pull            trialapp  [ab44d9ea88 -> 8f76d4a3d5]
    5. done        requirements    frappe
    6. done        requirements    trialapp
    7. done        migrate         one.localhost
@@ -15,14 +15,14 @@ Update op-18f1728e0a5a680b-2822
   10. to do       reload          
   11. to do       maintenance-off 
 
-Resuming update op-18f1728e0a5a680b-2822.
+Resuming update op-18f42412ea079362-1a77.
 
 [8/11] migrate two.localhost
 $ bench --site two.localhost migrate
 Migrating two.localhost
 Updating DocTypes for frappe        : [                                        ] 0%Updating DocTypes for frappe        : [                                        ] 0%Updating DocTypes for frappe        : [                                        ] 0%Updating DocTypes for frappe        : [                                        ] 0%Updating DocTypes for frappe        : [                                        ] 1%Updating DocTypes for frappe        : [                                        ] 1%Updating DocTypes for frappe        : [                                        ] 1%Updating DocTypes for frappe        : [                                        ] 1%Updating DocTypes for frappe        : [                                        ] 2%Updating DocTypes for frappe        : [                                        ] 2%Updating DocTypes for frappe        : [=                                       ] 2%Updating DocTypes for frappe        : [=                                       ] 2%Updating DocTypes for frappe        : [=                                       ] 3%Updating DocTypes for frappe        : [=                                       ] 3%Updating DocTypes for frappe        : [=                                       ] 3%Updating DocTypes for frappe        : [=                                       ] 3%Updating DocTypes for frappe        : [=                                       ] 4%Updating DocTypes for frappe        : [=                                       ] 4%Updating DocTypes for frappe        : [=                                       ] 4%Updating DocTypes for frappe        : [=                                       ] 4%Updating DocTypes for frappe        : [=                                       ] 4%Updating DocTypes for frappe        : [==                                      ] 5%Updating DocTypes for frappe        : [==                                      ] 5%Updating DocTypes for frappe        : [==                                      ] 5%Updating DocTypes for frappe        : [==                                      ] 5%Updating DocTypes for frappe        : [==                                      ] 6%Updating DocTypes for frappe        : [==                                      ] 6%Updating DocTypes for frappe        : [==                                      ] 6%Updating DocTypes for frappe        : [==                                      ] 6%Updating DocTypes for frappe        : [==                                      ] 7%Updating DocTypes for frappe        : [==                                      ] 7%Updating DocTypes for frappe        : [===                                     ] 7%Updating DocTypes for frappe        : [===                                     ] 7%Updating DocTypes for frappe        : [===                                     ] 8%Updating DocTypes for frappe        : [===                                     ] 8%Updating DocTypes for frappe        : [===                                     ] 8%Updating DocTypes for frappe        : [===                                     ] 8%Updating DocTypes for frappe        : [===                                     ] 8%Updating DocTypes for frappe        : [===                                     ] 9%Updating DocTypes for frappe        : [===                                     ] 9%Updating DocTypes for frappe        : [===                                     ] 9%Updating DocTypes for frappe        : [===                                     ] 9%Updating DocTypes for frappe        : [====                                    ] 10%Updating DocTypes for frappe        : [====                                    ] 10%Updating DocTypes for frappe        : [====                                    ] 10%Updating DocTypes for frappe        : [====                                    ] 10%Updating DocTypes for frappe        : [====                                    ] 11%Updating DocTypes for frappe        : [====                                    ] 11%Updating DocTypes for frappe        : [====                                    ] 11%Updating DocTypes for frappe        : [====                                    ] 11%Updating DocTypes for frappe        : [====                                    ] 12%Updating DocTypes for frappe        : [====                                    ] 12%Updating DocTypes for frappe        : [=====                                   ] 12%Updating DocTypes for frappe        : [=====                                   ] 12%Updating DocTypes for frappe        : [=====                                   ] 12%Updating DocTypes for frappe        : [=====                                   ] 13%Updating DocTypes for frappe        : [=====                                   ] 13%Updating DocTypes for frappe        : [=====                                   ] 13%Updating DocTypes for frappe        : [=====                                   ] 13%Updating DocTypes for frappe        : [=====                                   ] 14%Updating DocTypes for frappe        : [=====                                   ] 14%Updating DocTypes for frappe        : [=====                                   ] 14%Updating DocTypes for frappe        : [=====                                   ] 14%Updating DocTypes for frappe        : [======                                  ] 15%Updating DocTypes for frappe        : [======                                  ] 15%Updating DocTypes for frappe        : [======                                  ] 15%Updating DocTypes for frappe        : [======                                  ] 15%Updating DocTypes for frappe        : [======                                  ] 16%Updating DocTypes for frappe        : [======                                  ] 16%Updating DocTypes for frappe        : [======                                  ] 16%Updating DocTypes for frappe        : [======                                  ] 16%Updating DocTypes for frappe        : [======                                  ] 16%Updating DocTypes for frappe        : [======                                  ] 17%Updating DocTypes for frappe        : [======                                  ] 17%Updating DocTypes for frappe        : [=======                                 ] 17%Updating DocTypes for frappe        : [=======                                 ] 17%Updating DocTypes for frappe        : [=======                                 ] 18%Updating DocTypes for frappe        : [=======                                 ] 18%Updating DocTypes for frappe        : [=======                                 ] 18%Updating DocTypes for frappe        : [=======                                 ] 18%Updating DocTypes for frappe        : [=======                                 ] 19%Updating DocTypes for frappe        : [=======                                 ] 19%Updating DocTypes for frappe        : [=======                                 ] 19%Updating DocTypes for frappe        : [=======                                 ] 19%Updating DocTypes for frappe        : [========                                ] 20%Updating DocTypes for frappe        : [========                                ] 20%Updating DocTypes for frappe        : [========                                ] 20%Updating DocTypes for frappe        : [========                                ] 20%Updating DocTypes for frappe        : [========                                ] 20%Updating DocTypes for frappe        : [========                                ] 21%Updating DocTypes for frappe        : [========                                ] 21%Updating DocTypes for frappe        : [========                                ] 21%Updating DocTypes for frappe        : [========                                ] 21%Updating DocTypes for frappe        : [========                                ] 22%Updating DocTypes for frappe        : [========                                ] 22%Updating DocTypes for frappe        : [=========                               ] 22%Updating DocTypes for frappe        : [=========                               ] 22%Updating DocTypes for frappe        : [=========                               ] 23%Updating DocTypes for frappe        : [=========                               ] 23%Updating DocTypes for frappe        : [=========                               ] 23%Updating DocTypes for frappe        : [=========                               ] 23%Updating DocTypes for frappe        : [=========                               ] 24%Updating DocTypes for frappe        : [=========                               ] 24%Updating DocTypes for frappe        : [=========                               ] 24%Updating DocTypes for frappe        : [=========                               ] 24%Updating DocTypes for frappe        : [==========                              ] 25%Updating DocTypes for frappe        : [==========                              ] 25%Updating DocTypes for frappe        : [==========                              ] 25%Updating DocTypes for frappe        : [==========                              ] 25%Updating DocTypes for frappe        : [==========                              ] 25%Updating DocTypes for frappe        : [==========                              ] 26%Updating DocTypes for frappe        : [==========                              ] 26%Updating DocTypes for frappe        : [==========                              ] 26%Updating DocTypes for frappe        : [==========                              ] 26%Updating DocTypes for frappe        : [==========                              ] 27%Updating DocTypes for frappe        : [==========                              ] 27%Updating DocTypes for frappe        : [===========                             ] 27%Updating DocTypes for frappe        : [===========                             ] 27%Updating DocTypes for frappe        : [===========                             ] 28%Updating DocTypes for frappe        : [===========                             ] 28%Updating DocTypes for frappe        : [===========                             ] 28%Updating DocTypes for frappe        : [===========                             ] 28%Updating DocTypes for frappe        : [===========                             ] 29%Updating DocTypes for frappe        : [===========                             ] 29%Updating DocTypes for frappe        : [===========                             ] 29%Updating DocTypes for frappe        : [===========                             ] 29%Updating DocTypes for frappe        : [===========                             ] 29%Updating DocTypes for frappe        : [============                            ] 30%Updating DocTypes for frappe        : [============                            ] 30%Updating DocTypes for frappe        : [============                            ] 30%Updating DocTypes for frappe        : [============                            ] 30%Updating DocTypes for frappe        : [============                            ] 31%Updating DocTypes for frappe        : [============                            ] 31%Updating DocTypes for frappe        : [============                            ] 31%Updating DocTypes for frappe        : [============                            ] 31%Updating DocTypes for frappe        : [============                            ] 32%Updating DocTypes for frappe        : [============                            ] 32%Updating DocTypes for frappe        : [=============                           ] 32%Updating DocTypes for frappe        : [=============                           ] 32%Updating DocTypes for frappe        : [=============                           ] 33%Updating DocTypes for frappe        : [=============                           ] 33%Updating DocTypes for frappe        : [=============                           ] 33%Updating DocTypes for frappe        : [=============                           ] 33%Updating DocTypes for frappe        : [=============                           ] 33%Updating DocTypes for frappe        : [=============                           ] 34%Updating DocTypes for frappe        : [=============                           ] 34%Updating DocTypes for frappe        : [=============                           ] 34%Updating DocTypes for frappe        : [=============                           ] 34%Updating DocTypes for frappe        : [==============                          ] 35%Updating DocTypes for frappe        : [==============                          ] 35%Updating DocTypes for frappe        : [==============                          ] 35%Updating DocTypes for frappe        : [==============                          ] 35%Updating DocTypes for frappe        : [==============                          ] 36%Updating DocTypes for frappe        : [==============                          ] 36%Updating DocTypes for frappe        : [==============                          ] 36%Updating DocTypes for frappe        : [==============                          ] 36%Updating DocTypes for frappe        : [==============                          ] 37%Updating DocTypes for frappe        : [==============                          ] 37%Updating DocTypes for frappe        : [===============                         ] 37%Updating DocTypes for frappe        : [===============                         ] 37%Updating DocTypes for frappe        : [===============                         ] 37%Updating DocTypes for frappe        : [===============                         ] 38%Updating DocTypes for frappe        : [===============                         ] 38%Updating DocTypes for frappe        : [===============                         ] 38%Updating DocTypes for frappe        : [===============                         ] 38%Updating DocTypes for frappe        : [===============                         ] 39%Updating DocTypes for frappe        : [===============                         ] 39%Updating DocTypes for frappe        : [===============                         ] 39%Updating DocTypes for frappe        : [===============                         ] 39%Updating DocTypes for frappe        : [================                        ] 40%Updating DocTypes for frappe        : [================                        ] 40%Updating DocTypes for frappe        : [================                        ] 40%Updating DocTypes for frappe        : [================                        ] 40%Updating DocTypes for frappe        : [================                        ] 41%Updating DocTypes for frappe        : [================                        ] 41%Updating DocTypes for frappe        : [================                        ] 41%Updating DocTypes for frappe        : [================                        ] 41%Updating DocTypes for frappe        : [================                        ] 41%Updating DocTypes for frappe        : [================                        ] 42%Updating DocTypes for frappe        : [================                        ] 42%Updating DocTypes for frappe        : [=================                       ] 42%Updating DocTypes for frappe        : [=================                       ] 42%Updating DocTypes for frappe        : [=================                       ] 43%Updating DocTypes for frappe        : [=================                       ] 43%Updating DocTypes for frappe        : [=================                       ] 43%Updating DocTypes for frappe        : [=================                       ] 43%Updating DocTypes for frappe        : [=================                       ] 44%Updating DocTypes for frappe        : [=================                       ] 44%Updating DocTypes for frappe        : [=================                       ] 44%Updating DocTypes for frappe        : [=================                       ] 44%Updating DocTypes for frappe        : [==================                      ] 45%Updating DocTypes for frappe        : [==================                      ] 45%Updating DocTypes for frappe        : [==================                      ] 45%Updating DocTypes for frappe        : [==================                      ] 45%Updating DocTypes for frappe        : [==================                      ] 45%Updating DocTypes for frappe        : [==================                      ] 46%Updating DocTypes for frappe        : [==================                      ] 46%Updating DocTypes for frappe        : [==================                      ] 46%Updating DocTypes for frappe        : [==================                      ] 46%Updating DocTypes for frappe        : [==================                      ] 47%Updating DocTypes for frappe        : [==================                      ] 47%Updating DocTypes for frappe        : [===================                     ] 47%Updating DocTypes for frappe        : [===================                     ] 47%Updating DocTypes for frappe        : [===================                     ] 48%Updating DocTypes for frappe        : [===================                     ] 48%Updating DocTypes for frappe        : [===================                     ] 48%Updating DocTypes for frappe        : [===================                     ] 48%Updating DocTypes for frappe        : [===================                     ] 49%Updating DocTypes for frappe        : [===================                     ] 49%Updating DocTypes for frappe        : [===================                     ] 49%Updating DocTypes for frappe        : [===================                     ] 49%Updating DocTypes for frappe        : [====================                    ] 50%Updating DocTypes for frappe        : [====================                    ] 50%Updating DocTypes for frappe        : [====================                    ] 50%Updating DocTypes for frappe        : [====================                    ] 50%Updating DocTypes for frappe        : [====================                    ] 50%Updating DocTypes for frappe        : [====================                    ] 51%Updating DocTypes for frappe        : [====================                    ] 51%Updating DocTypes for frappe        : [====================                    ] 51%Updating DocTypes for frappe        : [====================                    ] 51%Updating DocTypes for frappe        : [====================                    ] 52%Updating DocTypes for frappe        : [====================                    ] 52%Updating DocTypes for frappe        : [=====================                   ] 52%Updating DocTypes for frappe        : [=====================                   ] 52%Updating DocTypes for frappe        : [=====================                   ] 53%Updating DocTypes for frappe        : [=====================                   ] 53%Updating DocTypes for frappe        : [=====================                   ] 53%Updating DocTypes for frappe        : [=====================                   ] 53%Updating DocTypes for frappe        : [=====================                   ] 54%Updating DocTypes for frappe        : [=====================                   ] 54%Updating DocTypes for frappe        : [=====================                   ] 54%Updating DocTypes for frappe        : [=====================                   ] 54%Updating DocTypes for frappe        : [=====================                   ] 54%Updating DocTypes for frappe        : [======================                  ] 55%Updating DocTypes for frappe        : [======================                  ] 55%Updating DocTypes for frappe        : [======================                  ] 55%Updating DocTypes for frappe        : [======================                  ] 55%Updating DocTypes for frappe        : [======================                  ] 56%Updating DocTypes for frappe        : [======================                  ] 56%Updating DocTypes for frappe        : [======================                  ] 56%Updating DocTypes for frappe        : [======================                  ] 56%Updating DocTypes for frappe        : [======================                  ] 57%Updating DocTypes for frappe        : [======================                  ] 57%Updating DocTypes for frappe        : [=======================                 ] 57%Updating DocTypes for frappe        : [=======================                 ] 57%Updating DocTypes for frappe        : [=======================                 ] 58%Updating DocTypes for frappe        : [=======================                 ] 58%Updating DocTypes for frappe        : [=======================                 ] 58%Updating DocTypes for frappe        : [=======================                 ] 58%Updating DocTypes for frappe        : [=======================                 ] 58%Updating DocTypes for frappe        : [=======================                 ] 59%Updating DocTypes for frappe        : [=======================                 ] 59%Updating DocTypes for frappe        : [=======================                 ] 59%Updating DocTypes for frappe        : [=======================                 ] 59%Updating DocTypes for frappe        : [========================                ] 60%Updating DocTypes for frappe        : [========================                ] 60%Updating DocTypes for frappe        : [========================                ] 60%Updating DocTypes for frappe        : [========================                ] 60%Updating DocTypes for frappe        : [========================                ] 61%Updating DocTypes for frappe        : [========================                ] 61%Updating DocTypes for frappe        : [========================                ] 61%Updating DocTypes for frappe        : [========================                ] 61%Updating DocTypes for frappe        : [========================                ] 62%Updating DocTypes for frappe        : [========================                ] 62%Updating DocTypes for frappe        : [=========================               ] 62%Updating DocTypes for frappe        : [=========================               ] 62%Updating DocTypes for frappe        : [=========================               ] 62%Updating DocTypes for frappe        : [=========================               ] 63%Updating DocTypes for frappe        : [=========================               ] 63%Updating DocTypes for frappe        : [=========================               ] 63%Updating DocTypes for frappe        : [=========================               ] 63%Updating DocTypes for frappe        : [=========================               ] 64%Updating DocTypes for frappe        : [=========================               ] 64%Updating DocTypes for frappe        : [=========================               ] 64%Updating DocTypes for frappe        : [=========================               ] 64%Updating DocTypes for frappe        : [==========================              ] 65%Updating DocTypes for frappe        : [==========================              ] 65%Updating DocTypes for frappe        : [==========================              ] 65%Updating DocTypes for frappe        : [==========================              ] 65%Updating DocTypes for frappe        : [==========================              ] 66%Updating DocTypes for frappe        : [==========================              ] 66%Updating DocTypes for frappe        : [==========================              ] 66%Updating DocTypes for frappe        : [==========================              ] 66%Updating DocTypes for frappe        : [==========================              ] 66%Updating DocTypes for frappe        : [==========================              ] 67%Updating DocTypes for frappe        : [==========================              ] 67%Updating DocTypes for frappe        : [===========================             ] 67%Updating DocTypes for frappe        : [===========================             ] 67%Updating DocTypes for frappe        : [===========================             ] 68%Updating DocTypes for frappe        : [===========================             ] 68%Updating DocTypes for frappe        : [===========================             ] 68%Updating DocTypes for frappe        : [===========================             ] 68%Updating DocTypes for frappe        : [===========================             ] 69%Updating DocTypes for frappe        : [===========================             ] 69%Updating DocTypes for frappe        : [===========================             ] 69%Updating DocTypes for frappe        : [===========================             ] 69%Updating DocTypes for frappe        : [============================            ] 70%Updating DocTypes for frappe        : [============================            ] 70%Updating DocTypes for frappe        : [============================            ] 70%Updating DocTypes for frappe        : [============================            ] 70%Updating DocTypes for frappe        : [============================            ] 70%Updating DocTypes for frappe        : [============================            ] 71%Updating DocTypes for frappe        : [============================            ] 71%Updating DocTypes for frappe        : [============================            ] 71%Updating DocTypes for frappe        : [============================            ] 71%Updating DocTypes for frappe        : [============================            ] 72%Updating DocTypes for frappe        : [============================            ] 72%Updating DocTypes for frappe        : [=============================           ] 72%Updating DocTypes for frappe        : [=============================           ] 72%Updating DocTypes for frappe        : [=============================           ] 73%Updating DocTypes for frappe        : [=============================           ] 73%Updating DocTypes for frappe        : [=============================           ] 73%Updating DocTypes for frappe        : [=============================           ] 73%Updating DocTypes for frappe        : [=============================           ] 74%Updating DocTypes for frappe        : [=============================           ] 74%Updating DocTypes for frappe        : [=============================           ] 74%Updating DocTypes for frappe        : [=============================           ] 74%Updating DocTypes for frappe        : [==============================          ] 75%Updating DocTypes for frappe        : [==============================          ] 75%Updating DocTypes for frappe        : [==============================          ] 75%Updating DocTypes for frappe        : [==============================          ] 75%Updating DocTypes for frappe        : [==============================          ] 75%Updating DocTypes for frappe        : [==============================          ] 76%Updating DocTypes for frappe        : [==============================          ] 76%Updating DocTypes for frappe        : [==============================          ] 76%Updating DocTypes for frappe        : [==============================          ] 76%Updating DocTypes for frappe        : [==============================          ] 77%Updating DocTypes for frappe        : [==============================          ] 77%Updating DocTypes for frappe        : [===============================         ] 77%Updating DocTypes for frappe        : [===============================         ] 77%Updating DocTypes for frappe        : [===============================         ] 78%Updating DocTypes for frappe        : [===============================         ] 78%Updating DocTypes for frappe        : [===============================         ] 78%Updating DocTypes for frappe        : [===============================         ] 78%Updating DocTypes for frappe        : [===============================         ] 79%Updating DocTypes for frappe        : [===============================         ] 79%Updating DocTypes for frappe        : [===============================         ] 79%Updating DocTypes for frappe        : [===============================         ] 79%Updating DocTypes for frappe        : [===============================         ] 79%Updating DocTypes for frappe        : [================================        ] 80%Updating DocTypes for frappe        : [================================        ] 80%Updating DocTypes for frappe        : [================================        ] 80%Updating DocTypes for frappe        : [================================        ] 80%Updating DocTypes for frappe        : [================================        ] 81%Updating DocTypes for frappe        : [================================        ] 81%Updating DocTypes for frappe        : [================================        ] 81%Updating DocTypes for frappe        : [================================        ] 81%Updating DocTypes for frappe        : [================================        ] 82%Updating DocTypes for frappe        : [================================        ] 82%Updating DocTypes for frappe        : [=================================       ] 82%Updating DocTypes for frappe        : [=================================       ] 82%Updating DocTypes for frappe        : [=================================       ] 83%Updating DocTypes for frappe        : [=================================       ] 83%Updating DocTypes for frappe        : [=================================       ] 83%Updating DocTypes for frappe        : [=================================       ] 83%Updating DocTypes for frappe        : [=================================       ] 83%Updating DocTypes for frappe        : [=================================       ] 84%Updating DocTypes for frappe        : [=================================       ] 84%Updating DocTypes for frappe        : [=================================       ] 84%Updating DocTypes for frappe        : [=================================       ] 84%Updating DocTypes for frappe        : [==================================      ] 85%Updating DocTypes for frappe        : [==================================      ] 85%Updating DocTypes for frappe        : [==================================      ] 85%Updating DocTypes for frappe        : [==================================      ] 85%Updating DocTypes for frappe        : [==================================      ] 86%Updating DocTypes for frappe        : [==================================      ] 86%Updating DocTypes for frappe        : [==================================      ] 86%Updating DocTypes for frappe        : [==================================      ] 86%Updating DocTypes for frappe        : [==================================      ] 87%Updating DocTypes for frappe        : [==================================      ] 87%Updating DocTypes for frappe        : [===================================     ] 87%Updating DocTypes for frappe        : [===================================     ] 87%Updating DocTypes for frappe        : [===================================     ] 87%Updating DocTypes for frappe        : [===================================     ] 88%Updating DocTypes for frappe        : [===================================     ] 88%Updating DocTypes for frappe        : [===================================     ] 88%Updating DocTypes for frappe        : [===================================     ] 88%Updating DocTypes for frappe        : [===================================     ] 89%Updating DocTypes for frappe        : [===================================     ] 89%Updating DocTypes for frappe        : [===================================     ] 89%Updating DocTypes for frappe        : [===================================     ] 89%Updating DocTypes for frappe        : [====================================    ] 90%Updating DocTypes for frappe        : [====================================    ] 90%Updating DocTypes for frappe        : [====================================    ] 90%Updating DocTypes for frappe        : [====================================    ] 90%Updating DocTypes for frappe        : [====================================    ] 91%Updating DocTypes for frappe        : [====================================    ] 91%Updating DocTypes for frappe        : [====================================    ] 91%Updating DocTypes for frappe        : [====================================    ] 91%Updating DocTypes for frappe        : [====================================    ] 91%Updating DocTypes for frappe        : [====================================    ] 92%Updating DocTypes for frappe        : [====================================    ] 92%Updating DocTypes for frappe        : [=====================================   ] 92%Updating DocTypes for frappe        : [=====================================   ] 92%Updating DocTypes for frappe        : [=====================================   ] 93%Updating DocTypes for frappe        : [=====================================   ] 93%Updating DocTypes for frappe        : [=====================================   ] 93%Updating DocTypes for frappe        : [=====================================   ] 93%Updating DocTypes for frappe        : [=====================================   ] 94%Updating DocTypes for frappe        : [=====================================   ] 94%Updating DocTypes for frappe        : [=====================================   ] 94%Updating DocTypes for frappe        : [=====================================   ] 94%Updating DocTypes for frappe        : [======================================  ] 95%Updating DocTypes for frappe        : [======================================  ] 95%Updating DocTypes for frappe        : [======================================  ] 95%Updating DocTypes for frappe        : [======================================  ] 95%Updating DocTypes for frappe        : [======================================  ] 95%Updating DocTypes for frappe        : [======================================  ] 96%Updating DocTypes for frappe        : [======================================  ] 96%Updating DocTypes for frappe        : [======================================  ] 96%Updating DocTypes for frappe        : [======================================  ] 96%Updating DocTypes for frappe        : [======================================  ] 97%Updating DocTypes for frappe        : [======================================  ] 97%Updating DocTypes for frappe        : [======================================= ] 97%Updating DocTypes for frappe        : [======================================= ] 97%Updating DocTypes for frappe        : [======================================= ] 98%Updating DocTypes for frappe        : [======================================= ] 98%Updating DocTypes for frappe        : [======================================= ] 98%Updating DocTypes for frappe        : [======================================= ] 98%Updating DocTypes for frappe        : [======================================= ] 99%Updating DocTypes for frappe        : [======================================= ] 99%Updating DocTypes for frappe        : [======================================= ] 99%Updating DocTypes for frappe        : [======================================= ] 99%Updating DocTypes for frappe        : [========================================] 100%
 Executing trialapp.patches.v3 in two.localhost (upd_two)
-Success: Done in 0.09s
+Success: Done in 0.106s
 Syncing jobs...
 Syncing fixtures...
 Syncing dashboards...
@@ -53,8 +53,8 @@ Queued rebuilding of search index for two.localhost
 
 [9/11] build
 $ bench build
-Assets for Commit e3c5247fffaa20697c84d6acbda7e3d493c01d21 don't exist
-Linking /benches/upd/b/apps/frappe/frappe/public to ./assets/frappe             Linking /benches/upd/b/apps/frappe/node_modules to ./assets/frappe/node_modules ✔ Application Assets Linked                                            
+Assets for Release v16.66.0 don't exist
+Linking /benches/updt/b/apps/frappe/frappe/public to ./assets/frappe            Linking /benches/updt/b/apps/frappe/node_modules to ./assets/frappe/node_modules✔ Application Assets Linked                                            
 
 
 yarn run v1.22.22
@@ -74,19 +74,19 @@ frappe/dist/js/
 ├─ controls.bundle.S54KLMEK.js                              950.63 Kb
 ├─ data_import_tools.bundle.XNGPTDFG.js                     160.32 Kb
 ├─ data_import_wizard.bundle.SSMDVHOA.js                    27.79 Kb
-├─ desk.bundle.FMG375XD.js                                  1442.57 Kb
+├─ desk.bundle.B5XSYGYD.js                                  1442.57 Kb
 ├─ desk_charts.bundle.K5COHR5S.js                           2.18 Kb
-├─ desktop_icons.bundle.KAQWC52D.js                         19.31 Kb
+├─ desktop_icons.bundle.DASHRTTV.js                         19.31 Kb
 ├─ dialog.bundle.UAPB5VUQ.js                                66.14 Kb
 ├─ doctype_settings.bundle.RILSPV66.js                      40.19 Kb
 ├─ embedded_list.bundle.SOCCJL2S.js                         8.96 Kb
 ├─ flow_launcher.bundle.4OJYS4AM.js                         13.34 Kb
-├─ form.bundle.7YWNDGVY.js                                  206.28 Kb
+├─ form.bundle.5D5Q24VG.js                                  206.28 Kb
 ├─ frappe-web.bundle.Z4QAYSAD.js                            686.99 Kb
 ├─ grid_import.bundle.322R3KXX.js                           30.20 Kb
 ├─ leaflet.bundle.XQBWTHH6.js                               215.87 Kb
 ├─ libs.bundle.2C7YIMWO.js                                  343.34 Kb
-├─ list.bundle.WIKLRFEJ.js                                  291.04 Kb
+├─ list.bundle.2APLAIOX.js                                  291.04 Kb
 ├─ list_filter.bundle.VJJN2OGF.js                           30.51 Kb
 ├─ list_view_virtualization.bundle.ECGBJ52Y.js              7.65 Kb
 ├─ logtypes.bundle.WKQH7KBM.js                              0.72 Kb
@@ -95,9 +95,9 @@ frappe/dist/js/
 ├─ optional_sections.bundle.UHXLAZ7G.js                     2.82 Kb
 ├─ photoswipe.bundle.YSXZQA64.js                            60.50 Kb
 ├─ print.bundle.27VKHZQE.js                                 62.76 Kb
-├─ report.bundle.UIM7RLSI.js                                227.16 Kb
+├─ report.bundle.2HU4XWZU.js                                227.16 Kb
 ├─ sentry.bundle.AX44GVWW.js                                74.42 Kb
-├─ side_panel.bundle.VXVXHCYD.js                            15.02 Kb
+├─ side_panel.bundle.5WX7LNZL.js                            15.02 Kb
 ├─ syntax_highlighting.bundle.YHGNRCUE.js                   38.95 Kb
 ├─ talk_to_us.bundle.XBZ4HP3P.js                            3.12 Kb
 ├─ telemetry.bundle.RXBBNH3H.js                             1.74 Kb
@@ -110,41 +110,41 @@ frappe/dist/js/
 ├─ kanban_board.bundle.NJNE4PIB.js                          80.25 Kb
 ├─ kanban.bundle.ZT2M4MAK.js                                115.82 Kb
 ├─ kanban_settings.bundle.YZ73VSMZ.js                       7.62 Kb
-├─ form_builder.bundle.SBS5ZDA5.js                          938.23 Kb
-├─ print_format_builder.bundle.R4UT2JUH.js                  1093.54 Kb
-├─ workflow_builder.bundle.OKXFZA24.js                      313.68 Kb
-├─ build_events.bundle.PPZVGQF7.js                          68.30 Kb
-└─ file_uploader.bundle.L3LTYWMG.js                         166.20 Kb
+├─ form_builder.bundle.YUTXO4EI.js                          938.23 Kb
+├─ print_format_builder.bundle.IIIO4I7H.js                  1093.54 Kb
+├─ workflow_builder.bundle.WCAGUYEW.js                      313.68 Kb
+├─ build_events.bundle.Z55BFOV6.js                          68.30 Kb
+└─ file_uploader.bundle.YA6JSR6P.js                         166.20 Kb
 
 frappe/dist/css/
-├─ bottom_sheet.bundle.JVGPZ3BX.css                         8.82 Kb
-├─ desk.bundle.VYOYKIAK.css                                 864.19 Kb
-├─ desk_charts.bundle.EGWUEDPA.css                          1.90 Kb
-├─ email.bundle.DPVGUMXX.css                                16.59 Kb
-├─ leaflet.bundle.GCBMUAPI.css                              16.37 Kb
-├─ login.bundle.WEYWAPBP.css                                76.50 Kb
-├─ optional_sections.bundle.E2YD6KMH.css                    1.08 Kb
-├─ print.bundle.2HACK6ZT.css                                277.65 Kb
-├─ print_format.bundle.ZI4MBR3Q.css                         261.75 Kb
-├─ report.bundle.RHXSZYQ2.css                               5.92 Kb
-├─ web_form.bundle.DFWNVCGK.css                             7.07 Kb
-└─ website.bundle.VXH7HEJW.css                              594.95 Kb
+├─ bottom_sheet.bundle.657KD7H3.css                         8.82 Kb
+├─ desk.bundle.TSVUYHI5.css                                 864.19 Kb
+├─ desk_charts.bundle.7DSZDVGH.css                          1.90 Kb
+├─ email.bundle.SYWAR5YK.css                                16.59 Kb
+├─ leaflet.bundle.5C2NVP3F.css                              16.37 Kb
+├─ login.bundle.XD2FUKXB.css                                76.50 Kb
+├─ optional_sections.bundle.U63KES3X.css                    1.08 Kb
+├─ print.bundle.VURWQHZZ.css                                277.65 Kb
+├─ print_format.bundle.WD4A5POO.css                         261.75 Kb
+├─ report.bundle.WF6OUOV7.css                               5.92 Kb
+├─ web_form.bundle.ABUYXIUC.css                             7.07 Kb
+└─ website.bundle.7B3AB4IU.css                              594.95 Kb
 
 frappe/dist/css-rtl/
-├─ bottom_sheet.bundle.PZLO2ZXY.css                         8.82 Kb
-├─ desk.bundle.DKTE65IJ.css                                 864.56 Kb
-├─ desk_charts.bundle.BH6WMGN3.css                          1.90 Kb
-├─ email.bundle.XK437VFB.css                                16.53 Kb
-├─ leaflet.bundle.7PS36OTU.css                              16.58 Kb
-├─ login.bundle.GLAJ3JVN.css                                76.50 Kb
-├─ optional_sections.bundle.MXPE66CC.css                    1.08 Kb
-├─ print.bundle.3CNTPONM.css                                277.80 Kb
-├─ print_format.bundle.V3TT6FRW.css                         261.80 Kb
-├─ report.bundle.J3ITYBK4.css                               5.92 Kb
-├─ web_form.bundle.NNYR2OVN.css                             7.07 Kb
-└─ website.bundle.J43BPGFK.css                              595.14 Kb
+├─ bottom_sheet.bundle.BT5TFWIB.css                         8.82 Kb
+├─ desk.bundle.OXRTZASM.css                                 864.56 Kb
+├─ desk_charts.bundle.LHXGP5BH.css                          1.90 Kb
+├─ email.bundle.DVJPFSHZ.css                                16.53 Kb
+├─ leaflet.bundle.KDSHP5DH.css                              16.58 Kb
+├─ login.bundle.34Y7WUPH.css                                76.50 Kb
+├─ optional_sections.bundle.BVFRTX27.css                    1.08 Kb
+├─ print.bundle.RPTVLOXQ.css                                277.80 Kb
+├─ print_format.bundle.RJUHWWWF.css                         261.80 Kb
+├─ report.bundle.HAC46D6W.css                               5.92 Kb
+├─ web_form.bundle.JVWFGDZL.css                             7.07 Kb
+└─ website.bundle.EATDYH37.css                              595.14 Kb
 
- DONE  Total Build Time: 12.644s
+ DONE  Total Build Time: 6.295s
 
 
 Installing dependencies for studio
@@ -313,21 +313,7 @@ rendering chunks...
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 10.66s
-[PLUGIN_TIMINGS] JavaScript callbacks ran for 9.8s of the 10.7s build (92%).
-
-  total  %build  calls    avg    max  callback
-   1.5s     14%   1393  1.1ms  174ms  plugin vite:vue · transform
-      -       -  13434      -      -  plugin studio-component-slots · resolveId
-      -       -  12991      -      -  plugin shared-dependency-resolver · resolveId
-      -       -     43      -      -  plugin framework-ui-deps · resolveId
-  … and 4 more callbacks without a time
-
-A "-" means calls of that hook overlapped, so their times include other work.
-To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
-
-Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
-
+✓ built in 5.89s
 
 Installing dependencies for flow
 [1/4] Resolving packages...
@@ -350,56 +336,49 @@ The `envFile` option is deprecated, please use `envDir: false` instead.
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 3.2s of this 3.5s build (91%).
-3 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
-  - plugin frappe-ui-source resolveId (8712 calls)
-  - plugin vite:asset load (14 calls)
-  - plugin vite:css transform (34 calls)
-See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
-
-Done in 32.95s.
+Done in 17.81s.
 [island] framework islands are unchanged since the last build, so reusing them
 Compiling translations for frappe
-MO file already up to date at /benches/upd/b/sites/assets/locale/sr/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/hr/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/nb/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/fa/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/uz/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/zh/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/tr/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/vi/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/nl/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/ta/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/it/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/fi/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/bg/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/hu/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/fr/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/bs/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/sv/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/pt/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/th/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/hi/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/sl/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/eo/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/ro/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/da/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/uk/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/id/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/cs/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/my/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/sr_CS/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/pt_BR/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/zh_TW/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/af/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/de/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/ar/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/ko/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/mn/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/ru/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/es/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/km/LC_MESSAGES/frappe.mo
-MO file already up to date at /benches/upd/b/sites/assets/locale/pl/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/ru/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/fr/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/sr/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/eo/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/nl/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/bs/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/vi/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/uk/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/hi/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/mn/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/fa/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/pt_BR/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/ta/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/ro/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/hr/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/bg/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/uz/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/ar/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/es/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/nb/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/sl/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/hu/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/fi/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/km/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/tr/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/zh_TW/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/ko/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/da/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/my/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/th/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/af/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/id/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/cs/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/de/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/sv/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/pt/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/pl/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/sr_CS/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/zh/LC_MESSAGES/frappe.mo
+MO file already up to date at /benches/updt/b/sites/assets/locale/it/LC_MESSAGES/frappe.mo
 Compiling translations for trialapp
 [island] page islands are unchanged since the last build, so reusing them
 
@@ -409,5 +388,5 @@ Building Studio Apps...
 
 [11/11] maintenance-off
 
-Update op-18f1728e0a5a680b-2822 finished.
+Update op-18f42412ea079362-1a77 finished.
 exit=0

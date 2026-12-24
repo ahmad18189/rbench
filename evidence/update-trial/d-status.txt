@@ -1,12 +1,12 @@
 
-Update op-18f1728e0a5a680b-2822
+Update op-18f42412ea079362-1a77
   frappe       up to date at e3c5247fff
-  trialapp     a590dd0d05 -> 68646f7f8c  (fast-forward from upstream/main)
+  trialapp     ab44d9ea88 -> 8f76d4a3d5  (fast-forward from upstream/main)
   sites: one.localhost, two.localhost
    1. done        maintenance-on  
-   2. done        backup          one.localhost
-   3. done        backup          two.localhost
-   4. done        pull            trialapp  [a590dd0d05 -> 68646f7f8c]
+   2. done        backup          one.localhost  [one.localhost/private/backups/20261224_141335-one_localhost-database.sql.gz]
+   3. done        backup          two.localhost  [two.localhost/private/backups/20261224_141336-two_localhost-database.sql.gz]
+   4. done        pull            trialapp  [ab44d9ea88 -> 8f76d4a3d5]
    5. done        requirements    frappe
    6. done        requirements    trialapp
    7. done        migrate         one.localhost

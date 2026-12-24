@@ -104,7 +104,8 @@ cp logs/rbench-update/*.json "$out/" 2> /dev/null
 
 # --- clean up -----------------------------------------------------------------------
 { rbench --site "$site" uninstall-app trialapp --yes --no-backup && rbench remove-app trialapp --no-backup; } > "$out/cleanup.txt" 2>&1
-check "cleanup: trialapp removed, the four apps remain" test "$(xargs < sites/apps.txt)" = "frappe erpnext crm hrms"
+# Sorted: apps.txt follows the order the folders are read in, which differs between benches.
+check "cleanup: trialapp removed, the four apps remain" test "$(sort sites/apps.txt | xargs)" = "crm erpnext frappe hrms"
 echo "records after: $(facts)" | tee -a "$out/facts.txt"
 echo; echo "$pass passed, $failed failed"
 [ $failed = 0 ]

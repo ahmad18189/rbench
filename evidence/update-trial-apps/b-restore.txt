@@ -1,3 +1,3 @@
 App frappe already installed
 *** Scheduler is disabled ***
-Site demo.localhost has been restored
+Site baseline-trial.localhost has been restored
